@@ -3,6 +3,8 @@ import type { Article, Cluster } from './types'
 import { article as cuidarPrendas } from './articles/como-cuidar-prendas-de-crochet'
 import { article as lavarCrochet } from './articles/como-lavar-crochet-a-mano'
 import { article as guardarTejidas } from './articles/como-guardar-prendas-tejidas'
+import { article as chokerCrochet } from './articles/choker-de-crochet-como-usarlo'
+import { article as prendaEncogida } from './articles/prenda-tejida-se-encogio-que-hacer'
 import { article as comprarUruguay } from './articles/comprar-crochet-en-uruguay'
 import { article as cuantoCuesta } from './articles/cuanto-cuesta-una-prenda-tejida-a-mano'
 import { article as crochetODosAgujas } from './articles/crochet-o-dos-agujas-diferencias'
@@ -83,8 +85,10 @@ const ARTICLES: Article[] = [
   cuantoCuesta,
   cuantoDura,
   lavarCrochet,
+  prendaEncogida,
   crochetODosAgujas,
   guardarTejidas,
+  chokerCrochet,
 ]
 
 export function getAllArticles(): Article[] {
