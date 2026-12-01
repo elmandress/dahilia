@@ -46,6 +46,10 @@ const CIUDADES_META = [
 // Los pasos del embudo, con el evento de GA4 que los marca.
 const EMBUDO = [
   ['Vieron una prenda', 'view_item'],
+  // Desde el 01/12/2026: el paso intermedio de la ficha, y los que tocaron
+  // comprar sin talle (si son muchos, el selector frena la compra).
+  ['Eligieron talle', 'talle_elegido'],
+  ['Tocaron comprar sin talle', 'talle_faltante'],
   ['Agregaron al carrito', 'add_to_cart'],
   ['Mandaron el pedido', 'begin_checkout'],
 ]

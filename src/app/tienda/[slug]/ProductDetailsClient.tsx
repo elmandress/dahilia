@@ -261,7 +261,10 @@ export function ProductDetailsClient({
   // Nadie eligió talle todavía (VIS-01): el botón no agrega. Lleva al
   // selector, avisa debajo y deja el foco en el primer talle disponible. El
   // scroll mira "reducir movimiento": un behavior explícito pisa el CSS (VIS-19).
-  const pedirTalle = () => {
+  // Medido (01/12/2026): cuántas veces alguien toca comprar sin talle elegido.
+  // Si es mucho, el selector frena la compra y conviene revisarlo.
+  const pedirTalle = (desde: 'boton' | 'barra' = 'boton') => {
+    track('talle_faltante', { product: product.slug, desde })
     setAvisoTalle(true)
     const box = sizesRef.current
     if (!box) return
@@ -485,7 +488,7 @@ export function ProductDetailsClient({
                 {sizes.map((s) => {
                   const on = elegido === s.size
                   return (
-                    <button key={s.id} type="button" onClick={() => setTalle(s.size)} disabled={!s.available} aria-pressed={on} style={{
+                    <button key={s.id} type="button" onClick={() => { setTalle(s.size); track('talle_elegido', { product: product.slug, talle: s.size }) }} disabled={!s.available} aria-pressed={on} style={{
                       minWidth: 44, height: 44, padding: '0 12px', borderRadius: 8,
                       fontFamily: dahila.fontSans, fontSize: 12, fontWeight: 400,
                       border: `1px solid ${on ? dahila.ink900 : dahila.borderStrong}`,
@@ -581,7 +584,7 @@ export function ProductDetailsClient({
                   size="lg"
                   full
                   data-pdp-cta
-                  onClick={necesitaElegir ? pedirTalle : () => handleAdd('ficha_boton')}
+                  onClick={necesitaElegir ? () => pedirTalle('boton') : () => handleAdd('ficha_boton')}
                   aria-busy={adding}
                   aria-disabled={adding || undefined}
                   style={adding ? { opacity: 0.7, cursor: 'progress' } : undefined}
@@ -1004,7 +1007,7 @@ export function ProductDetailsClient({
               {necesitaElegir ? (
                 // Nadie eligió talle todavía: la barra lleva al selector en vez
                 // de agregar el primero de la lista sin que ella lo haya visto.
-                <button type="button" className="pdp-sticky-cta" onClick={pedirTalle} style={stickyCta}>
+                <button type="button" className="pdp-sticky-cta" onClick={() => pedirTalle('barra')} style={stickyCta}>
                   {pedirLabel}
                 </button>
               ) : (
