@@ -15,7 +15,7 @@ export const article: Article = {
   publishedAt: '2026-08-31',
   // 12/10/2026: ejemplos con prendas reales (311 impresiones en 28 días y 0
   // clics: la nota no mostraba cómo se ve cada técnica en una prenda).
-  updatedAt: '2026-10-12',
+  updatedAt: '2026-12-01',
   hero: {
     src: '/photos/blog/cardigan-crochet-calado-rosa.jpg',
     alt: 'Cardigan 3/4 tejido a crochet en rosa, con punto calado',
@@ -29,6 +29,7 @@ export const article: Article = {
       type: 'p',
       text: 'Se usan como sinónimos todo el tiempo, pero son dos técnicas distintas que dan telas distintas. Si estás por comprar una prenda tejida, saber cuál es cuál te ayuda a entender por qué una cae de una manera y la otra de otra.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'El crochet se teje con un ganchillo, un punto por vez; el punto (dos agujas) mantiene una hilera entera abierta sobre las agujas. Por eso el crochet da una tela con más relieve, más firme y más aireada, y el punto una más lisa y elástica. Si ves pequeñas "V" en columnas, es punto; si ves nudos con relieve y calados, es crochet.' },
 
     { type: 'h2', text: 'La diferencia técnica, en una línea' },
     {

@@ -14,6 +14,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'BOFU',
   publishedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/bandana-crochet-pelo.jpg', alt: 'Bandana tejida a crochet con flecos, usada en el pelo', position: '50% 30%' },
   relatedCategorySlug: 'accesorios',
   relatedProductSlugs: ['donut-bag', 'bolso-de-estudiante', 'bufanda-sophie', 'mini-tote-bag'],
@@ -23,6 +24,7 @@ export const article: Article = {
       type: 'p',
       text: 'Regalarle algo a una amiga es fácil cuando la conocés bien, y justo por eso cuesta: querés que se note que pensaste en ella. Un regalo tejido a mano ya dice eso solo. Lo que falta es elegir cuál.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Para una amiga, elegí según su estilo: la tote de playa para la que vive en la playa, la bufanda SOPHIE para la friolenta, el bolso de estudiante para la que va a facultad y la mini tote para la que sale con lo justo. Si ya tiene todo, un bolso tejido: es donde menos gente tiene algo hecho a mano.' },
 
     { type: 'h2', text: 'Para la que vive en la playa' },
     {

@@ -15,7 +15,7 @@ export const article: Article = {
   role: 'pillar',
   funnel: 'BOFU',
   publishedAt: '2026-08-31',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: {
     src: '/photos/blog/box-de-regalo-tejido.jpg',
     alt: 'Box de regalo con piezas tejidas a crochet en trapillo rosa y una taza',
@@ -29,9 +29,10 @@ export const article: Article = {
       type: 'p',
       text: 'Regalar algo tejido a mano tiene una ventaja rara: se entiende solo. No hace falta explicar por qué vale, se ve. El problema aparece en la práctica, cuando no sabés el talle de la otra persona o no querés preguntar y arruinar la sorpresa.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Si no sabés el talle, regalá algo que no dependa de medidas: una bufanda, una bandana, un bolso tejido o unos calentadores. Para algo más importante, un set de dos o tres piezas o una prenda a medida encargada con tiempo. Si igual querés regalar una prenda, el cardigan es lo que más perdona el talle.' },
     {
       type: 'p',
-      text: 'La solución es elegir bien la categoría de regalo. Estas son las que funcionan.',
+      text: 'Estas son las categorías de regalo que funcionan.',
     },
 
     { type: 'h2', text: 'Lo que no depende del talle' },

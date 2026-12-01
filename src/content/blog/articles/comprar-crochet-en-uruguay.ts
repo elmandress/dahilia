@@ -15,7 +15,7 @@ export const article: Article = {
   role: 'pillar',
   funnel: 'BOFU',
   publishedAt: '2026-08-31',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: {
     src: '/photos/blog/cardigan-granny-crochet.jpg',
     alt: 'Granny’s cardigan tejido a crochet con cuadrados en rosa, bordó y crudo',
@@ -36,6 +36,7 @@ export const article: Article = {
       type: 'p',
       text: 'Buscar "crochet" en Uruguay te deja casi siempre en el mismo lugar: listados de marketplace, avisos clasificados y alguna cuenta de Instagram sin precios a la vista. Se puede comprar muy bien en cualquiera de esos lugares, pero conviene saber qué estás mirando, porque bajo la misma palabra conviven cosas muy distintas.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Antes de pagar, preguntá de qué material es, qué medidas reales tiene en centímetros, si ya está tejida o se teje al pedido, cuánto demora y cómo llega. Para el talle, medí en plano una prenda tuya que te quede bien y compará. En Dahila los precios están a la vista en la tienda y la compra se coordina por WhatsApp.' },
     {
       type: 'p',
       text: 'Esta guía es lo que le contestaríamos a alguien que nos escribe por primera vez: en qué se diferencia una prenda hecha a mano de una que solo lo parece, qué preguntar antes de pagar y cómo acertarle al talle cuando comprás por internet.',

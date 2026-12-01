@@ -12,7 +12,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-04',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/top-duna-calado.jpg', alt: 'Top DUNA tejido a crochet en punto calado, puesto', position: '50% 40%' },
   relatedCategorySlug: 'tops',
   relatedProductSlugs: ['top-summer', 'top-halter', 'top-amelie', 'falda-serenada'],
@@ -26,6 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'Es la duda que frena la compra de muchos tops tejidos: "me encanta, pero ¿qué me pongo abajo?". La respuesta depende de cuánto querés que se vea y de dónde lo vas a usar, y hay cuatro caminos, de menos a más cobertura.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Debajo de un top calado va algo liso y sin costuras visibles, del tono del tejido o de tu piel: un bralette, una musculosa ajustada, un body o un forro cosido, según cuánto querés que se vea. Debajo de una falda de crochet, una enagua ajustada en nude o del color del tejido, o un short del mismo tono.' },
     {
       type: 'callout',
       title: 'La regla que resuelve casi todo',

@@ -15,7 +15,7 @@ export const article: Article = {
   role: 'pillar',
   funnel: 'TOFU',
   publishedAt: '2026-08-31',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: {
     src: '/photos/blog/bufanda-y-guantes-crochet-crudo.jpg',
     alt: 'Bufanda y guantes tejidos a crochet en crudo, con la etiqueta de Dahila',
@@ -28,6 +28,7 @@ export const article: Article = {
       type: 'p',
       text: 'Una prenda de crochet está hecha de una sola hebra continua, enlazada punto por punto. Eso es lo que le da la caída y la textura que no tiene una prenda de máquina, y también lo que explica por qué se cuida distinto: el tejido tiene aire adentro, y ese aire se puede aplastar, estirar o encoger si la tratás como al resto de la ropa.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Lavala a mano con agua fría y jabón neutro, sin retorcer. Secala en horizontal, a la sombra y sin colgar, y nunca la metas al secarropas. Guardala doblada, no en percha: con eso una prenda de crochet te dura años.' },
     {
       type: 'p',
       text: 'La buena noticia es que no hay que hacer nada complicado. Son cuatro momentos (lavar, secar, guardar y arreglar) y en cada uno alcanza con evitar dos o tres errores. Si respetás eso, una prenda tejida a mano te dura años, y de hecho suele mejorar con el uso.',

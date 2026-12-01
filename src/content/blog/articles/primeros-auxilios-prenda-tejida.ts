@@ -12,7 +12,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'TOFU',
   publishedAt: '2026-09-04',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/top-lagom-punto.jpg', alt: 'Top LAGOM tejido a crochet en crudo, visto de espalda, con el punto de cerca', position: '50% 50%' },
   relatedCategorySlug: 'cardigans',
   relatedProductSlugs: ['cardigan-3-4', 'sweater-senda', 'bufanda-sophie'],
@@ -26,6 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'Una prenda tejida a mano tiene una ventaja enorme sobre la ropa industrial: se puede arreglar punto por punto. Pero también tiene una trampa: los gestos que uno hace por instinto (tirar del hilo suelto, pasar una cuchilla, colgarla para que "estire") suelen ser justo los que la terminan de arruinar.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Casi todo tiene arreglo en casa, salvo la lana afieltrada. Si se encogió o se estiró, remojala en agua fría, sacale el agua sin retorcer y dale forma con las manos mientras seca en plano. Las bolitas se sacan con quitapelusas, y un enganche se acomoda estirando la zona: nunca cortes ni tires un hilo.' },
     {
       type: 'callout',
       title: 'Antes de hacer nada',
@@ -153,6 +154,14 @@ export const article: Article = {
         {
           q: '¿Una prenda encogida vuelve a su tamaño?',
           a: 'Si fue por relajación de la fibra, en buena parte sí, con remojo en frío y estirándola a mano mientras seca. Si la lana se afieltró (quedó dura y compacta), no: ese cambio es definitivo.',
+        },
+        {
+          q: '¿Por qué se encoge en el secarropas?',
+          a: 'Por la combinación de calor y movimiento, que es justo lo que aprieta la fibra y, en la lana, la afieltra. Por eso una prenda tejida nunca va al secarropas.',
+        },
+        {
+          q: '¿Cómo me doy cuenta si tiene arreglo?',
+          a: 'Si se achicó pero el punto se sigue viendo y está blanda, vale la pena intentarlo. Si quedó dura, gruesa y sin puntos visibles, como un paño, la lana se afieltró y no vuelve.',
         },
         {
           q: '¿Puedo planchar una prenda tejida para devolverle la forma?',

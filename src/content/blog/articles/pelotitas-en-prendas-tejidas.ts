@@ -16,6 +16,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'TOFU',
   publishedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/cardigan-amour-corazones.jpg', alt: 'Cardigan amour tejido a crochet en crudo con corazones rojos, puesto con jean', position: '50% 40%' },
   relatedCategorySlug: 'cardigans',
   relatedProductSlugs: ['cardigan-amour', 'spring-cardigan', 'sweater-senda', 'sweater-cherry'],
@@ -25,6 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'Te pusiste tu prenda tejida favorita diez veces y aparecieron: bolitas chiquitas en las axilas, en los costados, donde roza la cartera. No quiere decir que la prenda sea mala. Es la fibra.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Las pelotitas salen cuando el roce suelta puntas de fibra que se enredan y quedan agarradas al tejido. Para sacarlas, apoyá la prenda en plano y pasá un quitapelusas suave o cortalas al ras con una tijerita, nunca tirando. Lavarla a mano y del revés, alternarla y guardarla doblada hace que salgan más despacio.' },
 
     { type: 'h2', text: 'Qué son las pelotitas' },
     {

@@ -12,6 +12,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-08-31',
+  updatedAt: '2026-12-01',
   hero: {
     src: '/photos/blog/cardigan-granny-detalle.jpg',
     alt: 'Cuadrados granny de un cardigan tejido a crochet a mano, de cerca',
@@ -25,6 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'Es la pregunta que más aparece, aunque casi nunca se dice en voz alta: por qué un cardigan tejido a mano cuesta varias veces lo que cuesta uno parecido en una cadena de ropa. La respuesta no tiene nada de misteriosa y no hace falta ponerse a la defensiva para darla.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Cuesta varias veces más que una prenda de cadena porque el precio es, sobre todo, tiempo: un cardigan de adulto puede llevar veinte horas o más de una sola persona, un top cerca de la mitad y una bufanda unas pocas. Se suman la fibra natural y las terminaciones. Los precios de Dahila, por pieza, están a la vista en la tienda.' },
 
     { type: 'h2', text: 'El precio es, sobre todo, tiempo' },
     {

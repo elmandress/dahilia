@@ -17,6 +17,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/chaleco-crochet-botones.jpg', alt: 'Chaleco tejido a crochet con botones y borde marrón, puesto sobre una polera blanca', position: '50% 40%' },
   relatedCategorySlug: 'tops',
   relatedProductSlugs: ['chaleco', 'cardigan-3-4', 'cardigan-cruzado', 'poncho'],
@@ -26,6 +27,7 @@ export const article: Article = {
       type: 'p',
       text: 'El chaleco tejido es la prenda del punto medio: más abrigo que un top, más liviano que un cardigan, y le suma textura a cualquier conjunto simple.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Un chaleco tejido va arriba de una polera o remera de manga larga, de una camisa o de un vestido liviano, y abajo con jean, pantalón de vestir o falda. Como el tejido ya tiene textura, lo demás conviene liso. Elegilo con un poco más de holgura que un top, para que entre la manga sin tirar en las sisas.' },
     {
       type: 'p',
       text: 'En Uruguay, donde el entretiempo dura casi medio año (está contado en la nota sobre [el entretiempo en Uruguay](/blog/entretiempo-uruguay-prendas-tejidas)), es una prenda que se usa muchos meses.',

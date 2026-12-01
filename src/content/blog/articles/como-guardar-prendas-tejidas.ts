@@ -12,6 +12,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'TOFU',
   publishedAt: '2026-08-31',
+  updatedAt: '2026-12-01',
   hero: {
     src: '/photos/blog/bufanda-sophie-camel.jpg',
     alt: 'Bufanda SOPHIE tejida a crochet en camel, apoyada en plano junto a una planta',
@@ -25,6 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'Hay un daño que no se ve venir: la prenda no se rompe, no se mancha, no destiñe. Simplemente, después de unos meses, los hombros quedaron caídos y el largo creció. Casi siempre es la percha.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Guardá las prendas tejidas dobladas en un estante o un cajón, nunca colgadas de una percha, porque su propio peso les estira los hombros. Entre temporadas, guardalas limpias y bien secas, en una bolsa de tela y no de plástico, con lavanda o cedro contra las polillas.' },
 
     { type: 'h2', text: 'Doblada, siempre' },
     {

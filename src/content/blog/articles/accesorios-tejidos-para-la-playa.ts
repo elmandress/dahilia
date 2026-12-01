@@ -15,6 +15,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/tote-de-playa-arena.jpg', alt: 'Tote de playa tejida a crochet sobre la arena, con protector solar y lentes de sol', position: '50% 55%' },
   relatedCategorySlug: 'accesorios',
   relatedProductSlugs: ['tote-bag-de-playa', 'beach-set', 'set-brisa', 'bandana'],
@@ -24,6 +25,7 @@ export const article: Article = {
       type: 'p',
       text: 'Un bolso tejido en la playa no es solo una cuestión de estilo. El tejido abierto deja pasar el aire y deja salir la arena, que es justo lo que no hace un bolso de tela cerrada. Es el truco de siempre de los bolsos de red.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Para la playa conviene un bolso tejido en algodón, como una tote: el tejido abierto respira y deja salir la arena. Sumá un set tejido para tomar sol y una bandana para el viento. Después de cada día, enjuagalos con agua dulce y secalos en plano a la sombra, así duran varios veranos.' },
 
     { type: 'h2', text: 'El bolso' },
     {

@@ -3,16 +3,17 @@ import type { Article } from '../types'
 export const article: Article = {
   slug: 'set-tejido-vs-piezas-sueltas',
   title: 'Set tejido a crochet: cuándo conviene frente a piezas sueltas',
-  metaTitle: 'Set de crochet: cuándo conviene y qué mirar',
+  // 01/12/2026: también se busca como conjunto ("conjunto crochet mujer", posición 5).
+  metaTitle: 'Set o conjunto de crochet para mujer: cuándo conviene',
   description:
-    'Qué es un set tejido a crochet, en qué se diferencia de comprar las piezas por separado, qué tipos hay y cómo elegir el talle cuando las dos piezas no dan igual.',
+    'Qué es un set o conjunto de crochet, en qué se diferencia de comprar las piezas sueltas, qué tipos hay (playa, salida, abrigo) y cómo elegir el talle de cada pieza.',
   excerpt:
     'Dos o tres piezas pensadas juntas, del mismo hilado y el mismo punto. Cuándo eso suma de verdad y cuándo conviene comprar suelto.',
   cluster: 'comprar',
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-04',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/set-lueur-lurex.jpg', alt: 'Set LUEUR tejido a crochet en hilado con lurex: ponchito calado y bufanda fina, puestos', position: '50% 40%' },
   relatedCategorySlug: 'sets',
   relatedProductSlugs: ['set-brisa', 'beach-set', 'set-lueur', 'set-lurex'],

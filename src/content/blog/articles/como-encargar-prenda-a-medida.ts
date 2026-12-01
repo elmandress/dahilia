@@ -12,6 +12,7 @@ export const article: Article = {
   role: 'pillar',
   funnel: 'BOFU',
   publishedAt: '2026-08-31',
+  updatedAt: '2026-12-01',
   hero: {
     src: '/photos/blog/anush-dahila-crochet.jpg',
     alt: 'Anush, la tejedora detrás de Dahila',
@@ -25,6 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'Una prenda a medida no es un servicio de lujo ni algo reservado para ocasiones especiales: en un taller que teje a mano, es simplemente la forma natural de trabajar. La prenda se empieza cuando vos la pedís, así que hacerla con tus medidas y tus colores no cambia el proceso.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Contás qué querés, por la sección A medida o por WhatsApp, con una foto de referencia, tus medidas y la fecha si tenés una. Recibís opciones, materiales y presupuesto sin compromiso. Si confirmás, elegís los colores sobre lana real, se teje tu prenda y coordinamos entrega y pago por WhatsApp.' },
     {
       type: 'p',
       text: 'Lo que sí ayuda es llegar con la información ordenada. Con esto alcanza.',

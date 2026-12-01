@@ -16,6 +16,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'BOFU',
   publishedAt: '2026-09-13',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/mini-bufandas-colores.jpg', alt: 'Mini bufandas tejidas a crochet en colores, colgadas en una percha', position: '50% 45%' },
   relatedCategorySlug: 'accesorios',
   relatedProductSlugs: ['mini-bufandas', 'bandana', 'mini-tote-bag', 'calentadores'],
@@ -25,6 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'El amigo invisible junta tres problemas: un presupuesto que fijó otra persona, alguien que capaz conocés poco y cero información sobre su talle. Por eso tanta gente termina regalando lo mismo de siempre.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Para el amigo invisible, lo más seguro es un accesorio tejido a mano que no dependa del talle: una mini bufanda, una bandana, una mini tote o unos calentadores. Si no conocés a la persona, elegilo en un color neutro como crudo, negro, camel o gris. Y pedilo apenas sepas a quién te tocó.' },
     {
       type: 'p',
       text: 'Un accesorio tejido a mano resuelve los tres. Le queda a cualquiera, se nota que no salió de una góndola y está entre las piezas más accesibles del taller.',

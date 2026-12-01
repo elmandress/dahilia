@@ -16,6 +16,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'BOFU',
   publishedAt: '2026-10-12',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/cardigan-cruzado-camel.jpg', alt: 'Cardigan cruzado tejido a crochet en color camel, puesto', position: '50% 30%' },
   relatedCategorySlug: 'cardigans',
   relatedProductSlugs: ['cardigan-cruzado', 'granny-s-cardigan', 'bolso-a-cuadros', 'set-lueur'],
@@ -25,6 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'A mamá y a la abuela es a quienes más cuesta regalarles: "no me compres nada", "ya tengo de todo". Algo tejido a mano corta esa conversación, porque no se compara con nada que ya tengan. Lo que falta es elegir cuál, y eso depende de cómo es cada una.',
     },
+    { type: 'callout', title: 'La versión corta', text: 'Elegí según cómo es cada una: un bolso tejido para la que no se pierde una feria, el Cardigan CRUZADO o el Set LUEUR para la coqueta, y un cardigan de algodón para las noches que refrescan. Si no sabés su talle o ya tiene todo, el Box de regalo o una tarjeta de regalo para que elija ella.' },
     {
       type: 'callout',
       title: 'Ojo: acá Navidad es en verano',
