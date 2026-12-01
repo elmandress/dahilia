@@ -7,7 +7,8 @@ import type { Article } from '../types'
 export const article: Article = {
   slug: 'chaleco-tejido-como-combinarlo',
   title: 'Chaleco tejido a crochet: cómo usarlo y con qué combinarlo',
-  metaTitle: 'Chaleco tejido: cómo usarlo y con qué combinarlo',
+  // Se busca "como usar un chaleco tejido" (01/12/2026).
+  metaTitle: 'Cómo usar un chaleco tejido y con qué combinarlo',
   description:
     'Cómo usar un chaleco tejido a crochet en el entretiempo: arriba de camisas, remeras o vestidos, qué talle elegir y cuándo conviene uno de algodón o de lana.',
   excerpt:

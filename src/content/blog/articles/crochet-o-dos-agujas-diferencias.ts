@@ -3,7 +3,8 @@ import type { Article } from '../types'
 export const article: Article = {
   slug: 'crochet-o-dos-agujas-diferencias',
   title: 'Crochet o dos agujas: en qué se diferencian (y cómo se nota en la prenda)',
-  metaTitle: 'Crochet o dos agujas: diferencias en la prenda',
+  // Se busca "diferencia entre crochet y punto / dos agujas" (01/12/2026).
+  metaTitle: 'Diferencia entre crochet y punto (dos agujas): cómo reconocerlos',
   description:
     'Crochet y tejido de punto no son lo mismo: cambian la textura, la caída, la elasticidad y hasta el abrigo. Cómo reconocerlos y cuál conviene para cada prenda.',
   excerpt:

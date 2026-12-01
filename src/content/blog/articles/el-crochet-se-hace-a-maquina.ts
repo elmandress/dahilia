@@ -3,7 +3,8 @@ import type { Article } from '../types'
 export const article: Article = {
   slug: 'el-crochet-se-hace-a-maquina',
   title: '¿El crochet se hace a máquina? Cómo saber si es hecho a mano',
-  metaTitle: '¿El crochet se hace a máquina? Cómo distinguirlo',
+  // Se busca "maquinas de crochet", "crochet industrial" (01/12/2026).
+  metaTitle: '¿Existe la máquina de crochet? Crochet industrial vs a mano',
   description:
     'Por qué el crochet no se mecaniza como el tejido de punto, qué es la tela raschel que se vende como "crochet" barato y cómo distinguir una prenda hecha a mano.',
   excerpt:

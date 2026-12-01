@@ -3,9 +3,11 @@ import type { Article } from '../types'
 export const article: Article = {
   slug: 'la-lana-pica-fibras-piel-sensible',
   title: '¿La lana pica? Qué fibra elegir si tenés piel sensible',
-  metaTitle: '¿La lana pica? Qué fibra elegir según tu piel',
+  // Ajustado el 01/12/2026 a lo que se busca ("la lana pica en la piel", "la
+  // lana merino pica", "lana que no pique"): 2.449 impresiones y 1,3 % de CTR.
+  metaTitle: '¿La lana pica? Qué lana no pica (merino, alpaca, algodón)',
   description:
-    'Por qué algunas lanas pican y otras no, qué tiene que ver el grosor de la fibra, y qué material conviene si tenés piel sensible o alergia declarada a la lana.',
+    'La lana pica cuando la fibra es gruesa, más de unas 30 micras. La merino no pica y el algodón tampoco. Qué elegir si tenés piel sensible, explicado simple.',
   excerpt:
     'No es la lana: es el grosor del pelo. La misma fibra puede picar o no según cuántas micras mida, y eso cambia por completo qué prenda te conviene.',
   cluster: 'comprar',
@@ -127,6 +129,18 @@ export const article: Article = {
     {
       type: 'faq',
       items: [
+        {
+          q: '¿La lana merino pica?',
+          a: 'En general no: su fibra mide aproximadamente entre 17 y 24 micras, debajo del umbral de unas 30 en el que la mayoría de la gente empieza a sentir picazón. Por eso se puede usar en contacto directo con la piel.',
+        },
+        {
+          q: '¿La alpaca pica?',
+          a: 'Suele tolerarse bien porque es una fibra fina y sin lanolina, pero depende del grado: una alpaca gruesa puede sentirse áspera.',
+        },
+        {
+          q: '¿Qué lana no pica?',
+          a: 'La merino es la lana que no pica. Si querés descartar la lana por completo, el algodón y el acrílico no pican.',
+        },
         {
           q: '¿La lana deja de picar con los lavados?',
           a: 'Un poco, porque se ablanda con el uso, pero no cambia el grosor de la fibra. Si pica bastante de entrada, va a seguir picando: no esperes que el lavado lo resuelva.',

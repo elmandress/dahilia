@@ -157,7 +157,7 @@ async function main() {
 
   const pedir = (body) => api(token, `${DATA_API}/${propiedad}:runReport`, { dateRanges: rango, ...body }, email)
 
-  const [totales, canales, paginas, eventos, ciudades, uruguay, embudoTotal, embudoUruguay, ciudadesMeta] = await Promise.all([
+  const [totales, canales, paginas, eventos, ciudades, uruguay, embudoTotal, embudoUruguay, ciudadesMeta, entradas, entradasEmbudo] = await Promise.all([
     pedir({ metrics: [{ name: 'activeUsers' }, { name: 'sessions' }, { name: 'screenPageViews' }, { name: 'keyEvents' }] }),
     pedir({ dimensions: [{ name: 'sessionDefaultChannelGroup' }], metrics: [{ name: 'sessions' }, { name: 'activeUsers' }, { name: 'keyEvents' }], limit: 12 }),
     pedir({ dimensions: [{ name: 'pagePath' }], metrics: [{ name: 'screenPageViews' }, { name: 'activeUsers' }], limit: 20, orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }] }),
@@ -168,6 +168,10 @@ async function main() {
     pedir({ dimensions: [{ name: 'eventName' }], metrics: [{ name: 'activeUsers' }], dimensionFilter: DEL_EMBUDO }),
     pedir({ dimensions: [{ name: 'eventName' }], metrics: [{ name: 'activeUsers' }], dimensionFilter: { andGroup: { expressions: [DEL_EMBUDO, SOLO_URUGUAY] } } }),
     pedir({ dimensions: [{ name: 'city' }], metrics: [{ name: 'activeUsers' }], dimensionFilter: { filter: { fieldName: 'city', inListFilter: { values: CIUDADES_META } } }, limit: 20, orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }] }),
+    // Embudo por página de entrada (01/12/2026): ¿el blog, que trae casi todo
+    // lo de Google, lleva a ver prendas y a pedir, o solo trae visitas?
+    pedir({ dimensions: [{ name: 'landingPage' }], metrics: [{ name: 'sessions' }], dimensionFilter: SOLO_URUGUAY, limit: 250 }),
+    pedir({ dimensions: [{ name: 'landingPage' }, { name: 'eventName' }], metrics: [{ name: 'sessions' }], dimensionFilter: { andGroup: { expressions: [DEL_EMBUDO, SOLO_URUGUAY] } }, limit: 1000 }),
   ])
 
   const t = totales.rows?.[0]?.metricValues ?? []
@@ -182,6 +186,29 @@ async function main() {
   const meta = (ciudadesMeta.rows ?? []).map((f) => [f.dimensionValues?.[0]?.value ?? '', Number(f.metricValues?.[0]?.value ?? 0)])
   const usuariosMeta = meta.reduce((s, [, n]) => s + n, 0)
   const pctMeta = usuarios > 0 ? `${Math.round((usuariosMeta / usuarios) * 100)} %` : '—'
+
+  // Sesiones de Uruguay por tipo de página de entrada, y cuántas de esas
+  // sesiones llegaron a cada paso del embudo.
+  const GRUPOS = [
+    ['Blog', (p) => p.startsWith('/blog')],
+    ['/ig (bio de Instagram)', (p) => p === '/ig'],
+    ['Inicio', (p) => p === '/' || p === ''],
+    ['Una prenda', (p) => /^\/tienda\/[^/]+$/.test(p) && !/^\/tienda\/(tops|cardigans|sweaters|sets|accesorios|faldas|bolsos)$/.test(p)],
+    ['Tienda o categoría', (p) => p.startsWith('/tienda')],
+    ['Colección', (p) => p.startsWith('/colecciones')],
+  ]
+  const grupoDe = (p) => (GRUPOS.find(([, f]) => f((p ?? '').split('?')[0])) ?? ['Otras'])[0]
+  const porGrupo = {}
+  const sumar = (g, k, n) => { porGrupo[g] ??= {}; porGrupo[g][k] = (porGrupo[g][k] ?? 0) + n }
+  for (const f of entradas.rows ?? []) sumar(grupoDe(f.dimensionValues?.[0]?.value), 'sesiones', Number(f.metricValues?.[0]?.value ?? 0))
+  for (const f of entradasEmbudo.rows ?? []) sumar(grupoDe(f.dimensionValues?.[0]?.value), f.dimensionValues?.[1]?.value, Number(f.metricValues?.[0]?.value ?? 0))
+  const pct = (a, b) => (b > 0 ? `${((a / b) * 100).toFixed(1).replace('.', ',')} %` : '—')
+  const filasEntrada = Object.entries(porGrupo)
+    .sort((a, b) => (b[1].sesiones ?? 0) - (a[1].sesiones ?? 0))
+    .map(([g, v]) => {
+      const s = v.sesiones ?? 0
+      return `| ${g} | ${int(s)} | ${int(v.view_item ?? 0)} (${pct(v.view_item ?? 0, s)}) | ${int(v.add_to_cart ?? 0)} (${pct(v.add_to_cart ?? 0, s)}) | ${int(v.begin_checkout ?? 0)} |`
+    })
   const L = [
     `# Google Analytics — ${hoy}`, '',
     `Propiedad \`${nombre || propiedad}\`. Período: ${fmt(desde)} a ${fmt(hasta)} (${dias} días).`, '',
@@ -200,6 +227,10 @@ async function main() {
       const uy = pasosUy[ev] ?? 0
       return `| ${rotulo} (\`${ev}\`) | ${int(total)} | ${int(uy)} | ${int(total - uy)} |`
     }),
+    '', '## Por dónde entran y hasta dónde llegan (Uruguay)', '',
+    'Sesiones de Uruguay según la primera página que vieron, y cuántas de esas sesiones vieron una prenda, agregaron al carrito o mandaron el pedido.', '',
+    '| Entraron por | Sesiones | Vieron una prenda | Agregaron al carrito | Mandaron el pedido |', '|---|---|---|---|---|',
+    ...filasEntrada,
     '', `**Usuarios desde centros de datos de Meta:** ${int(usuariosMeta)} de ${int(usuarios)} (${pctMeta})${meta.length ? `: ${meta.map(([c, n]) => `${cell(c)} ${int(n)}`).join(', ')}` : ''}. Son robots que revisan los anuncios, no clientas: sacalos de la cuenta para medir la campaña.`,
     '', '_Generado con `npm run ga`. Solo lectura._', '',
   ]
