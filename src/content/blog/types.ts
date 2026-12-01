@@ -44,6 +44,10 @@ export type Block =
    *  ninguna otra página tiene, y se actualiza solo cuando Anush cronometra
    *  una pieza nueva. Sin prendas medidas, el bloque no se dibuja. */
   | { type: 'measuredHours'; title: string; text?: Inline }
+  /** Tabla comparativa (01/12/2026). Las respuestas de Google y de las IAs
+   *  citan mucho las comparaciones en tabla: una fila = un dato que se puede
+   *  levantar suelto. La primera columna es el encabezado de cada fila. */
+  | { type: 'table'; caption?: string; head: string[]; rows: Inline[][] }
 
 /** Etapa del embudo. Sirve para no llenar el blog de tráfico que no compra. */
 export type Funnel = 'TOFU' | 'MOFU' | 'BOFU'

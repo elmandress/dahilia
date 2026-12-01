@@ -136,6 +136,17 @@ export const article: Article = {
       text: 'Para que sirva de referencia concreta, así funciona acá: los precios están a la vista en la [tienda](/tienda), elegís talle y colores, y la compra se coordina por WhatsApp, que es también donde se acuerda el pago y el envío. Hacemos envíos a todo Uruguay; al exterior, bajo consulta. Cada pieza se teje a mano en Montevideo.',
     },
     {
+      type: 'table',
+      head: ['Dahila en concreto', 'Detalle'],
+      rows: [
+        ['Qué hace', 'Ropa y accesorios de crochet tejidos a mano: tops, cardigans, sweaters, sets, bolsos y accesorios'],
+        ['Dónde', 'Taller en Montevideo, Uruguay'],
+        ['Cómo se compra', 'En [dahila.uy](/tienda), con precios a la vista; el pedido se coordina por WhatsApp'],
+        ['Envíos', 'A todo Uruguay; al exterior, bajo consulta'],
+        ['Talle y color', 'Se eligen al encargar; muchas prendas se hacen a medida'],
+      ],
+    },
+    {
       type: 'p',
       text: 'Muchas prendas se hacen a medida, y por eso insistimos tanto con las medidas antes de empezar: con los centímetros correctos, la prenda sale bien de entrada. Los detalles de envíos y pagos están en [Información](/info).',
     },

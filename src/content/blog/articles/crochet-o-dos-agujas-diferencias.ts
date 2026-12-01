@@ -43,13 +43,17 @@ export const article: Article = {
 
     { type: 'h2', text: 'Cómo se nota en la tela' },
     {
-      type: 'ul',
-      items: [
-        '**Textura.** El crochet arma una tela con más relieve y más cuerpo, con espacios visibles entre punto y punto. El punto de dos agujas es más liso y parejo.',
-        '**Elasticidad.** El tejido de punto estira más y vuelve. El crochet es más firme y estable: cede menos.',
-        '**Caída.** El punto cae más suelto y se pega más al cuerpo. El crochet mantiene mejor la forma que le diste.',
-        '**Peso.** A igual hilado, el crochet suele usar más material y pesar algo más.',
-        '**Aire.** El crochet deja pasar más aire, por eso funciona tan bien en prendas de entretiempo y verano.',
+      type: 'table',
+      head: ['Diferencia', 'Crochet', 'Dos agujas (punto)'],
+      rows: [
+        ['Herramienta', 'Un ganchillo, un punto por vez', 'Dos agujas, con toda la hilera abierta'],
+        ['Textura', 'Más relieve y cuerpo, con espacios entre puntos', 'Más lisa y pareja'],
+        ['Elasticidad', 'Firme y estable: cede menos', 'Estira más y vuelve'],
+        ['Caída', 'Mantiene la forma que le diste', 'Más suelta, se pega al cuerpo'],
+        ['Peso', 'Algo más pesado a igual hilado', 'Más liviano'],
+        ['Aire', 'Deja pasar más aire', 'Más cerrado'],
+        ['¿Se hace a máquina?', 'No: siempre lo teje una persona', 'Sí, a escala industrial'],
+        ['Brilla en', 'Bolsos, tops calados, cardigans con cuerpo, accesorios', 'Medias, gorros ajustados, sweaters elásticos'],
       ],
     },
     {

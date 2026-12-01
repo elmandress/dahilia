@@ -36,6 +36,18 @@ export const article: Article = {
       type: 'p',
       text: 'Para la tarde en la rambla o para salir después de la playa, la [mini tote](/tienda/mini-tote-bag) alcanza: celular, llaves, billetera y listo.',
     },
+    {
+      type: 'p',
+      text: 'Si querés un bolso que vaya de la ciudad a la arena, el Margot está tejido en trapillo premium, con flecos y asa ajustable: el [Margot butter](/tienda/bolso-margot-butter) en colores de tendencia y el [Margot cherry](/tienda/bolso-margot-cherry) en los tonos del atardecer, para darle color a un look neutro.',
+    },
+    {
+      type: 'ul',
+      items: [
+        '**Para llevar todo a la playa:** la tote de playa, en algodón y con el tejido abierto que deja salir la arena.',
+        '**Para ir de la ciudad a la playa:** un Margot, con asa ajustable.',
+        '**Para lo justo:** la mini tote.',
+      ],
+    },
 
     { type: 'h2', text: 'El set' },
     {

@@ -42,6 +42,12 @@ export const article: Article = {
       text: 'Una prenda industrial no es más barata porque use peor material. Es más barata porque nadie la tejió.',
     },
 
+    {
+      type: 'measuredHours',
+      title: 'Horas medidas en el taller de Dahila',
+      text: 'Cronometradas prenda por prenda mientras se tejían. La lista crece a medida que se miden más piezas.',
+    },
+
     { type: 'h2', text: 'Qué hay adentro del precio' },
     {
       type: 'ul',

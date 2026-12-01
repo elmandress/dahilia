@@ -152,6 +152,39 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
         </ol>
       )
 
+    case 'table':
+      return (
+        <figure style={{ margin: '8px 0 30px' }}>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: dahila.fontSans, fontSize: 14, lineHeight: 1.45, hyphens: 'auto' }} lang="es">
+              <thead>
+                <tr>
+                  {block.head.map((h, i) => (
+                    <th key={i} scope="col" style={{ ...measuredTh, padding: '8px 10px 8px 0', hyphens: 'manual' }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {block.rows.map((row, r) => (
+                  <tr key={r}>
+                    {row.map((cell, c) => c === 0 ? (
+                      <th key={c} scope="row" style={{ ...measuredTd, padding: '10px 10px 10px 0', textAlign: 'left', fontWeight: 500, color: dahila.ink900, verticalAlign: 'top' }}>
+                        <RichText text={cell} />
+                      </th>
+                    ) : (
+                      <td key={c} style={{ ...measuredTd, padding: '10px 10px 10px 0', verticalAlign: 'top' }}>
+                        <RichText text={cell} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {block.caption && <figcaption style={{ ...captionStyle, textAlign: 'left' }}>{block.caption}</figcaption>}
+        </figure>
+      )
+
     case 'note':
       return (
         <p style={noteStyle}><RichText text={block.text} /></p>

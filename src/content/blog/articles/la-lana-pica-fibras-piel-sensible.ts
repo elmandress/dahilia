@@ -14,7 +14,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'TOFU',
   publishedAt: '2026-09-04',
-  updatedAt: '2026-10-12',
+  updatedAt: '2026-12-01',
   hero: { src: '/photos/blog/bufanda-lana-cruda-puesta.jpg', alt: 'Bufanda de lana tejida a crochet en crudo, puesta al cuello', position: '50% 40%' },
   relatedCategorySlug: 'tops',
   relatedProductSlugs: ['top-summer', 'top-duna', 'cardigan-3-4', 'bufanda-sophie'],
@@ -44,13 +44,14 @@ export const article: Article = {
       text: 'El umbral está alrededor de las 30 micras. Debajo de eso, la mayoría de la gente no siente nada; arriba, la mayoría siente la prenda "áspera". Por eso el mismo tipo de lana, según de qué parte del animal salga y cómo se procese, puede resultar suave o picar.',
     },
     {
-      type: 'ul',
-      items: [
-        '**Merino:** entre 17 y 24 micras aproximadamente. Es la lana que no pica, incluso en contacto directo con la piel.',
-        '**Alpaca:** fibra fina y sin lanolina, suele tolerarse bien; la sensación depende del grado.',
-        '**Lana común / criolla:** puede pasar largamente las 30 micras. Es la que da la fama de "pica".',
-        '**Algodón:** no pica: la fibra es corta, blanda y no tiene la rigidez de la lana gruesa.',
-        '**Acrílico:** tampoco pica, aunque transpira menos y con el uso puede hacer pelotitas.',
+      type: 'table',
+      head: ['Fibra', '¿Pica?', 'Por qué', 'Conviene para'],
+      rows: [
+        ['Merino', 'No, ni en contacto directo con la piel', 'Fibra fina: entre 17 y 24 micras aproximadamente', 'Prendas que van sobre la piel'],
+        ['Alpaca', 'Suele tolerarse bien; depende del grado', 'Fibra fina y sin lanolina', 'Abrigo, probándola antes si sos sensible'],
+        ['Lana común o criolla', 'Sí, a la mayoría de la gente', 'Puede pasar largamente las 30 micras', 'Prendas que van encima de otra ropa'],
+        ['Algodón', 'No', 'Fibra corta y blanda, sin la rigidez de la lana gruesa', 'Tops, regalos, bebés y piel delicada'],
+        ['Acrílico', 'No', 'Fibra sintética blanda', 'Uso diario; transpira menos y puede hacer pelotitas'],
       ],
     },
     {
@@ -132,6 +133,10 @@ export const article: Article = {
         {
           q: '¿La lana merino pica?',
           a: 'En general no: su fibra mide aproximadamente entre 17 y 24 micras, debajo del umbral de unas 30 en el que la mayoría de la gente empieza a sentir picazón. Por eso se puede usar en contacto directo con la piel.',
+        },
+        {
+          q: '¿Qué bufanda conviene si me pica la lana en el cuello?',
+          a: 'Una de algodón o de acrílico, que no pican, o de una lana fina como la merino. Si la bufanda es de lana común, usala sobre el cuello del abrigo y no directo sobre la piel.',
         },
         {
           q: '¿La alpaca pica?',

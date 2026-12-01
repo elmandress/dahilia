@@ -47,6 +47,8 @@ function blockText(blocks: Block[]): string {
         chunks.push(b.items.map((f) => `${f.q} ${f.a}`).join(' ')); break
       case 'image':
         chunks.push(b.caption ?? ''); break
+      case 'table':
+        chunks.push(b.head.join(' '), b.rows.flat().join(' ')); break
     }
   }
   // Las marcas de enlace no son palabras que se lean: [texto](/url) → texto.
