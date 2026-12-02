@@ -7,6 +7,8 @@ export interface RecentItem {
   name: string
   photo: string
   price: number
+  /** Precio distinto por talle: se muestra "Desde", como en la ficha. */
+  desde?: boolean
 }
 
 const KEY = 'dahila_recently_viewed'

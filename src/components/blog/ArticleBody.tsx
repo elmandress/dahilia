@@ -181,7 +181,7 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
               </tbody>
             </table>
           </div>
-          {block.caption && <figcaption style={{ ...captionStyle, textAlign: 'left' }}>{block.caption}</figcaption>}
+          {block.caption && <figcaption style={{ ...captionStyle, textAlign: 'left' }}><RichText text={block.caption} /></figcaption>}
         </figure>
       )
 

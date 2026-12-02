@@ -113,10 +113,14 @@ async function pasarLocalALaBase(cartId: string, lineas: LineaLocal[]) {
     if (error) throw error
     if (existing) {
       if (existing.qty < l.qty) {
-        await supabase.from('cart_items').update({ qty: l.qty }).eq('id', existing.id).eq('cart_id', cartId)
+        const { error: e1 } = await supabase.from('cart_items').update({ qty: l.qty }).eq('id', existing.id).eq('cart_id', cartId)
+        // Si la escritura falla hay que lanzar: el GET borra la cookie local
+        // después de esto, y sin el throw se perdía lo agregado en la caída.
+        if (e1) throw e1
       }
     } else {
-      await supabase.from('cart_items').insert({ cart_id: cartId, product_id: l.productId, size: l.size, qty: l.qty })
+      const { error: e2 } = await supabase.from('cart_items').insert({ cart_id: cartId, product_id: l.productId, size: l.size, qty: l.qty })
+      if (e2) throw e2
     }
   }
 }
@@ -135,6 +139,12 @@ export async function GET() {
     return res
   } catch (e) {
     console.error('GET /api/cart: la base no respondió, sigue el carrito local', e)
+    // Sin nada agregado durante la caída, la cookie está vacía: contestar
+    // "carrito vacío" con 200 hacía que el navegador pisara su copia guardada
+    // (lo que la clienta ya tenía en la base). Con 503 la muestra tal cual.
+    if (locales.length === 0) {
+      return NextResponse.json({ error: 'No se pudo cargar el carrito.' }, { status: 503 })
+    }
     try {
       return await respuestaLocal(cartId, setCookie, locales)
     } catch (e2) {
@@ -302,7 +312,13 @@ export async function PATCH(req: NextRequest) {
     return applyCartCookie(NextResponse.json({ cartId, items }), cartId, setCookie)
     } catch (e) {
       console.error('PATCH /api/cart: la base no respondió, sigue el carrito local', e)
-      return await respuestaLocal(cartId, setCookie, cambiarLocal(await leerLocal(), itemId, qty))
+      const lineas = await leerLocal()
+      // Una fila de la base no está en la cookie: 503 para que el navegador
+      // haga el cambio sobre su copia y lo anote como pendiente.
+      if (!lineas.some((l) => l.id === itemId)) {
+        return NextResponse.json({ error: 'No se pudo actualizar.' }, { status: 503 })
+      }
+      return await respuestaLocal(cartId, setCookie, cambiarLocal(lineas, itemId, qty))
     }
   } catch (e) {
     console.error('PATCH /api/cart', e)
@@ -336,7 +352,11 @@ export async function DELETE(req: NextRequest) {
     return applyCartCookie(NextResponse.json({ cartId, items }), cartId, setCookie)
     } catch (e) {
       console.error('DELETE /api/cart: la base no respondió, sigue el carrito local', e)
-      return await respuestaLocal(cartId, setCookie, cambiarLocal(await leerLocal(), itemId, 0))
+      const lineas = await leerLocal()
+      if (!lineas.some((l) => l.id === itemId)) {
+        return NextResponse.json({ error: 'No se pudo eliminar.' }, { status: 503 })
+      }
+      return await respuestaLocal(cartId, setCookie, cambiarLocal(lineas, itemId, 0))
     }
   } catch (e) {
     console.error('DELETE /api/cart', e)

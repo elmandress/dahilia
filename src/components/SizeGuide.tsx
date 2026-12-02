@@ -37,6 +37,12 @@ function rowIndexFor(value: number, key: 'busto' | 'cadera'): number {
   return value < parseRange(ROWS[0][key])[0] ? -1 : ROWS.length
 }
 
+/** "M/L" cubre M y L: la comparación exacta mandaba a "a medida" a quien
+ *  era M en una prenda que viene en M/L (auditoría 01/12/2026). */
+export function talleCubre(talleProducto: string, talle: string): boolean {
+  return talleProducto.toUpperCase().split(/[/-]/).map((t) => t.trim()).includes(talle)
+}
+
 function parseCm(s: string): number | null {
   const n = parseFloat(s.replace(',', '.'))
   return Number.isFinite(n) && n >= 50 && n <= 160 ? n : null
@@ -58,7 +64,7 @@ function SizeFinder({ productSizes, onPick, encargoHref }: {
   const size = idx != null && !outOfChart ? ROWS[idx].size : null
   const mixed = ib != null && ic != null && ib !== ic && !outOfChart
   const inProduct = !productSizes || productSizes.length === 0
-    || (size != null && productSizes.some((p) => p.trim().toUpperCase() === size))
+    || (size != null && productSizes.some((p) => talleCubre(p, size)))
 
   const lastTracked = useRef<string | null>(null)
   useEffect(() => {

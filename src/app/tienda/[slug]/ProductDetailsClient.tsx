@@ -9,7 +9,7 @@ import { EncargosDisponibles, type EncargosCuposState } from '@/components/Encar
 import { ProductGallery } from '@/components/ProductGallery'
 import { ProductCard } from '@/components/ProductCard'
 import { RecentlyViewed } from '@/components/RecentlyViewed'
-import { SizeGuide } from '@/components/SizeGuide'
+import { SizeGuide, talleCubre } from '@/components/SizeGuide'
 import { ProcessStepper } from '@/components/ProcessStepper'
 import { ShareButton } from '@/components/ShareButton'
 import { PinterestButton } from '@/components/PinterestButton'
@@ -476,7 +476,7 @@ export function ProductDetailsClient({
                   productSizes={sizes.map((s) => s.size)}
                   encargoHref={encargoHref}
                   onPick={(sz) => {
-                    const match = sizes.find((s) => s.size.trim().toUpperCase() === sz && s.available)
+                    const match = sizes.find((s) => talleCubre(s.size, sz) && s.available)
                     if (match) setTalle(match.size)
                   }}
                 />}
@@ -1083,7 +1083,10 @@ export function ProductDetailsClient({
           slug: product.slug,
           name: product.name,
           photo: getPrimaryPhoto(product),
-          price: finalPrice,
+          // El precio de lista ("desde"), no el del talle elegido: si no, al
+          // elegir L la tira mostraba el de L en las otras fichas.
+          price: getFinalPrice(product, getListingSize(product), discounts),
+          desde: hasPriceRange(product),
         }}
       />
 

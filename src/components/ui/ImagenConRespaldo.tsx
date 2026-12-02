@@ -20,7 +20,12 @@ export function ImagenConRespaldo({ slug, src, alt, respaldo: respaldoFijo, ...r
   /** Ruta local a usar si falla, cuando la foto no es de una prenda (el hero). */
   respaldo?: string
 }) {
-  const [actual, setActual] = useState(src)
+  // Se guarda QUÉ foto falló, no la foto a mostrar: si `src` cambia (otro
+  // color de lana, otra prenda en la misma tarjeta) se muestra la nueva. Con
+  // useState(src) el componente se quedaba con la primera para siempre.
+  const [fallida, setFallida] = useState<ImageProps['src'] | null>(null)
+  const respaldo = respaldoFijo ?? fotoRespaldo(slug) ?? '/placeholder-foto-temporal.svg'
+  const actual = fallida !== null && fallida === src ? respaldo : src
   return (
     <Image
       {...rest}
@@ -28,10 +33,9 @@ export function ImagenConRespaldo({ slug, src, alt, respaldo: respaldoFijo, ...r
       src={actual}
       onError={() => {
         // Sin copia local: el marcador neutro. No el de 'sin foto', que es para
-        // las prendas que de verdad no tienen ninguna cargada.
-        const respaldo = respaldoFijo ?? fotoRespaldo(slug) ?? '/placeholder-foto-temporal.svg'
-        // Si el respaldo también falla, no volver a intentar (evita el bucle).
-        setActual((previa) => (previa === respaldo ? previa : respaldo))
+        // las prendas que de verdad no tienen ninguna cargada. Si el respaldo
+        // también falla, no se vuelve a intentar (evita el bucle).
+        if (actual !== respaldo) setFallida(src)
       }}
     />
   )

@@ -40,7 +40,9 @@ export function RichText({ text }: { text: string }) {
         }
         const bold = /^\*\*([^*]+)\*\*$/.exec(part)
         if (bold) {
-          return <strong key={i} style={{ fontWeight: 500, color: dahila.ink900 }}>{bold[1]}</strong>
+          // Adentro de la negrita puede ir un link (`**[Senda](/tienda/…):**`):
+          // antes salía el markdown crudo en pantalla.
+          return <strong key={i} style={{ fontWeight: 500, color: dahila.ink900 }}><RichText text={bold[1]} /></strong>
         }
         return <span key={i}>{part}</span>
       })}

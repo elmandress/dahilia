@@ -99,7 +99,22 @@ function loadSnapshot(): CartItemWithProduct[] {
   }
 }
 
-type CartResponse = { items: CartItemWithProduct[] }
+type CartResponse = { items: CartItemWithProduct[]; local?: boolean }
+
+/**
+ * Con la base caída la ruta contesta desde su cookie (`local: true`), que solo
+ * tiene lo agregado durante la caída. Tomar eso como el carrito entero borraba
+ * de la pantalla, y de la copia guardada, lo que la clienta ya tenía. Se suma
+ * lo que había (`base`) que la respuesta no trae, salvo la línea recién sacada.
+ */
+function conLoQueHabia(data: CartResponse, base: CartItemWithProduct[], sacado?: string): CartItemWithProduct[] {
+  const items = data.items || []
+  if (!data.local) return items
+  const ids = new Set(items.map((i) => i.id))
+  const claves = new Set(items.map((i) => `${i.product_id}|${i.size}`))
+  const quedan = base.filter((b) => b.id !== sacado && !ids.has(b.id) && !claves.has(`${b.product_id}|${b.size}`))
+  return [...quedan, ...items]
+}
 
 // Cambios hechos mientras /api/cart no contestaba (lib/cart-offline.ts): se
 // le mandan cuando vuelve.
@@ -236,7 +251,7 @@ export function CartProvider({
   const itemsRef = useRef(items)
   useEffect(() => { itemsRef.current = items }, [items])
 
-  const fetchCart = useCallback(async () => {
+  const fetchCartUnaVez = useCallback(async () => {
     const epoch = mutationEpoch.current
     try {
       const res = await fetch('/api/cart', { credentials: 'include' })
@@ -263,7 +278,7 @@ export function CartProvider({
         needsSync.current = true
         return
       }
-      applyItems(data.items || [])
+      applyItems(conLoQueHabia(data, loadSnapshot()))
     } catch (e) {
       console.error('Cart fetch failed', e)
       // Base caída: servir la última copia buena para que el pedido no se
@@ -279,8 +294,29 @@ export function CartProvider({
     }
   }, [applyItems])
 
+  // Una sola lectura a la vez. Con pendientes, dos lecturas simultáneas (dos
+  // "Agregar" seguidos, o volver a la pestaña) mandaban los dos el mismo POST
+  // y la prenda quedaba con cantidad doble. Un pedido mientras otra corre se
+  // anota y se hace una vez más al terminar.
+  const lecturaEnCurso = useRef<Promise<void> | null>(null)
+  const otraLectura = useRef(false)
+  const fetchCart = useCallback((): Promise<void> => {
+    if (lecturaEnCurso.current) {
+      otraLectura.current = true
+      return lecturaEnCurso.current
+    }
+    const run = (async () => {
+      do {
+        otraLectura.current = false
+        await fetchCartUnaVez()
+      } while (otraLectura.current)
+    })().finally(() => { lecturaEnCurso.current = null })
+    lecturaEnCurso.current = run
+    return run
+  }, [fetchCartUnaVez])
+
   /** Una escritura al carrito, con las guardas de orden de arriba. */
-  const mutate = useCallback(async (send: () => Promise<Response>): Promise<CartResponse> => {
+  const mutate = useCallback(async (send: () => Promise<Response>, sacado?: string): Promise<CartResponse> => {
     mutationEpoch.current += 1
     inflight.current += 1
     let data: CartResponse | null = null
@@ -292,7 +328,7 @@ export function CartProvider({
       if (data) {
         pingOtherTabs()
         if (inflight.current > 0) needsSync.current = true
-        else applyItems(data.items || [])
+        else applyItems(conLoQueHabia(data, itemsRef.current, sacado))
       }
       if (inflight.current === 0 && needsSync.current) {
         needsSync.current = false
@@ -486,7 +522,7 @@ export function CartProvider({
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ itemId, qty }),
-      }))
+      }), qty === 0 ? itemId : undefined)
     } catch (e) {
       console.error('updateQty failed', e)
       const r = esCaida(e) ? cambiarOffline(itemsRef.current, itemId, qty) : null
@@ -498,7 +534,7 @@ export function CartProvider({
   const deleteItem = useCallback((itemId: string) => mutate(() => fetch(`/api/cart?itemId=${encodeURIComponent(itemId)}`, {
     method: 'DELETE',
     credentials: 'include',
-  })), [mutate])
+  }), itemId), [mutate])
 
   const removeFromCart = useCallback(async (itemId: string) => {
     if (loadPendientes().length > 0) {

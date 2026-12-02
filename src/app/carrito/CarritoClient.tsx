@@ -284,7 +284,10 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             }}>Algunas piezas que te pueden gustar</p>
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
+              // Tope de 220px: con 1fr, si llegaban 1 o 2 sugerencias cada
+              // tarjeta se estiraba a todo el ancho (como pasó en "Viste hace poco").
+              gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 220px))',
+              justifyContent: 'center',
               gap: 16,
             }}>
               {featuredProducts.slice(0, 4).map((p) => {
