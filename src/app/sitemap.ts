@@ -6,6 +6,7 @@ import { botImageUrl } from '@/lib/media'
 import { dropVisibility, type Product } from '@/lib/types'
 import { getAllArticles } from '@/content/blog'
 import { withHeroOverride } from '@/content/blog/hero'
+import { getYarns } from '@/lib/lanas'
 
 export const revalidate = 3600
 
@@ -109,6 +110,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/tejedoras`, changeFrequency: 'monthly', priority: 0.5  },
     { url: `${SITE_URL}/terminos`,  changeFrequency: 'yearly',  priority: 0.3  },
   ]
+  // /lanas solo existe con lanas cargadas (si no, da 404): se lista recién ahí.
+  if ((await getYarns()).length > 0) {
+    staticRoutes.push({ url: `${SITE_URL}/lanas`, changeFrequency: 'weekly', priority: 0.6 })
+  }
 
   // Notas del blog. Viven en el repo (src/content/blog), así que a diferencia
   // del resto del sitemap no dependen de la base: si Supabase está caído, el

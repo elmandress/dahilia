@@ -7,6 +7,9 @@ import { ENCARGO_FAQ } from './faq'
 import { getEncargosCuposState } from '@/components/EncargosDisponibles'
 import { OG_BASE } from '@/lib/og'
 import { SITE_URL } from '@/lib/env'
+import { getYarns } from '@/lib/lanas'
+import { getListingPrice, hasPriceRange } from '@/lib/types'
+import { ArmaTuEncargo, type PrendaArmador } from './ArmaTuEncargo'
 
 export const revalidate = 3600
 
@@ -87,13 +90,34 @@ export default async function EncargoPage() {
 
   // Prendas que pueden llegar como referencia desde su ficha (?desde=slug).
   // Salen del catálogo en caché: no suman consultas a la base.
-  const { products, categories, source } = await getCatalog()
+  const [{ products, categories, source, discounts }, yarns] = await Promise.all([getCatalog(), getYarns()])
   const categorySlug = new Map(categories.map((c) => [c.id, c.slug]))
   const referencias: EncargoReferencia[] = products.map((p) => ({
     slug: p.slug,
     name: p.name,
     category: p.category_id ? categorySlug.get(p.category_id) ?? null : null,
   }))
+
+  // El armador: las prendas por categoría, con el precio de lista de la tienda
+  // (el mismo de las tarjetas) y cuánta lana llevan, si Anush lo cargó.
+  const categoryName = new Map(categories.map((c) => [c.id, c.name]))
+  const prendas: PrendaArmador[] = products
+    .filter((p) => p.status === 'active')
+    .map((p) => {
+      const units = p.yarn_units == null ? null : Number(p.yarn_units)
+      const precio = getListingPrice(p, discounts)
+      return {
+        slug: p.slug,
+        name: p.name,
+        grupo: (p.category_id && categoryName.get(p.category_id)) || 'Otras',
+        precio: Number.isFinite(precio) && precio > 0 ? precio : null,
+        desde: hasPriceRange(p),
+        units: units != null && Number.isFinite(units) && units > 0 ? units : null,
+        baseId: p.yarn_base_id ?? null,
+      }
+    })
+    .sort((a, b) => a.grupo.localeCompare(b.grupo, 'es') || a.name.localeCompare(b.name, 'es'))
+  const whatsappUrl = settings.contact_whatsapp_url || 'https://wa.me/59899850073'
 
   return (
     <>
@@ -107,7 +131,8 @@ export default async function EncargoPage() {
       />
       <EncargoForm
         porWhatsApp={source === 'snapshot'}
-        whatsappUrl={settings.contact_whatsapp_url || 'https://wa.me/59899850073'}
+        whatsappUrl={whatsappUrl}
+        armador={<ArmaTuEncargo whatsappUrl={whatsappUrl} prendas={prendas} yarns={yarns} />}
         encargosCupos={getEncargosCuposState(settings)}
         referencias={referencias}
         processEnabled={getSetting('pdp_process_enabled') === 'true'}

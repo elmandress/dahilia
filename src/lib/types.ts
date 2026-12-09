@@ -39,6 +39,11 @@ export interface Product {
   /** Horas de tejido que se muestran en la ficha. NULL = no se muestran.
    *  Requiere database/horas-de-tejido-2026-10.sql (opcional hasta entonces). */
   knit_hours?: number | string | null;
+  /** Ovillos que lleva en el talle más chico y la lana con la que se cotiza
+   *  el precio de lista (database/lanas-2026-12.sql). Con los dos, el armador
+   *  de /encargo calcula cuánto suma otra lana. */
+  yarn_units?: number | string | null;
+  yarn_base_id?: string | null;
   created_at: string;
   updated_at: string;
   // Joined data

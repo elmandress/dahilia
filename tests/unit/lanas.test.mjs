@@ -1,0 +1,87 @@
+// Catálogo de lanas (08/12/2026): cuánto suma una lana y la lectura de la
+// página de la tienda. HTML de ejemplo armado a mano, sin red.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { yarnExtraCost, normalizeYarn } from '@/lib/lanas'
+import {
+  urlPermitida, adivinarFibra, adivinarUnidad, precioNum, nodosJsonLd, meta,
+  variantesEnAtributos, limpiarColor,
+} from '@/lib/lanas-parse'
+
+const base = { id: 'b', price_uyu: 200 }
+
+test('yarnExtraCost: sin datos de la prenda no hay monto (nunca inventado)', () => {
+  assert.equal(yarnExtraCost({ id: 'x', price_uyu: 300 }, null, base), null)
+  assert.equal(yarnExtraCost({ id: 'x', price_uyu: 300 }, 4, null), null)
+  assert.equal(yarnExtraCost({ id: 'x', price_uyu: null }, 4, base), null)
+})
+
+test('yarnExtraCost: diferencia × ovillos, redondeada hacia arriba a la decena', () => {
+  assert.equal(yarnExtraCost({ id: 'x', price_uyu: 263 }, 3, base), 190) // 189 → 190
+  assert.equal(yarnExtraCost({ id: 'b', price_uyu: 200 }, 3, base), 0)   // la misma lana
+  assert.equal(yarnExtraCost({ id: 'x', price_uyu: 150 }, 3, base), 0)   // más barata: no resta
+})
+
+test('normalizeYarn: colores inválidos afuera, fibra desconocida = otra, precio 0 = null', () => {
+  const y = normalizeYarn({ id: 1, name: 'X', fiber: 'seda', price_uyu: '0', colors: [{ name: 'Rosa' }, null, { foo: 1 }] })
+  assert.equal(y.fiber, 'otra')
+  assert.equal(y.price_uyu, null)
+  assert.deepEqual(y.colors.map((c) => c.name), ['Rosa'])
+})
+
+test('urlPermitida: solo https a dominios públicos', () => {
+  assert.ok(urlPermitida('https://tienda.com.uy/productos/lana'))
+  assert.equal(urlPermitida('http://tienda.com.uy/x'), null)
+  assert.equal(urlPermitida('https://127.0.0.1/x'), null)
+  assert.equal(urlPermitida('https://localhost/x'), null)
+  assert.equal(urlPermitida('https://[::1]/x'), null)
+  assert.equal(urlPermitida('no es un link'), null)
+})
+
+test('adivinarFibra y adivinarUnidad', () => {
+  assert.equal(adivinarFibra('Algodón Mercerizado Cisne'), 'algodon')
+  assert.equal(adivinarFibra('Lana merino 100%'), 'lana')
+  assert.equal(adivinarFibra('Lana con acrílico 50/50'), 'mezcla')
+  assert.equal(adivinarFibra('Acrílico bebé'), 'acrilico')
+  assert.equal(adivinarFibra('Trapillo premium'), 'trapillo')
+  assert.equal(adivinarUnidad('Ovillo 100 gr'), 'ovillo de 100 g')
+  assert.equal(adivinarUnidad('sin peso'), null)
+})
+
+test('precioNum entiende formatos uruguayos', () => {
+  assert.equal(precioNum('$ 1.290'), 1290)
+  assert.equal(precioNum('1.290,50'), 1290.5)
+  assert.equal(precioNum('290.00'), 290)
+  assert.equal(precioNum(0), null)
+})
+
+test('JSON-LD: encuentra el Product dentro de @graph y las metas og', () => {
+  const html = `<head><meta property="og:image" content="https://t.uy/a.jpg">
+    <script type="application/ld+json">{"@graph":[{"@type":"WebPage"},{"@type":"Product","name":"Lana Merino","offers":{"price":"350","priceCurrency":"UYU"}}]}</script></head>`
+  const nodos = nodosJsonLd(html)
+  assert.ok(nodos.some((n) => n['@type'] === 'Product' && n.name === 'Lana Merino'))
+  assert.equal(meta(html, 'og:image'), 'https://t.uy/a.jpg')
+})
+
+test('Tiendanube (data-variants) y WooCommerce (data-product_variations): colores con foto y precio', () => {
+  const u = new URL('https://tienda.com.uy/productos/lana-x/')
+  const tn = JSON.stringify([
+    { option0: 'Rosa viejo', price_number: 320, image_url: '//d2r9epyceweg5n.cloudfront.net/rosa.jpg' },
+    { option0: 'Crudo', price_number: 300, image_url: null },
+    { option0: 'Rosa viejo', price_number: 320 },
+  ]).replace(/"/g, '&quot;')
+  const woo = JSON.stringify([
+    { attributes: { attribute_pa_color: 'verde-oliva' }, display_price: 280, image: { full_src: 'https://tienda.com.uy/verde.jpg' } },
+  ]).replace(/"/g, '&quot;')
+  const html = `<div data-variants="${tn}"></div><form data-product_variations="${woo}"></form>`
+  const colores = [], precios = []
+  variantesEnAtributos(html, u, 'Lana X', colores, precios)
+  assert.deepEqual(colores.map((c) => c.name), ['Rosa viejo', 'Crudo', 'verde oliva'])
+  assert.equal(colores[0].image_url, 'https://d2r9epyceweg5n.cloudfront.net/rosa.jpg')
+  assert.equal(Math.min(...precios), 280)
+})
+
+test('limpiarColor saca el nombre de la lana del nombre de la variante', () => {
+  assert.equal(limpiarColor('Lana X - Bordó', 'Lana X'), 'Bordó')
+  assert.equal(limpiarColor('Bordó', 'Lana X'), 'Bordó')
+})

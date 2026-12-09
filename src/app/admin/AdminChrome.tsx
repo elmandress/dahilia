@@ -168,6 +168,16 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/admin/lanas',
+    label: 'Lanas',
+    icon: (
+      <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+        <circle cx="12" cy="12" r="8.25" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5.5 8.5c3 0 7 1.5 9.5 6M4.5 12.5c3 0 6 1.5 7.5 5M9 4.5c2.5 1.5 5 5 6 10M15 4.5c1.5 2 3 4.5 3.75 8" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/configuracion',
     label: 'Configuración',
     icon: (

@@ -35,7 +35,7 @@ const readSearch = () => window.location.search
 const encargoAtajo: React.CSSProperties = { color: dahila.wine600, fontWeight: 400, textDecoration: 'underline', textUnderlineOffset: 3 }
 
 export default function EncargoForm({
-  whatsappUrl, encargosCupos, processEnabled = false, processSteps = [], referencias = [], porWhatsApp = false,
+  whatsappUrl, encargosCupos, processEnabled = false, processSteps = [], referencias = [], porWhatsApp = false, armador,
 }: {
   whatsappUrl: string
   encargosCupos: EncargosCuposState
@@ -45,6 +45,9 @@ export default function EncargoForm({
   /** La base no responde: el formulario no podría guardar el encargo, así que
    *  se pide por WhatsApp en vez de dejar que se pierda lo escrito. */
   porWhatsApp?: boolean
+  /** El armador de encargos por WhatsApp (ArmaTuEncargo): va antes del
+   *  formulario, que queda para quien prefiere que le escriban. */
+  armador?: React.ReactNode
 }) {
   // Desde la ficha se llega con ?desde=<slug>&talle=<talle>: la prenda que
   // estaba mirando queda como referencia, con el tipo y el talle ya marcados,
@@ -285,6 +288,14 @@ export default function EncargoForm({
       {processEnabled && (
         <div className="encargo-como-funciona" style={{ marginBottom: 32 }}>
           <ProcessStepper steps={processSteps} compact />
+        </div>
+      )}
+
+      {armador}
+      {armador && !porWhatsApp && (
+        <div style={{ marginBottom: 20 }}>
+          <h2 style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 24, color: dahila.ink900, margin: '0 0 4px' }}>¿Preferís que te escriba yo?</h2>
+          <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, color: dahila.ink700, margin: 0 }}>Dejá tus datos y la idea, y te respondo con propuesta y presupuesto.</p>
         </div>
       )}
 

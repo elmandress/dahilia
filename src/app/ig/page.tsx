@@ -162,6 +162,27 @@ export default async function IgLandingPage() {
         </Link>
       )}
 
+      {/* A medida, arriba (08/12/2026). Lo que más se pide por Instagram y
+          WhatsApp es encargar, y el anuncio que mejor anduvo ("te tejemos un
+          conjunto a medida", 12 conversaciones a UYU 36) era eso. Desde /ig
+          entraron 105 sesiones en una semana y ninguna agregó al carrito: a
+          quien viene con una idea, esto la lleva al armador → WhatsApp. */}
+      <Link
+        href="/encargo?utm_source=instagram&utm_medium=bio&utm_campaign=a-medida#armar"
+        style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
+          marginBottom: 14, padding: '18px 18px', borderRadius: 16, textDecoration: 'none',
+          background: dahila.cream100, border: `1px solid ${dahila.border}`,
+        }}
+      >
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <span style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', color: dahila.wine600 }}>A tu medida</span>
+          <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 19, color: dahila.ink900, lineHeight: 1.25 }}>Armá tu encargo: prenda, lana, colores y talle</span>
+          <span style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, color: dahila.ink700 }}>Lo mandás por WhatsApp con tus fotos de referencia.</span>
+        </span>
+        <Icon name="caret-right" size={16} color={dahila.ink900} />
+      </Link>
+
       {/* Drop activo — el motivo #1 por el que alguien toca el link de la bio
           en semana de lanzamiento va primero. */}
       {showDrop && (
@@ -248,7 +269,7 @@ export default async function IgLandingPage() {
             <Icon name="caret-right" size={15} color={dahila.ink300} />
           </Link>
         )}
-        <Link href="/encargo" style={bigLink}>
+        <Link href="/encargo#armar" style={bigLink}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
             <Icon name="ruler" size={18} color={dahila.wine600} /> Pedir una prenda a medida
           </span>

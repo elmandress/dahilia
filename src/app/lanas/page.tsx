@@ -1,0 +1,135 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import Image from '@/components/ui/Foto'
+import { dahila } from '@/components/ui/tokens'
+import { BLUR_DATA_URL } from '@/lib/types'
+import { FIBERS, FIBER_INFO, getYarns, type Fiber, type Yarn } from '@/lib/lanas'
+import { OG_BASE } from '@/lib/og'
+
+// Las lanas con las que se puede encargar (database/lanas-2026-12.sql). Antes
+// Anush mandaba estas fotos por mensaje a cada clienta; acá quedan todas, con
+// sus colores y para qué sirve cada fibra explicado simple. El monto que suma
+// cada lana depende de la prenda, así que se ve en el armador de /encargo.
+
+export const revalidate = 3600
+
+export const metadata: Metadata = {
+  title: 'Lanas y colores para encargar tu prenda',
+  description: 'Las lanas con las que tejemos a mano en Montevideo: algodón, lana, mezclas y más, con todos sus colores y para qué sirve cada una. Elegí la tuya y encargá a medida.',
+  alternates: { canonical: '/lanas' },
+  openGraph: { ...OG_BASE, title: 'Lanas y colores para encargar tu prenda', url: '/lanas' },
+}
+
+const h2: React.CSSProperties = {
+  fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 26, color: dahila.ink900, margin: '0 0 6px',
+}
+
+export default async function LanasPage() {
+  const yarns = await getYarns({ strict: true })
+  if (yarns.length === 0) notFound()
+
+  const porFibra = FIBERS
+    .map((f) => ({ fiber: f, lista: yarns.filter((y) => y.fiber === f) }))
+    .filter((g) => g.lista.length > 0)
+
+  return (
+    <div style={{ maxWidth: 1120, margin: '0 auto', padding: '40px 20px 72px' }}>
+      <header style={{ maxWidth: 680, marginBottom: 32 }}>
+        <p style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: dahila.ink500, margin: '0 0 10px' }}>Para encargar</p>
+        <h1 style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 'clamp(32px, 5vw, 46px)', lineHeight: 1.05, letterSpacing: '-0.02em', color: dahila.ink900, margin: '0 0 12px' }}>
+          Las lanas y sus colores
+        </h1>
+        <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.7, color: dahila.ink700, margin: 0 }}>
+          Cualquier prenda se puede tejer con otra lana u otro color. Acá están las que uso, con todos sus colores y
+          para qué sirve cada una. Si no sabés cuál elegir, contame para qué la querés y te aconsejo.
+        </p>
+        <Link href="/encargo#armar" style={{
+          display: 'inline-flex', alignItems: 'center', marginTop: 18, minHeight: 48, padding: '0 22px', borderRadius: 999,
+          background: dahila.ink900, color: '#fff', textDecoration: 'none', fontFamily: dahila.fontSans, fontSize: 13,
+          fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase',
+        }}>Armar mi encargo</Link>
+      </header>
+
+      <section aria-labelledby="guia" style={{ marginBottom: 48 }}>
+        <h2 id="guia" style={h2}>Cuál elegir, en una tabla</h2>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: dahila.fontSans, fontSize: 14, lineHeight: 1.45, minWidth: 520 }}>
+            <thead>
+              <tr>{['Fibra', 'Abriga', '¿Pica?', 'Ideal para'].map((t) => (
+                <th key={t} scope="col" style={{ textAlign: 'left', padding: '10px 10px 10px 0', borderBottom: `1px solid ${dahila.border}`, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: dahila.ink500, fontWeight: 500 }}>{t}</th>
+              ))}</tr>
+            </thead>
+            <tbody>
+              {porFibra.map(({ fiber }) => {
+                const i = FIBER_INFO[fiber]
+                return (
+                  <tr key={fiber}>
+                    <th scope="row" style={{ textAlign: 'left', padding: '10px 10px 10px 0', borderBottom: `1px solid ${dahila.border}`, fontWeight: 500, color: dahila.ink900 }}>{i.label}</th>
+                    <td style={{ padding: '10px 10px 10px 0', borderBottom: `1px solid ${dahila.border}`, color: dahila.ink700 }}>{i.abriga}</td>
+                    <td style={{ padding: '10px 10px 10px 0', borderBottom: `1px solid ${dahila.border}`, color: dahila.ink700 }}>{i.pica}</td>
+                    <td style={{ padding: '10px 0', borderBottom: `1px solid ${dahila.border}`, color: dahila.ink700 }}>{i.ideal}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {porFibra.map(({ fiber, lista }) => (
+        <section key={fiber} aria-labelledby={`f-${fiber}`} style={{ marginBottom: 48 }}>
+          <h2 id={`f-${fiber}`} style={h2}>{FIBER_INFO[fiber].label}</h2>
+          <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, color: dahila.ink700, margin: '0 0 20px', maxWidth: 640 }}>{FIBER_INFO[fiber].corto}</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: 20 }}>
+            {lista.map((y) => <TarjetaLana key={y.id} yarn={y} fiber={fiber} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+function TarjetaLana({ yarn, fiber }: { yarn: Yarn; fiber: Fiber }) {
+  const credito = [yarn.brand, yarn.store_name].filter(Boolean).join(' · ')
+  return (
+    <article style={{ border: `1px solid ${dahila.border}`, borderRadius: 14, overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
+      {yarn.image_url && (
+        <div style={{ position: 'relative', aspectRatio: '4 / 3', background: dahila.cream50 }}>
+          <Image src={yarn.image_url} alt={`Lana ${yarn.name}`} fill sizes="(max-width: 700px) 100vw, 360px" quality={82} placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover' }} />
+        </div>
+      )}
+      <div style={{ padding: '16px 16px 18px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+        <div>
+          <h3 style={{ fontFamily: dahila.fontDisplay, fontWeight: 400, fontSize: 19, color: dahila.ink900, margin: 0 }}>{yarn.name}</h3>
+          {credito && <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, margin: '2px 0 0' }}>{credito}{yarn.unit_label ? ` · ${yarn.unit_label}` : ''}</p>}
+        </div>
+        <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, lineHeight: 1.6, color: dahila.ink700, margin: 0 }}>
+          {yarn.about || FIBER_INFO[fiber].corto}
+        </p>
+        {yarn.colors.length > 0 && (
+          <div>
+            <p style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: dahila.ink500, margin: '0 0 8px' }}>
+              {yarn.colors.length} {yarn.colors.length === 1 ? 'color' : 'colores'}
+            </p>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {yarn.colors.map((c) => (
+                <li key={c.name} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, width: 64 }}>
+                  <span style={{ position: 'relative', width: 44, height: 44, borderRadius: '50%', overflow: 'hidden', background: c.hex || dahila.cream100, border: `1px solid ${dahila.border}` }}>
+                    {c.image_url && <Image src={c.image_url} alt="" fill sizes="44px" quality={82} style={{ objectFit: 'cover' }} />}
+                  </span>
+                  <span style={{ fontFamily: dahila.fontSans, fontSize: 11, lineHeight: 1.25, color: dahila.ink700, textAlign: 'center' }}>{c.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <Link href={`/encargo?lana=${yarn.id}#armar`} style={{
+          marginTop: 'auto', alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: 44,
+          fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink900, textDecoration: 'underline',
+          textDecorationColor: dahila.wine600, textUnderlineOffset: 3,
+        }}>Encargar con esta lana →</Link>
+      </div>
+    </article>
+  )
+}
