@@ -400,6 +400,13 @@ export default function EncargosPage() {
                     </>
                   )}
 
+                  {order.reference_photos && order.reference_photos.length > 0 && (
+                    <>
+                      <dt style={{ color: '#8C8285', textTransform: 'uppercase', fontSize: 11, letterSpacing: '0.08em' }}>Fotos</dt>
+                      <dd style={{ margin: 0 }}><FotosReferencia paths={order.reference_photos} /></dd>
+                    </>
+                  )}
+
                   {order.message && (
                     <>
                       <dt style={{ color: '#8C8285', textTransform: 'uppercase', fontSize: 11, letterSpacing: '0.08em' }}>Mensaje</dt>
@@ -510,5 +517,30 @@ export default function EncargosPage() {
         </div>
       )}
     </>
+  )
+}
+
+// Fotos de referencia del encargo: bucket privado "encargos" (solo admins,
+// ver database/encargos-fotos-2026-12.sql). Links firmados por una hora.
+function FotosReferencia({ paths }: { paths: string[] }) {
+  const [urls, setUrls] = useState<string[] | null>(null)
+  useEffect(() => {
+    let vivo = true
+    createClient().storage.from('encargos').createSignedUrls(paths, 3600).then(({ data }) => {
+      if (vivo) setUrls((data ?? []).map((d) => d.signedUrl).filter((u): u is string => Boolean(u)))
+    })
+    return () => { vivo = false }
+  }, [paths])
+  if (!urls) return <span style={{ fontSize: 12, color: '#8C8285' }}>Cargando {paths.length} foto(s)…</span>
+  if (urls.length === 0) return <span style={{ fontSize: 12, color: '#8C8285' }}>No se pudieron abrir las fotos.</span>
+  return (
+    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      {urls.map((u, i) => (
+        <a key={u} href={u} target="_blank" rel="noopener noreferrer" aria-label={`Abrir la foto ${i + 1}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- link firmado y temporal del bucket privado */}
+          <img src={u} alt="" style={{ width: 88, height: 88, objectFit: 'cover', borderRadius: 8 }} />
+        </a>
+      ))}
+    </div>
   )
 }

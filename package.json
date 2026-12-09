@@ -18,7 +18,8 @@
     "test:e2e": "playwright test",
     "test:e2e:setup": "playwright install chromium",
     "test:types": "tsc -p tests/tsconfig.json",
-    "test:unit": "node --import ./tests/unit/ts-hooks.mjs --test \"tests/unit/**/*.test.mjs\""
+    "test:unit": "node --import ./tests/unit/ts-hooks.mjs --test \"tests/unit/**/*.test.mjs\"",
+    "lanas": "node scripts/lanas-pilares.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.3",

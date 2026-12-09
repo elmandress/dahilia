@@ -1,15 +1,15 @@
 import { jsonLdScript } from '@/lib/json-ld'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/public'
-import EncargoForm, { type EncargoReferencia } from './EncargoForm'
+import EncargoForm from './EncargoForm'
 import { getCatalog } from '@/lib/catalog'
 import { ENCARGO_FAQ } from './faq'
 import { getEncargosCuposState } from '@/components/EncargosDisponibles'
 import { OG_BASE } from '@/lib/og'
 import { SITE_URL } from '@/lib/env'
-import { getYarns } from '@/lib/lanas'
+import { getYarns, getProductYarns } from '@/lib/lanas'
 import { getListingPrice, hasPriceRange } from '@/lib/types'
-import { ArmaTuEncargo, type PrendaArmador } from './ArmaTuEncargo'
+import type { PrendaArmador } from './ArmaTuEncargo'
 
 export const revalidate = 3600
 
@@ -90,13 +90,8 @@ export default async function EncargoPage() {
 
   // Prendas que pueden llegar como referencia desde su ficha (?desde=slug).
   // Salen del catálogo en caché: no suman consultas a la base.
-  const [{ products, categories, source, discounts }, yarns] = await Promise.all([getCatalog(), getYarns()])
-  const categorySlug = new Map(categories.map((c) => [c.id, c.slug]))
-  const referencias: EncargoReferencia[] = products.map((p) => ({
-    slug: p.slug,
-    name: p.name,
-    category: p.category_id ? categorySlug.get(p.category_id) ?? null : null,
-  }))
+  const [{ products, categories, source, discounts }, yarns, productYarns] = await Promise.all([getCatalog(), getYarns(), getProductYarns()])
+  const activas = new Set(yarns.map((y) => y.id))
 
   // El armador: las prendas por categoría, con el precio de lista de la tienda
   // (el mismo de las tarjetas) y cuánta lana llevan, si Anush lo cargó.
@@ -114,6 +109,10 @@ export default async function EncargoPage() {
         desde: hasPriceRange(p),
         units: units != null && Number.isFinite(units) && units > 0 ? units : null,
         baseId: p.yarn_base_id ?? null,
+        lanas: productYarns.filter((r) => r.product_id === p.id && activas.has(r.yarn_id)).map((r) => r.yarn_id),
+        semanasMin: p.lead_time_weeks_min > 0 ? p.lead_time_weeks_min : null,
+        semanasMax: p.lead_time_weeks_max > 0 ? p.lead_time_weeks_max : null,
+        extras: Object.fromEntries(productYarns.filter((r) => r.product_id === p.id && r.extra_uyu != null).map((r) => [r.yarn_id, r.extra_uyu as number])),
       }
     })
     .sort((a, b) => a.grupo.localeCompare(b.grupo, 'es') || a.name.localeCompare(b.name, 'es'))
@@ -132,9 +131,9 @@ export default async function EncargoPage() {
       <EncargoForm
         porWhatsApp={source === 'snapshot'}
         whatsappUrl={whatsappUrl}
-        armador={<ArmaTuEncargo whatsappUrl={whatsappUrl} prendas={prendas} yarns={yarns} />}
+        prendas={prendas}
+        yarns={yarns}
         encargosCupos={getEncargosCuposState(settings)}
-        referencias={referencias}
         processEnabled={getSetting('pdp_process_enabled') === 'true'}
         processSteps={[
           { icon: getSetting('pdp_process_step_1_icon') || 'chat-text',  label: getSetting('pdp_process_step_1_label') || 'Escribís',        body: getSetting('pdp_process_step_1_body') || 'Contame qué prenda querés, tu medida y colores favoritos.' },

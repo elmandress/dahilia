@@ -2,18 +2,22 @@ import type { Article } from '../types'
 
 // Drop Sunset '26 (nov 2026). Search Console: "poncho de verano" ya trae un
 // clic en posición 4 y /tienda/poncho tiene impresiones sin nota que lo apoye.
+// 09/12/2026: en Uruguay la buscan como "poncho de playa" / "ponchos playa" /
+// "poncho para playa" (~60 impresiones en 30 días, posición 7-9) y el título
+// decía "de verano": ahora arranca con las palabras que se buscan.
 export const article: Article = {
   slug: 'poncho-de-crochet-verano-playa-y-ciudad',
   title: 'Poncho de crochet para el verano: cómo usarlo en la playa y en la ciudad',
-  metaTitle: 'Poncho de crochet de verano: cómo usarlo (playa y ciudad)',
+  metaTitle: 'Poncho de playa tejido a crochet: cómo usarlo y cuál elegir',
   description:
-    'Un poncho de algodón tejido a mano para las tardes de verano: cómo usarlo en la playa y de noche en la ciudad, qué ponerte debajo y cómo lavarlo para que dure.',
+    'Poncho de playa tejido a mano en algodón: cómo usarlo sobre el traje de baño y de noche en la ciudad, qué ponerte debajo y cómo lavarlo para que dure varios veranos.',
   excerpt:
     'Un poncho de verano no es de abrigo: es la capa liviana para cuando baja el sol. Cómo llevarlo del balneario a la rambla y cómo cuidarlo.',
   cluster: 'comprar',
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-11-04',
+  updatedAt: '2026-12-09',
   relatedCategorySlug: 'tops',
   relatedProductSlugs: ['poncho-ete', 'manguitas-tramonto', 'bolso-margot-butter', 'poncho'],
   relatedArticleSlugs: [

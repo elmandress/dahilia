@@ -149,7 +149,8 @@ const TIPOS_FOTO: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': '
  * cambia su página. Una foto que ya es del storage pasa sin copiarse.
  */
 export async function copiarFoto(supabase: SupabaseClient, src: string, hint: string): Promise<string | null> {
-  if (/supabase\.co\/storage\//.test(src)) return src
+  // Ya propia: del storage, o de public/lanas (import de las tiendas pilares).
+  if (/supabase\.co\/storage\//.test(src) || /^\/lanas\/[\w\-/.]+$/.test(src)) return src
   if (!urlPermitida(src)) return null
   try {
     const res = await traer(src, MAX_FOTO)

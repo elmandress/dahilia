@@ -74,6 +74,10 @@ const nextConfig: NextConfig = {
   // Tree-shake large packages so only the modules we use are bundled.
   experimental: {
     optimizePackageImports: ['@supabase/supabase-js', '@supabase/ssr'],
+    // Fotos de referencia del encargo (hasta 4, ya achicadas en el navegador a
+    // JPEG de 1600 px): el tope de 1 MB por defecto no alcanzaba. Debajo del
+    // límite de 6 MB de las funciones de Netlify.
+    serverActions: { bodySizeLimit: '5mb' },
   },
   images: {
     // TTL del optimizador de imágenes. Next 16 usa el MAYOR entre esto y el

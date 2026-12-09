@@ -4,12 +4,41 @@ import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 import { notifyNewEncargo, reportSystemError } from '@/lib/email'
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 export interface EncargoSubmission {
   ok: boolean
   error?: string
   /** Short tracking code the customer can use at /encargo/estado. */
   code?: string
+  /** Fotos de referencia que llegaron a guardarse / que no. */
+  fotos?: number
+  fotosFallidas?: number
+}
+
+// Fotos de referencia (08/12/2026, database/encargos-fotos-2026-12.sql). El
+// navegador ya las achica a JPEG de 1600 px; acá solo se valida y se sube al
+// bucket privado "encargos" con el service role. Solo admins las ven.
+const FOTOS_MAX = 4
+const FOTO_MAX_BYTES = 3 * 1024 * 1024
+const FOTO_TIPOS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+
+async function guardarFotos(code: string, fotos: File[]): Promise<{ ok: number; fallidas: number }> {
+  if (fotos.length === 0) return { ok: 0, fallidas: 0 }
+  const admin = createAdminClient()
+  if (!admin) return { ok: 0, fallidas: fotos.length }
+  const paths: string[] = []
+  for (const [i, f] of fotos.entries()) {
+    const path = `${code}/${i + 1}.${FOTO_TIPOS[f.type]}`
+    const { error } = await admin.storage.from('encargos').upload(path, new Uint8Array(await f.arrayBuffer()), { contentType: f.type, upsert: false })
+    if (error) console.error('foto de encargo', error.message)
+    else paths.push(path)
+  }
+  if (paths.length > 0) {
+    const { error } = await admin.from('custom_orders').update({ reference_photos: paths }).eq('tracking_code', code)
+    if (error) { console.error('reference_photos', error.message); return { ok: 0, fallidas: fotos.length } }
+  }
+  return { ok: paths.length, fallidas: fotos.length - paths.length }
 }
 
 // Human-friendly code: no ambiguous chars (0/O, 1/I), grouped like DAH-7K2Q.
@@ -91,6 +120,12 @@ export async function submitEncargo(form: FormData): Promise<EncargoSubmission> 
   }
   if (!tipo) return { ok: false, error: 'Elegí qué querés tejer.' }
 
+  const fotos = form.getAll('fotos').filter((f): f is File => typeof f === 'object' && f !== null && 'arrayBuffer' in f && (f as File).size > 0)
+  if (fotos.length > FOTOS_MAX) return { ok: false, error: `Podés mandar hasta ${FOTOS_MAX} fotos.` }
+  if (fotos.some((f) => !FOTO_TIPOS[f.type] || f.size > FOTO_MAX_BYTES)) {
+    return { ok: false, error: 'Alguna foto no se pudo leer (tiene que ser JPG, PNG o WebP). Probá con otra o mandala por WhatsApp.' }
+  }
+
   const TIPOS = new Set(['Cardigan', 'Top', 'Set', 'Otro'])
   const TALLES = new Set(['XS', 'S', 'M', 'L', 'XL', ''])
   if (!TIPOS.has(tipo)) return { ok: false, error: 'Tipo inválido.' }
@@ -154,8 +189,9 @@ export async function submitEncargo(form: FormData): Promise<EncargoSubmission> 
       await reportSystemError('encargo insert', error)
       return { ok: false, error: 'No pudimos guardar tu encargo. Intentá de nuevo.' }
     }
-    await safeNotify({ name, email, contact: email || whatsapp, tipo, talle, message, code })
-    return { ok: true, code }
+    const subidas = await guardarFotos(code, fotos)
+    await safeNotify({ name, email, contact: email || whatsapp, tipo, talle, message: subidas.ok ? `${message}\n\n📷 ${subidas.ok} foto(s) de referencia: verlas en el admin.` : message, code })
+    return { ok: true, code, fotos: subidas.ok, fotosFallidas: subidas.fallidas }
   } catch (e) {
     console.error('encargo unexpected error', e)
     await reportSystemError('encargo submit', e)

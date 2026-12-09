@@ -65,6 +65,33 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS yarn_units numeric(5,1);
 ALTER TABLE products
   ADD COLUMN IF NOT EXISTS yarn_base_id uuid REFERENCES yarns(id) ON DELETE SET NULL;
 
+-- Import de las tiendas pilares (scripts/lanas-pilares.mjs → lanas-pilares-2026-12.sql):
+-- source_key ("balitex:1234", "simpson:3624") deja re-correr el import sin
+-- duplicar; specs es la ficha técnica corta ("100% acrílico · 100 g · 280 m").
+ALTER TABLE yarns ADD COLUMN IF NOT EXISTS source_key text;
+ALTER TABLE yarns ADD COLUMN IF NOT EXISTS specs text;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_yarns_source_key ON yarns(source_key);
+
+-- Qué lanas se ofrecen en cada prenda y cuánto suman (desde /admin/lanas).
+-- extra_uyu NULL = se calcula con la fórmula si hay datos, si no "a confirmar".
+-- Una prenda sin filas acá ofrece todas las lanas activas.
+CREATE TABLE IF NOT EXISTS product_yarns (
+  product_id uuid NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  yarn_id    uuid NOT NULL REFERENCES yarns(id) ON DELETE CASCADE,
+  extra_uyu  numeric(10,2),
+  PRIMARY KEY (product_id, yarn_id)
+);
+
+ALTER TABLE product_yarns ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "product_yarns_public_read" ON product_yarns;
+CREATE POLICY "product_yarns_public_read" ON product_yarns FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "product_yarns_admin_write" ON product_yarns;
+CREATE POLICY "product_yarns_admin_write" ON product_yarns
+  FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
+
 -- Verificación:
 -- SELECT name, fiber, price_uyu, jsonb_array_length(colors) AS colores, active FROM yarns ORDER BY sort_order;
+-- SELECT p.name, y.name, py.extra_uyu FROM product_yarns py JOIN products p ON p.id = py.product_id JOIN yarns y ON y.id = py.yarn_id;
 -- SELECT name, yarn_units, yarn_base_id FROM products WHERE yarn_units IS NOT NULL;

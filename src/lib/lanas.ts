@@ -14,9 +14,11 @@ export interface YarnColor {
   name: string
   image_url?: string | null
   hex?: string | null
+  /** Código de la tienda ("29"), para pedirla sin confusión. */
+  code?: string | null
 }
 
-export type Fiber = 'algodon' | 'lana' | 'mezcla' | 'acrilico' | 'trapillo' | 'otra'
+export type Fiber = 'algodon' | 'lana' | 'mezcla' | 'acrilico' | 'fantasia' | 'trapillo' | 'otra'
 
 export interface Yarn {
   id: string
@@ -26,6 +28,8 @@ export interface Yarn {
   source_url: string | null
   fiber: Fiber
   unit_label: string | null
+  /** Ficha técnica corta: "100% acrílico · 100 g · 280 m". */
+  specs: string | null
   price_uyu: number | null
   price_checked_at: string | null
   image_url: string | null
@@ -35,7 +39,7 @@ export interface Yarn {
   sort_order: number
 }
 
-export const FIBERS: Fiber[] = ['algodon', 'lana', 'mezcla', 'acrilico', 'trapillo', 'otra']
+export const FIBERS: Fiber[] = ['algodon', 'lana', 'mezcla', 'acrilico', 'fantasia', 'trapillo', 'otra']
 
 /** Para quien no sabe de lanas: lo mismo que la tabla de la nota "¿La lana
  *  pica?", en una línea por fibra. Cuidado textil general, no promesas. */
@@ -53,10 +57,10 @@ export const FIBER_INFO: Record<Fiber, { label: string; corto: string; abriga: s
     ideal: 'Buzos y cardigans para el invierno de verdad.',
   },
   mezcla: {
-    label: 'Mezcla',
-    corto: 'Lana con acrílico: abriga como la lana, se cuida más fácil y pica menos.',
-    abriga: 'Bastante', pica: 'Poco',
-    ideal: 'Buzos y cardigans de todos los días.',
+    label: 'Mezclas',
+    corto: 'Dos fibras juntas, lo mejor de cada una. Con lana abriga y pica menos que la lana pura; con algodón queda suave y fácil de cuidar.',
+    abriga: 'Medio a bastante', pica: 'Poco',
+    ideal: 'Prendas de todos los días, de entretiempo a invierno.',
   },
   acrilico: {
     label: 'Acrílico',
@@ -64,17 +68,25 @@ export const FIBER_INFO: Record<Fiber, { label: string; corto: string; abriga: s
     abriga: 'Medio', pica: 'No',
     ideal: 'Prendas de colores vivos y para quien no tolera la lana.',
   },
+  fantasia: {
+    label: 'Fantasía',
+    corto: 'Hilados con brillo, textura o relieve: lurex, bouclé, chenille, lentejuelas. Le dan el toque especial a una prenda.',
+    abriga: 'Según la fibra', pica: 'Casi nunca',
+    ideal: 'Tops de fiesta, detalles, bordes y prendas para lucir.',
+  },
   trapillo: {
-    label: 'Trapillo',
-    corto: 'Tira de tela, gruesa y firme. Aguanta peso y mantiene la forma.',
+    label: 'Trapillo y macramé',
+    corto: 'Tira de tela o cordón grueso y firme. Aguanta peso y mantiene la forma.',
     abriga: '—', pica: 'No',
     ideal: 'Bolsos, canastos y accesorios.',
   },
   otra: {
-    label: 'Otras fibras',
-    corto: 'Hilados especiales: preguntame cómo se sienten y cómo se cuidan.',
-    abriga: '—', pica: '—',
-    ideal: 'Detalles y prendas especiales.',
+    // Incluye los hilados que la tienda no detalla por fibra (Simpson publica de
+    // muchos solo gramaje, aguja y temporada): no se les inventa una.
+    label: 'Más opciones',
+    corto: 'Hilados especiales y de temporada que la tienda no detalla por fibra. En cada uno ves el grosor y para qué época es; cómo se sienten y cómo se cuidan, preguntame.',
+    abriga: 'Según la temporada', pica: 'Preguntame',
+    ideal: 'Probar texturas y colores distintos.',
   },
 }
 
@@ -94,12 +106,13 @@ export function normalizeYarn(row: Record<string, unknown>): Yarn {
     source_url: (row.source_url as string) || null,
     fiber: (FIBERS as string[]).includes(String(row.fiber)) ? (row.fiber as Fiber) : 'otra',
     unit_label: (row.unit_label as string) || null,
+    specs: (row.specs as string) || null,
     price_uyu: price != null && Number.isFinite(price) && price > 0 ? price : null,
     price_checked_at: (row.price_checked_at as string) || null,
     image_url: (row.image_url as string) || null,
     colors: colors
       .filter((c): c is Record<string, unknown> => !!c && typeof c === 'object' && typeof (c as { name?: unknown }).name === 'string')
-      .map((c) => ({ name: String(c.name), image_url: (c.image_url as string) || null, hex: (c.hex as string) || null })),
+      .map((c) => ({ name: String(c.name), image_url: (c.image_url as string) || null, hex: (c.hex as string) || null, code: (c.code as string) || null })),
     about: (row.about as string) || null,
     active: row.active !== false,
     sort_order: Number(row.sort_order ?? 100),
@@ -140,4 +153,18 @@ export function yarnExtraCost(yarn: Pick<Yarn, 'id' | 'price_uyu'>, units: numbe
   const diff = (yarn.price_uyu - base.price_uyu) * units
   if (diff <= 0) return 0
   return Math.ceil(diff / 10) * 10
+}
+
+export interface ProductYarn { product_id: string; yarn_id: string; extra_uyu: number | null }
+
+/** Qué lanas se ofrecen en cada prenda (/admin/lanas). [] si la tabla no
+ *  existe o la base falla: el armador ofrece todas y calcula con la fórmula. */
+export async function getProductYarns(): Promise<ProductYarn[]> {
+  const { data, error } = await createClient().from('product_yarns').select('product_id, yarn_id, extra_uyu')
+  if (error) return []
+  return (data ?? []).map((r) => ({
+    product_id: String(r.product_id),
+    yarn_id: String(r.yarn_id),
+    extra_uyu: r.extra_uyu == null ? null : Number(r.extra_uyu),
+  }))
 }

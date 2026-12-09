@@ -160,6 +160,8 @@ export interface CustomOrder {
   // the columns don't exist yet — se maneja igual que archived_at.
   utm_source?: string | null;
   referrer_host?: string | null;
+  /** Fotos de referencia en el bucket privado "encargos" (encargos-fotos-2026-12.sql). */
+  reference_photos?: string[] | null;
 }
 
 // Cupón (vista completa del admin). Requires schema-cupones.sql.

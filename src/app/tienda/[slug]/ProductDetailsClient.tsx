@@ -209,7 +209,7 @@ export function ProductDetailsClient({
   // El encargo arranca con esta prenda como referencia y el talle marcado
   // (EncargoForm lee ?desde y ?talle), no con un formulario en blanco. Solo el
   // talle que alguien eligió: el primero de la lista no viaja a ningún lado.
-  const encargoHref = `/encargo?desde=${encodeURIComponent(product.slug)}${elegido ? `&talle=${encodeURIComponent(elegido)}` : ''}`
+  const encargoHref = `/encargo?desde=${encodeURIComponent(product.slug)}${elegido ? `&talle=${encodeURIComponent(elegido)}` : ''}#armar`
 
   // Sold-out demand capture: a pre-filled WhatsApp message asking for a heads-up
   // when the piece is back. No backend/email — just opens the chat.
@@ -605,6 +605,18 @@ export function ProductDetailsClient({
                   >
                     En otro color o a tu medida
                   </Button>
+                )}
+                {/* El resto (08/12/2026): por Instagram y WhatsApp lo que más se pide
+                    es la prenda en otro color o lana. Un link discreto, no un botón:
+                    no compite con el carrito. Lleva al armador con la prenda elegida. */}
+                {(product.base_price_uyu ?? 0) < PREMIUM_FROM_UYU && (
+                  <Link
+                    href={encargoHref}
+                    onClick={() => track('encargo_click', { source: 'pdp_otro_color', product: product.slug })}
+                    style={{ alignSelf: 'center', display: 'inline-flex', alignItems: 'center', minHeight: 44, fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, textDecoration: 'underline', textDecorationColor: dahila.wine600, textUnderlineOffset: 3 }}
+                  >
+                    ¿La querés en otro color o lana? Armala a tu medida
+                  </Link>
                 )}
               </div>
             ) : (

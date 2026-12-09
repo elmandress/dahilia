@@ -139,3 +139,27 @@ export async function guardarLanaDePrenda(productId: string, units: number | nul
   refrescar()
   return { ok: true }
 }
+
+export interface LanaDePrenda { yarn_id: string; extra_uyu: number | null }
+
+/** Qué lanas se ofrecen en una prenda y cuánto suma cada una (vacío = todas,
+ *  con la fórmula). Reemplaza la lista entera de esa prenda. */
+export async function guardarLanasDePrenda(productId: string, lanas: LanaDePrenda[]): Promise<Res> {
+  const supabase = await admin()
+  if (!supabase) return { ok: false, error: 'No autorizado.' }
+  const filas = lanas.slice(0, 300).map((l) => ({
+    product_id: productId,
+    yarn_id: l.yarn_id,
+    extra_uyu: l.extra_uyu == null || !Number.isFinite(l.extra_uyu) || l.extra_uyu < 0 ? null : Math.round(l.extra_uyu),
+  }))
+  const del = await supabase.from('product_yarns').delete().eq('product_id', productId)
+  if (del.error) {
+    return { ok: false, error: /product_yarns/.test(del.error.message) ? 'Falta correr database/lanas-2026-12.sql en Supabase.' : del.error.message }
+  }
+  if (filas.length > 0) {
+    const { error } = await supabase.from('product_yarns').insert(filas)
+    if (error) return { ok: false, error: error.message }
+  }
+  refrescar()
+  return { ok: true }
+}

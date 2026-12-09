@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { uploadAdminImage } from '@/lib/upload-image'
 import { FIBERS, FIBER_INFO, normalizeYarn, yarnExtraCost, type Yarn, type YarnColor, type Fiber } from '@/lib/lanas'
-import { leerLana, guardarLana, borrarLana, actualizarPrecios, guardarLanaDePrenda, type LanaInput, type CambioPrecio } from './actions'
+import { leerLana, guardarLana, borrarLana, actualizarPrecios, guardarLanaDePrenda, guardarLanasDePrenda, type LanaInput, type CambioPrecio, type LanaDePrenda } from './actions'
 
 // Lanas para encargos (database/lanas-2026-12.sql). Se cargan pegando el link
 // de la tienda: se lee nombre, precio, foto y colores, se revisa y se guarda.
@@ -16,7 +16,7 @@ const VACIA: LanaInput = {
   price_uyu: null, image_url: null, colors: [], about: null, active: true, sort_order: 100,
 }
 
-interface PrendaLana { id: string; name: string; yarn_units: number | null; yarn_base_id: string | null }
+interface PrendaLana { id: string; name: string; yarn_units: number | null; yarn_base_id: string | null; lanas: LanaDePrenda[] }
 
 const precio = (n: number | null) => (n == null ? '—' : `UYU ${n.toLocaleString('es-UY')}`)
 
@@ -66,6 +66,14 @@ export default function LanasAdminPage() {
       supabase.from('yarns').select('*').order('sort_order').order('name'),
       supabase.from('products').select('id, name, yarn_units, yarn_base_id, status').neq('status', 'draft').order('name'),
     ])
+    // Tabla nueva: si todavía no existe, cada prenda ofrece todas las lanas.
+    const py = await supabase.from('product_yarns').select('product_id, yarn_id, extra_uyu')
+    const porPrenda = new Map<string, LanaDePrenda[]>()
+    for (const r of py.error ? [] : py.data ?? []) {
+      const l = porPrenda.get(r.product_id as string) ?? []
+      l.push({ yarn_id: r.yarn_id as string, extra_uyu: r.extra_uyu == null ? null : Number(r.extra_uyu) })
+      porPrenda.set(r.product_id as string, l)
+    }
     if (y.error) {
       if (/yarns/.test(y.error.message)) setSinTabla(true)
       else setError(y.error.message)
@@ -77,6 +85,7 @@ export default function LanasAdminPage() {
         id: r.id as string, name: r.name as string,
         yarn_units: r.yarn_units == null ? null : Number(r.yarn_units),
         yarn_base_id: (r.yarn_base_id as string) ?? null,
+        lanas: porPrenda.get(r.id as string) ?? [],
       })))
     }
     setLoading(false)
@@ -289,14 +298,15 @@ export default function LanasAdminPage() {
       </div>
 
       <div className="admin-card">
-        <h3 style={{ margin: '0 0 0.5rem', fontWeight: 400, fontFamily: 'var(--font-display)' }}>Cuánta lana lleva cada prenda</h3>
+        <h3 style={{ margin: '0 0 0.5rem', fontWeight: 400, fontFamily: 'var(--font-display)' }}>Lanas de cada prenda</h3>
         <p style={{ fontSize: 13, color: '#4a4244', margin: '0 0 12px' }}>
-          Ovillos en el talle más chico y la lana con la que está calculado su precio. Con los dos cargados, al armar un encargo se ve cuánto suma otra lana:
-          (precio de la elegida − precio de la base) × ovillos. Sin datos, no se muestra ningún monto.
+          Para cada prenda: con qué lanas se puede encargar y cuánto suma cada una. En «Elegir lanas» marcás las que ofrecés y,
+          si querés, el monto exacto que suma. Si dejás el monto vacío, el sitio lo calcula con los ovillos y la lana base:
+          (precio de la elegida − precio de la base) × ovillos. Sin datos, dice «a confirmar». Una prenda sin lanas elegidas ofrece todas.
         </p>
         <div className="admin-table-wrap">
           <table className="admin-table">
-            <thead><tr><th>Prenda</th><th>Ovillos</th><th>Lana base</th><th>Ejemplo</th><th></th></tr></thead>
+            <thead><tr><th>Prenda</th><th>Ovillos</th><th>Lana base</th><th>Lanas</th><th></th></tr></thead>
             <tbody>
               {prendas.map((p) => <FilaPrenda key={p.id} prenda={p} lanas={lanas} onError={setError} />)}
             </tbody>
@@ -311,30 +321,101 @@ function FilaPrenda({ prenda, lanas, onError }: { prenda: PrendaLana; lanas: Yar
   const [units, setUnits] = useState(prenda.yarn_units == null ? '' : String(prenda.yarn_units))
   const [base, setBase] = useState(prenda.yarn_base_id ?? '')
   const [estado, setEstado] = useState<'' | 'guardando' | 'ok'>('')
+  const [abierta, setAbierta] = useState(false)
+  // yarn_id → monto a mano ('' = calcular con la fórmula)
+  const [elegidas, setElegidas] = useState<Map<string, string>>(
+    () => new Map(prenda.lanas.map((l) => [l.yarn_id, l.extra_uyu == null ? '' : String(l.extra_uyu)])),
+  )
+  const [buscar, setBuscar] = useState('')
+  const [fibra, setFibra] = useState<Fiber | ''>('')
   const baseYarn = lanas.find((l) => l.id === base) ?? null
-  const otra = lanas.find((l) => l.id !== base && l.price_uyu != null)
-  const ej = otra ? yarnExtraCost(otra, Number(units) || null, baseYarn) : null
-  const cambio = units !== (prenda.yarn_units == null ? '' : String(prenda.yarn_units)) || base !== (prenda.yarn_base_id ?? '')
+  const unidades = Number(units) || null
+
+  const guardar = async () => {
+    setEstado('guardando')
+    const r1 = await guardarLanaDePrenda(prenda.id, units === '' ? null : Number(units), base || null)
+    const r2 = await guardarLanasDePrenda(prenda.id, [...elegidas].map(([yarn_id, v]) => ({ yarn_id, extra_uyu: v === '' ? null : Number(v) })))
+    if (!r1.ok || !r2.ok) { onError((!r1.ok ? r1.error : !r2.ok ? r2.error : '') || 'No se pudo guardar.'); setEstado(''); return }
+    setEstado('ok')
+  }
+
+  const toggle = (id: string) => {
+    setEstado('')
+    setElegidas((m) => { const n = new Map(m); if (n.has(id)) n.delete(id); else n.set(id, ''); return n })
+  }
+  const q = buscar.trim().toLowerCase()
+  const visibles = lanas.filter((l) => (!fibra || l.fiber === fibra) && (!q || `${l.name} ${l.store_name ?? ''} ${l.brand ?? ''}`.toLowerCase().includes(q)))
 
   return (
-    <tr>
-      <td>{prenda.name}</td>
-      <td><input type="number" min={0} step="0.5" value={units} onChange={(e) => { setUnits(e.target.value); setEstado('') }} style={{ width: 80 }} aria-label={`Ovillos de ${prenda.name}`} /></td>
-      <td>
-        <select value={base} onChange={(e) => { setBase(e.target.value); setEstado('') }} aria-label={`Lana base de ${prenda.name}`}>
-          <option value="">—</option>
-          {lanas.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-        </select>
-      </td>
-      <td><small>{otra && ej != null ? `con ${otra.name}: ${ej === 0 ? 'sin costo extra' : `+UYU ${ej.toLocaleString('es-UY')}`}` : '—'}</small></td>
-      <td>
-        <button className="admin-btn admin-btn-secondary admin-btn-sm" disabled={!cambio || estado === 'guardando'} onClick={async () => {
-          setEstado('guardando')
-          const r = await guardarLanaDePrenda(prenda.id, units === '' ? null : Number(units), base || null)
-          if (!r.ok) { onError(r.error); setEstado(''); return }
-          setEstado('ok')
-        }}>{estado === 'ok' ? 'Guardado' : estado === 'guardando' ? '…' : 'Guardar'}</button>
-      </td>
-    </tr>
+    <>
+      <tr>
+        <td>{prenda.name}</td>
+        <td><input type="number" min={0} step="0.5" value={units} onChange={(e) => { setUnits(e.target.value); setEstado('') }} style={{ width: 80 }} aria-label={`Ovillos de ${prenda.name}`} /></td>
+        <td>
+          <select value={base} onChange={(e) => { setBase(e.target.value); setEstado('') }} aria-label={`Lana base de ${prenda.name}`} style={{ maxWidth: 220 }}>
+            <option value="">—</option>
+            {FIBERS.map((f) => {
+              const de = lanas.filter((l) => l.fiber === f)
+              return de.length ? (
+                <optgroup key={f} label={FIBER_INFO[f].label}>
+                  {de.map((l) => <option key={l.id} value={l.id}>{l.name}{l.store_name ? ` · ${l.store_name}` : ''}</option>)}
+                </optgroup>
+              ) : null
+            })}
+          </select>
+        </td>
+        <td>
+          <button className="admin-btn admin-btn-secondary admin-btn-sm" aria-expanded={abierta} onClick={() => setAbierta((a) => !a)}>
+            {elegidas.size === 0 ? 'Todas · elegir' : `${elegidas.size} elegidas`}
+          </button>
+        </td>
+        <td>
+          <button className="admin-btn admin-btn-primary admin-btn-sm" disabled={estado === 'guardando'} onClick={guardar}>
+            {estado === 'ok' ? 'Guardado' : estado === 'guardando' ? '…' : 'Guardar'}
+          </button>
+        </td>
+      </tr>
+      {abierta && (
+        <tr>
+          <td colSpan={5} style={{ background: '#FBF7F2' }}>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+              <input placeholder="Buscar lana o tienda" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar lana" />
+              <select value={fibra} onChange={(e) => setFibra(e.target.value as Fiber | '')} aria-label="Tipo de lana">
+                <option value="">Todos los tipos</option>
+                {FIBERS.map((f) => <option key={f} value={f}>{FIBER_INFO[f].label}</option>)}
+              </select>
+              {elegidas.size > 0 && <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => { setElegidas(new Map()); setEstado('') }}>Quitar todas (ofrecer todas)</button>}
+            </div>
+            <div style={{ maxHeight: 360, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 6 }}>
+              {visibles.map((l) => {
+                const on = elegidas.has(l.id)
+                const calc = yarnExtraCost(l, unidades, baseYarn)
+                return (
+                  <label key={l.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 8, background: on ? '#fff' : 'transparent', border: `1px solid ${on ? '#d8cdc4' : 'transparent'}`, fontSize: 13 }}>
+                    <input type="checkbox" checked={on} onChange={() => toggle(l.id)} />
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      {l.name}<br />
+                      <small style={{ color: '#7a7072' }}>{FIBER_INFO[l.fiber].label}{l.store_name ? ` · ${l.store_name}` : ''}{l.price_uyu != null ? ` · ${precio(l.price_uyu)}` : ''}</small>
+                    </span>
+                    {on && (
+                      <input
+                        type="number" min={0} step="10" style={{ width: 90 }}
+                        aria-label={`Cuánto suma ${l.name}`}
+                        placeholder={calc == null ? 'a confirmar' : calc === 0 ? 'sin extra' : `≈ ${calc}`}
+                        value={elegidas.get(l.id) ?? ''}
+                        onChange={(e) => { const v = e.target.value; setEstado(''); setElegidas((m) => new Map(m).set(l.id, v)) }}
+                      />
+                    )}
+                  </label>
+                )
+              })}
+            </div>
+            <small style={{ display: 'block', marginTop: 8, color: '#7a7072' }}>
+              El monto es lo que suma esa lana al precio de la prenda (en pesos). Vacío = se calcula solo; si no hay datos, dice «a confirmar».
+            </small>
+          </td>
+        </tr>
+      )}
+    </>
   )
 }
