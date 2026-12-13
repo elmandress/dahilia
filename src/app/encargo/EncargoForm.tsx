@@ -52,7 +52,7 @@ export default function EncargoForm({
           color: dahila.ink900, margin: '14px 0 16px',
         }}>Gracias{name ? `, ${name.split(' ')[0]}` : ''}.</h1>
         <p style={{ fontFamily: dahila.fontSerif, fontStyle: 'italic', fontWeight: 300, fontSize: 18, color: dahila.ink700, marginBottom: 24 }}>
-          Te escribo cuanto antes con opciones y presupuesto.
+          Te escribo cuanto antes con el precio y el plazo.
         </p>
 
         {fotosFallidas > 0 && (
@@ -67,8 +67,8 @@ export default function EncargoForm({
         }}>
           {[
             ['1', 'Leo tu pedido', 'El modelo, la lana, los colores, la medida y tus fotos.'],
-            ['2', 'Te respondo', 'Con opciones, materiales y el presupuesto.'],
-            ['3', 'Te lo tejo', 'Cuando confirmás, empiezo. Te aviso cuando está lista.'],
+            ['2', 'Te paso precio y plazo', 'Y te confirmo la lana y los colores con fotos.'],
+            ['3', 'Te lo tejo', 'Cuando confirmás, empiezo. Te aviso cuando está pronta para enviar.'],
           ].map(([n, t, b]) => (
             <li key={n} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
               <span style={{

@@ -34,17 +34,63 @@ function isMissingArchiveColumn(err: unknown): boolean {
   return typeof msg === 'string' && /archived_at/.test(msg)
 }
 
-function whatsappLinkFromOrder(order: CustomOrder): string | null {
+function whatsappLinkFromOrder(order: CustomOrder, text?: string): string | null {
   const raw = (order.whatsapp || '').trim()
   if (!raw) return null
   const digits = raw.replace(/\D/g, '')
   if (!digits) return null
+  const q = text ? `?text=${encodeURIComponent(text)}` : ''
   // Already has country code (11+ digits or starts with +)
-  if (raw.startsWith('+') || digits.length >= 11) return `https://wa.me/${digits}`
+  // "+598 099 123 456": el 0 del celular después del 598 hace que wa.me no abra el chat.
+  if (/^5980\d{8}$/.test(digits)) return `https://wa.me/598${digits.slice(4)}${q}`
+  if (raw.startsWith('+') || digits.length >= 11) return `https://wa.me/${digits}${q}`
   // 8-9 digits with leading 0 → strip 0 and assume Uruguay (+598)
-  if (digits.startsWith('0')) return `https://wa.me/598${digits.replace(/^0+/, '')}`
+  if (digits.startsWith('0')) return `https://wa.me/598${digits.replace(/^0+/, '')}${q}`
   // 8-9 digits without leading 0 → assume Uruguay (+598)
-  return `https://wa.me/598${digits}`
+  return `https://wa.me/598${digits}${q}`
+}
+
+const fotosDe = (o: CustomOrder) => (Array.isArray(o.reference_photos) ? o.reference_photos.length : 0)
+
+/** Lo que pidió, en una línea: sale del resumen que arma /encargo
+ *  ("• Prenda: …", "• Idea: …", "• Lana: …"); si es un encargo viejo sin
+ *  ese resumen, queda el tipo de prenda y el talle. */
+function loQuePidio(o: CustomOrder): string {
+  const msg = o.message ?? ''
+  const prenda = msg.match(/^• Prenda: (.+?)(?: \(https?:\/\/[^)]*\))?$/m)?.[1]?.trim()
+  const idea = msg.match(/^• Idea: (.+)$/m)?.[1]?.trim()
+  const lana = msg.match(/^• Lana: (.+)$/m)?.[1]?.trim()
+  const medida = /^• A medida/m.test(msg)
+  const corto = (s: string) => (s.length > 70 ? `${s.slice(0, 67).trimEnd()}…` : s)
+  const partes = [
+    prenda ?? (idea ? `tu idea (${corto(idea)})` : (o.garment_type || 'una prenda')),
+    o.size ? `talle ${o.size}` : medida ? 'a medida' : '',
+    lana && !/aconsejes/i.test(lana) ? `en lana ${lana}` : '',
+  ].filter(Boolean)
+  return partes.join(', ')
+}
+
+/** El primer mensaje para responder un encargo: saludo, código, lo que pidió
+ *  y si mandó fotos. Sin precios: eso lo arma Anush en la charla. */
+function mensajeRespuesta(o: CustomOrder): string {
+  const nombre = (o.customer_name || '').trim().split(/\s+/)[0] || ''
+  const codigo = o.tracking_code ? ` ${o.tracking_code}` : ''
+  const fotos = fotosDe(o)
+  return [
+    `Hola${nombre ? ` ${nombre}` : ''}! Soy Anush, de Dahila 🧶`,
+    `Recibí tu encargo${codigo}: ${loQuePidio(o)}.`,
+    fotos > 0 ? (fotos === 1 ? 'Ya vi la foto de referencia que mandaste, ¡gracias!' : 'Ya vi las fotos de referencia que mandaste, ¡gracias!') : '',
+    '¿Lo charlamos por acá así te cuento precio y tiempos?',
+  ].filter(Boolean).join('\n')
+}
+
+const DAY_MS = 86_400_000
+/** "hoy", "ayer", "hace 3 días": para ver de un vistazo cuánto lleva esperando. */
+function haceCuanto(iso: string, ahora: number): string {
+  const dias = Math.floor((ahora - new Date(iso).getTime()) / DAY_MS)
+  if (dias <= 0) return 'hoy'
+  if (dias === 1) return 'ayer'
+  return `hace ${dias} días`
 }
 
 export default function EncargosPage() {
@@ -53,6 +99,10 @@ export default function EncargosPage() {
   const [filterStatus, setFilterStatus] = useState<string>('all')
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // Momento de la carga, para el "hace X días" (Date.now() en el render rompe la pureza).
+  const [loadedAt, setLoadedAt] = useState(0)
+  // Si la carga falló, la lista vacía no quiere decir "estás al día".
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const loadOrders = useCallback(async () => {
     const supabase = createClient()
@@ -64,7 +114,9 @@ export default function EncargosPage() {
     if (loadError) {
       setError('No se pudieron cargar los encargos. Probá recargar la página.')
     }
+    setLoadFailed(!!loadError)
     setOrders((data ?? []) as CustomOrder[])
+    setLoadedAt(Date.now())
     setLoading(false)
   }, [])
 
@@ -236,7 +288,13 @@ export default function EncargosPage() {
       <div className="admin-page-header">
         <div>
           <h2>Encargos a medida</h2>
-          <p>Gestioná los pedidos personalizados.</p>
+          <p>
+            {statusCounts.new > 0
+              ? `${statusCounts.new === 1 ? 'Tenés 1 encargo nuevo' : `Tenés ${statusCounts.new} encargos nuevos`} esperando respuesta. Con «Responder por WhatsApp» se abre el chat con el mensaje ya escrito.`
+              : loadFailed
+                ? 'Las prendas que te pidieron a medida.'
+                : 'Las prendas que te pidieron a medida. Estás al día: no hay encargos nuevos sin responder.'}
+          </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {filterStatus === 'cancelled' && statusCounts.cancelled > 0 && (
@@ -352,7 +410,13 @@ export default function EncargosPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {filteredOrders.map((order) => {
-            const waLink = whatsappLinkFromOrder(order)
+            const respuesta = mensajeRespuesta(order)
+            const waLink = whatsappLinkFromOrder(order, respuesta)
+            const mailLink = !waLink && order.customer_email
+              ? `mailto:${order.customer_email}?subject=${encodeURIComponent(`Tu encargo${order.tracking_code ? ` ${order.tracking_code}` : ''} en Dahila`)}&body=${encodeURIComponent(respuesta)}`
+              : null
+            const nFotos = fotosDe(order)
+            const esNuevo = order.status === 'new'
             const isArchived = !!order.archived_at
             const canArchive = order.status === 'cancelled' || order.status === 'done'
             return (
@@ -376,14 +440,24 @@ export default function EncargosPage() {
                       {' · '}{channelLabel({ utm_source: order.utm_source ?? null, referrer_host: order.referrer_host ?? null })}
                     </div>
                   </div>
-                  <span className={`admin-badge ${order.status}`}>
-                    {STATUS_OPTIONS.find((s) => s.value === order.status)?.label || order.status}
+                  <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {nFotos > 0 && (
+                      <span className="admin-badge" style={{ background: '#FAF1DF', color: '#6b4a12' }}>
+                        Trae {nFotos} {nFotos === 1 ? 'foto' : 'fotos'}
+                      </span>
+                    )}
+                    <span className={`admin-badge ${order.status}`}>
+                      {STATUS_OPTIONS.find((s) => s.value === order.status)?.label || order.status}
+                      {esNuevo && loadedAt > 0 && ` · ${haceCuanto(order.created_at, loadedAt)}`}
+                    </span>
                   </span>
                 </header>
 
                 <dl style={{
                   display: 'grid',
-                  gridTemplateColumns: 'auto 1fr',
+                  // minmax(0, 1fr): sin eso, el link largo de la prenda en el mensaje
+                  // ensancha la tarjeta y en el celular se sale de la pantalla.
+                  gridTemplateColumns: 'auto minmax(0, 1fr)',
                   rowGap: 6, columnGap: 14,
                   margin: 0, fontSize: '0.88rem',
                 }}>
@@ -392,6 +466,19 @@ export default function EncargosPage() {
                     <strong>{order.garment_type}</strong>
                     {order.size && <> · Talle <strong>{order.size}</strong></>}
                   </dd>
+
+                  {order.measurements && Object.values(order.measurements).some((v) => (v ?? '').toString().trim()) && (
+                    <>
+                      <dt style={{ color: '#8C8285', textTransform: 'uppercase', fontSize: 11, letterSpacing: '0.08em' }}>Medidas</dt>
+                      <dd style={{ margin: 0 }}>
+                        {[
+                          order.measurements.busto && `Busto ${order.measurements.busto}`,
+                          order.measurements.cintura && `Cintura ${order.measurements.cintura}`,
+                          order.measurements.largo && `Largo ${order.measurements.largo}`,
+                        ].filter(Boolean).join(' · ')}
+                      </dd>
+                    </>
+                  )}
 
                   {order.color_preference && (
                     <>
@@ -413,7 +500,7 @@ export default function EncargosPage() {
                       <dd style={{
                         margin: 0, background: '#FAF1DF', padding: '8px 10px',
                         borderRadius: 8, fontSize: '0.85rem', lineHeight: 1.55,
-                        whiteSpace: 'pre-wrap',
+                        whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
                       }}>
                         {order.message}
                       </dd>
@@ -431,13 +518,34 @@ export default function EncargosPage() {
                       href={waLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="admin-btn admin-btn-secondary admin-btn-sm"
-                      style={{ color: '#1F1A1B' }}
+                      className={`admin-btn admin-btn-sm ${esNuevo ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+                      style={esNuevo ? undefined : { color: '#1F1A1B' }}
+                      title="Abre WhatsApp con el mensaje ya escrito: lo podés cambiar antes de mandarlo"
                     >
-                      WhatsApp
+                      Responder por WhatsApp
                     </a>
                   )}
-                  {order.customer_email && (
+                  {mailLink && (
+                    <a
+                      href={mailLink}
+                      className={`admin-btn admin-btn-sm ${esNuevo ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+                      style={esNuevo ? undefined : { color: '#1F1A1B' }}
+                      title="No dejó WhatsApp: abre el mail con el mensaje ya escrito"
+                    >
+                      Responder por mail
+                    </a>
+                  )}
+                  {esNuevo && !isArchived && (waLink || mailLink) && (
+                    <button
+                      type="button"
+                      onClick={() => updateStatus(order.id, 'replied')}
+                      className="admin-btn admin-btn-secondary admin-btn-sm"
+                      title="Lo pasa a «Respondido». Si dejó mail, le llega el aviso."
+                    >
+                      Ya le respondí
+                    </button>
+                  )}
+                  {order.customer_email && waLink && (
                     <span style={{ fontSize: '0.75rem', color: '#8C8285' }} title={order.customer_email}>
                       {order.customer_email}
                     </span>

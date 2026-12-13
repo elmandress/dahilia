@@ -135,6 +135,9 @@ export default function PedidosAdminPage() {
   // Lo que contestó el aviso a Meta en esta visita, por pedido.
   const [meta, setMeta] = useState<Record<string, MetaEstado>>({})
   const [copiado, setCopiado] = useState<string | null>(null)
+  // "Ver solo los sin marcar": los ids se fijan al tocarlo, así un pedido que
+  // marcás no desaparece de golpe mientras elegís el motivo o el monto.
+  const [soloIds, setSoloIds] = useState<Set<string> | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
@@ -437,7 +440,20 @@ export default function PedidosAdminPage() {
         <div className="admin-card admin-empty"><p>Todavía no se envió ningún pedido por acá.</p></div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {orders.map((o) => {
+          {hasStatus && orders.length > 0 && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+              <button
+                type="button"
+                aria-pressed={soloIds !== null}
+                className={`admin-btn admin-btn-sm ${soloIds ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+                onClick={() => setSoloIds((cur) => (cur ? null : new Set(orders.filter((o) => (o.status ?? 'nuevo') === 'nuevo').map((o) => o.id))))}
+              >
+                {soloIds ? 'Ver todos los pedidos' : `Ver solo los sin marcar (${orders.filter((o) => (o.status ?? 'nuevo') === 'nuevo').length})`}
+              </button>
+              {soloIds && soloIds.size === 0 && <span style={{ fontSize: 13, color: '#2e6b32' }}>Estás al día: no hay pedidos sin marcar.</span>}
+            </div>
+          )}
+          {(soloIds ? orders.filter((o) => soloIds.has(o.id)) : orders).map((o) => {
             // `items` es jsonb: una fila vieja o rota sin items tiraba abajo
             // toda la página con un TypeError en vez de mostrar el resto.
             const items = Array.isArray(o.items) ? o.items : []

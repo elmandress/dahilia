@@ -1320,3 +1320,24 @@
   .admin-page-header > * { width: 100%; }
   .admin-page-header .admin-btn { width: auto; align-self: flex-start; }
 }
+
+/* Celular (13/12/2026): Anush usa el panel desde el teléfono. Todo botón y
+   acceso directo llega a 44 px de alto con el dedo, aunque sea "chico". */
+/* Antes del bloque táctil: si va después, le gana y deja los accesos en 40 px. */
+.admin-quick-action { min-height: 40px; }
+@media (hover: none), (pointer: coarse) {
+  .admin-btn,
+  .admin-btn-sm,
+  .admin-quick-action {
+    min-height: 44px;
+  }
+  .admin-btn-sm { padding-top: 0.55rem; padding-bottom: 0.55rem; }
+}
+@media (max-width: 480px) {
+  .admin-quick-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  .admin-quick-action { justify-content: center; text-align: center; }
+}

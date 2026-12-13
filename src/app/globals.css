@@ -566,7 +566,29 @@ textarea.dh-campo { line-height: 1.5; }
     opacity: 1 !important;
     transform: translateY(0) !important;
     pointer-events: auto !important;
+    /* Pastilla en la esquina y no barra de lado a lado (auditoría 13/12/2026):
+       la barra tapaba el pie de cada foto en el celular. */
+    left: auto !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    padding: 7px 10px !important;
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
   }
+}
+
+/* Lista privada en el celular (auditoría 13/12/2026): tapaba ~40% de la home.
+   Ancho completo abajo, sin el párrafo largo: título, mail y listo. */
+@media (max-width: 600px) {
+  .vip-callout { left: 12px !important; right: 12px !important; bottom: 12px !important; max-width: none !important; padding: 14px 14px 12px !important; }
+  .vip-callout .vip-detalle { display: none; }
+  .vip-callout .vip-titulo { font-size: 18px !important; }
+  /* Mail y botón en un renglón: apilados, la tarjeta medía 208 px (QA 13/12). */
+  .vip-callout form input { flex: 1 1 0 !important; }
+  .vip-callout form button { padding: 0 14px !important; }
+  /* A ancho completo tapaba entera la burbuja de WhatsApp (z 45 sobre 40):
+     mientras la invitación está abierta la burbuja se va; al cerrarla vuelve. */
+  body:has(.vip-callout) .whatsapp-float { display: none !important; }
 }
 
 /* Precio de la tarjeta (PriceBlock align="responsive"): con descuento, final

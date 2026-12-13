@@ -38,6 +38,9 @@ import { article as bandanaUsos } from './articles/bandana-tejida-como-usarla'
 import { article as manguitasCombinar } from './articles/manguitas-tejidas-como-combinarlas'
 import { article as ponchoVerano } from './articles/poncho-de-crochet-verano-playa-y-ciudad'
 import { article as bolsosTrapillo } from './articles/bolsos-de-trapillo-como-elegir-y-cuidar'
+import { article as vestidoAMedida } from './articles/vestido-de-crochet-a-medida'
+import { article as tallesGrandes } from './articles/ropa-de-crochet-talles-grandes'
+import { article as cinturonTejido } from './articles/cinturon-tejido-a-crochet-como-usarlo'
 
 /**
  * Registro de artículos. Agregar una nota = crear el archivo en `articles/` e
@@ -55,6 +58,11 @@ const ARTICLES: Article[] = [
   looksFiestas,
   regalosNavidad,
   comprarUruguay,
+  // 13/12/2026: nichos con compra o encargo en Uruguay (vestido a medida,
+  // talles grandes, cinturón tejido).
+  vestidoAMedida,
+  tallesGrandes,
+  cinturonTejido,
   // Drop Sunset '26 (nov 2026): notas de producto de la colección.
   ponchoVerano,
   manguitasCombinar,

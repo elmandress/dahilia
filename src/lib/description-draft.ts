@@ -75,7 +75,10 @@ export function draftDescription({ name, categorySlug, hasSizes, hasColors, isCu
     ? `Se hace a pedido${choices.length ? `, en ${choices.join(' y ')}` : ''} — contanos qué tenés en mente y lo armamos juntas.`
     : choices.length
       ? `Al encargarla elegís ${choices.join(' y ')}, y se teje especialmente para vos.`
-      : 'Se teje a mano cuando la encargás.'
+      // Si la apertura ya dijo "se teje a mano", no repetirlo (auditoría
+      // 13/12/2026: "se teje a crochet, a mano, especialmente para vos. Se teje
+      // a mano cuando la encargás").
+      : /se teje|tejido a mano|tejida a crochet/i.test(opener) ? 'Se empieza cuando la encargás.' : 'Se teje a mano cuando la encargás.'
 
   const uniqueness = pick([
     'Como toda pieza tejida a mano, no existe otra igual.',

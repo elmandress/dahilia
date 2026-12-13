@@ -19,7 +19,9 @@ export function BackToTop() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  if (pathname.startsWith('/admin') || pathname === '/ig') return null
+  // /encargo: en celulares chicos tapaba el borde de "Mandar mi encargo por
+  // WhatsApp" (QA 13/12/2026), y es una página que se recorre de arriba abajo.
+  if (pathname.startsWith('/admin') || pathname === '/ig' || pathname.startsWith('/encargo')) return null
 
   // El guard global de prefers-reduced-motion (globals.css) anula animaciones
   // y transiciones CSS, pero scrollTo({behavior:'smooth'}) es una API nativa

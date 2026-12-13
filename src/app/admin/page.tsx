@@ -11,6 +11,21 @@ import snapshotMeta from '@/lib/catalog-snapshot-meta.json'
 /** Con más días, el respaldo del catálogo ya no es el de hoy (scripts/snapshot-edad.mjs). */
 const SNAPSHOT_MAX_DIAS = 14
 
+// Un pedido sin marcar pasa a "sin respuesta" a las 48 h: el mismo plazo que
+// usan el menú (AdminChrome) y /admin/pedidos.
+const SIN_RESPUESTA_MS = 48 * 3_600_000
+
+/** Lo justo de un encargo nuevo para la lista de "Para hoy". */
+type EncargoNuevo = Pick<CustomOrder, 'id' | 'customer_name' | 'garment_type' | 'size' | 'created_at' | 'tracking_code' | 'reference_photos'>
+
+/** "hoy", "ayer", "hace 3 días". */
+function haceCuanto(iso: string, ahora: number): string {
+  const dias = Math.floor((ahora - new Date(iso).getTime()) / 86_400_000)
+  if (dias <= 0) return 'hoy'
+  if (dias === 1) return 'ayer'
+  return `hace ${dias} días`
+}
+
 /** Un problema concreto detectado en el catálogo, con dónde arreglarlo. */
 interface CatalogIssue {
   id: string
@@ -219,17 +234,28 @@ export default function AdminDashboardPage() {
   const [setupIssues, setSetupIssues] = useState<SetupIssue[]>([])
   const [vipCount, setVipCount] = useState<number | null>(null)
   const [recentOrders, setRecentOrders] = useState<CustomOrder[]>([])
+  const [nuevos, setNuevos] = useState<EncargoNuevo[]>([])
+  // null = la tabla de pedidos no tiene estado todavía (no se muestra).
+  const [pedidos, setPedidos] = useState<{ total: number; viejos: number } | null>(null)
+  const [loadedAt, setLoadedAt] = useState(0)
   const [loading, setLoading] = useState(true)
 
   const loadDashboard = useCallback(async () => {
     const supabase = createClient()
 
-    const [productsRes, ordersRes, newCountRes, weaversRes, cartsRes, collectionsRes] = await Promise.all([
+    const [productsRes, ordersRes, newCountRes, weaversRes, cartsRes, collectionsRes, pedidosRes] = await Promise.all([
       supabase
         .from('products')
         .select('id, slug, name, status, discount_active, discount_percent, description, category_id, lead_time_weeks_min, media:product_media(id), sizes:product_sizes(id), colors:product_colors(color_id)'),
       supabase.from('custom_orders').select('*').order('created_at', { ascending: false }).limit(5),
-      supabase.from('custom_orders').select('*', { count: 'exact', head: true }).eq('status', 'new'),
+      // Los nuevos sin responder, los que más esperan primero, con el total
+      // exacto: la misma consulta que antes solo contaba, ahora trae las filas.
+      // `*` y no la lista de columnas: si todavía no se corrió
+      // encargos-fotos-2026-12.sql (reference_photos), nombrarla rompía la
+      // consulta y el panel decía "Estás al día" con encargos sin responder.
+      supabase.from('custom_orders')
+        .select('*', { count: 'exact' })
+        .eq('status', 'new').order('created_at', { ascending: true }).limit(5),
       // Postulaciones nuevas (graceful — la tabla puede no existir todavía)
       supabase.from('weaver_applications').select('id', { count: 'exact', head: true }).eq('status', 'new'),
       // Active carts: fetch cart_id values so we can count DISTINCT carts (not rows)
@@ -238,10 +264,22 @@ export default function AdminDashboardPage() {
       Promise.resolve(
         supabase.from('collections').select('id', { count: 'exact', head: true }).eq('published', true)
       ).catch(() => ({ count: 0 })),
+      // Pedidos de WhatsApp sin marcar (vendido / no se concretó). Solo la
+      // fecha: alcanza para contar y separar los de más de 48 h. Sin la
+      // columna status (embudo-pedidos-2026-09.sql) da error y no se muestra.
+      supabase.from('orders').select('created_at').or('status.is.null,status.eq.nuevo').limit(500),
     ])
 
     const products = (productsRes.data ?? []) as unknown as ProductCheckRow[]
     const orders = (ordersRes.data ?? []) as CustomOrder[]
+    const ahora = Date.now()
+    const sinMarcar = pedidosRes.error ? null : ((pedidosRes.data ?? []) as Array<{ created_at: string }>)
+    setPedidos(sinMarcar && {
+      total: sinMarcar.length,
+      viejos: sinMarcar.filter((o) => ahora - new Date(o.created_at).getTime() > SIN_RESPUESTA_MS).length,
+    })
+    setNuevos(newCountRes.error ? [] : ((newCountRes.data ?? []) as EncargoNuevo[]))
+    setLoadedAt(ahora)
 
     setStats({
       totalProducts: products.length,
@@ -284,53 +322,82 @@ export default function AdminDashboardPage() {
       <div className="admin-page-header">
         <div>
           <h2>Inicio</h2>
-          <p>Resumen de tu tienda</p>
+          <p>Primero lo que espera respuesta; abajo, cómo está la tienda.</p>
         </div>
       </div>
 
-      {/* New-orders alert — only when there are unanswered orders */}
-      {stats.newOrders > 0 && (
-        <Link
-          href="/admin/encargos"
-          style={{
-            display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none',
-            background: '#FAF1DF', border: '1px solid rgba(143,59,83,0.25)',
-            borderRadius: 12, padding: '14px 18px', marginBottom: '1.25rem',
-          }}
-        >
-          <span style={{
-            background: '#8F3B53', color: '#fff', borderRadius: 999,
-            minWidth: 26, height: 26, display: 'inline-flex', alignItems: 'center',
-            justifyContent: 'center', fontSize: 13, fontWeight: 600,
-          }}>{stats.newOrders}</span>
-          <span style={{ color: '#1F1A1B', fontSize: '0.95rem' }}>
-            {stats.newOrders === 1 ? 'Tenés 1 encargo nuevo sin responder' : `Tenés ${stats.newOrders} encargos nuevos sin responder`}
-          </span>
-          <span style={{ marginLeft: 'auto', color: '#8F3B53', fontSize: '0.85rem' }}>Ver →</span>
-        </Link>
-      )}
+      {/* Para hoy: lo que vende. Encargos sin responder y pedidos sin marcar
+          arriba de todo, con el acceso directo a resolverlos. */}
+      <section className="admin-card" aria-labelledby="para-hoy" style={{ marginBottom: '1.25rem', borderColor: 'rgba(143,59,83,0.3)' }}>
+        <h3 id="para-hoy" style={{ margin: '0 0 0.9rem' }}>Para hoy</h3>
+        {stats.newOrders === 0 && !pedidos?.total && stats.newWeavers === 0 ? (
+          <p style={{ margin: 0, fontSize: '0.92rem', color: '#2e6b32' }}>
+            Estás al día: no hay encargos ni pedidos esperando respuesta.
+          </p>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {stats.newOrders > 0 && (
+              <PendienteBox
+                n={stats.newOrders}
+                href="/admin/encargos"
+                accion="Responder"
+                titulo={stats.newOrders === 1 ? '1 encargo nuevo sin responder' : `${stats.newOrders} encargos nuevos sin responder`}
+              >
+                {nuevos.length > 0 && (
+                  <ul style={{ margin: '4px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 3 }}>
+                    {nuevos.map((o) => {
+                      const fotos = Array.isArray(o.reference_photos) ? o.reference_photos.length : 0
+                      return (
+                        <li key={o.id} style={{ fontSize: '0.84rem', color: '#4A4143', lineHeight: 1.45 }}>
+                          <strong style={{ fontWeight: 600, color: '#1F1A1B' }}>{o.customer_name}</strong>
+                          {' · '}{o.garment_type}{o.size ? ` talle ${o.size}` : ''}
+                          {fotos > 0 && ` · con ${fotos} ${fotos === 1 ? 'foto' : 'fotos'}`}
+                          <span style={{ color: '#8C8285' }}> · {haceCuanto(o.created_at, loadedAt)}</span>
+                        </li>
+                      )
+                    })}
+                    {stats.newOrders > nuevos.length && (
+                      <li style={{ fontSize: '0.8rem', color: '#8C8285' }}>y {stats.newOrders - nuevos.length} más</li>
+                    )}
+                  </ul>
+                )}
+              </PendienteBox>
+            )}
+            {pedidos && pedidos.total > 0 && (
+              <PendienteBox
+                n={pedidos.total}
+                href="/admin/pedidos"
+                accion="Marcar"
+                titulo={pedidos.total === 1 ? '1 pedido por WhatsApp sin marcar' : `${pedidos.total} pedidos por WhatsApp sin marcar`}
+              >
+                <span style={{ fontSize: '0.84rem', color: '#4A4143', lineHeight: 1.5 }}>
+                  {pedidos.viejos > 0
+                    ? `${pedidos.viejos === 1 ? '1 lleva' : `${pedidos.viejos} llevan`} más de 2 días: en Pedidos tenés el mensaje listo para retomar la charla.`
+                    : 'Cuando sepas si se vendió o no, marcalo: así se sabe qué trae ventas de verdad.'}
+                </span>
+              </PendienteBox>
+            )}
+            {stats.newWeavers > 0 && (
+              <PendienteBox
+                n={stats.newWeavers}
+                href="/admin/tejedoras"
+                accion="Ver"
+                titulo={stats.newWeavers === 1 ? '1 postulación de tejedora sin revisar' : `${stats.newWeavers} postulaciones de tejedoras sin revisar`}
+              />
+            )}
+          </div>
+        )}
+      </section>
 
-      {/* New weaver applications alert */}
-      {stats.newWeavers > 0 && (
-        <Link
-          href="/admin/tejedoras"
-          style={{
-            display: 'flex', alignItems: 'center', gap: 12, textDecoration: 'none',
-            background: '#FAF1DF', border: '1px solid rgba(143,59,83,0.25)',
-            borderRadius: 12, padding: '14px 18px', marginBottom: '1.25rem',
-          }}
-        >
-          <span style={{
-            background: '#8F3B53', color: '#fff', borderRadius: 999,
-            minWidth: 26, height: 26, display: 'inline-flex', alignItems: 'center',
-            justifyContent: 'center', fontSize: 13, fontWeight: 600,
-          }}>{stats.newWeavers}</span>
-          <span style={{ color: '#1F1A1B', fontSize: '0.95rem' }}>
-            {stats.newWeavers === 1 ? 'Tenés 1 postulación de tejedora sin revisar' : `Tenés ${stats.newWeavers} postulaciones de tejedoras sin revisar`}
-          </span>
-          <span style={{ marginLeft: 'auto', color: '#8F3B53', fontSize: '0.85rem' }}>Ver →</span>
-        </Link>
-      )}
+      {/* Accesos directos: lo de todos los días, a un toque. */}
+      <nav aria-label="Accesos directos" className="admin-quick-actions" style={{ marginBottom: '1.5rem' }}>
+        <Link href="/admin/encargos" className="admin-quick-action">Encargos</Link>
+        <Link href="/admin/pedidos" className="admin-quick-action">Pedidos</Link>
+        <Link href="/admin/productos/nuevo" className="admin-quick-action">Cargar una prenda</Link>
+        <Link href="/admin/lanas" className="admin-quick-action">Lanas</Link>
+        <Link href="/admin/configuracion" className="admin-quick-action">Configuración</Link>
+        <a href="/" target="_blank" rel="noopener noreferrer" className="admin-quick-action">Ver la tienda</a>
+      </nav>
 
       {/* Stats */}
       <div className="admin-stats-grid">
@@ -497,44 +564,35 @@ export default function AdminDashboardPage() {
           </div>
         )}
       </div>
-
-      {/* Quick Actions */}
-      <div className="admin-card">
-        <h3 style={{ margin: '0 0 1rem 0', fontSize: '1rem', fontWeight: 500 }}>Acciones rápidas</h3>
-        <div className="admin-quick-actions">
-          <Link href="/admin/productos/nuevo" className="admin-quick-action">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            Nuevo producto
-          </Link>
-          <Link href="/admin/encargos" className="admin-quick-action">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
-            </svg>
-            Ver encargos
-          </Link>
-          <Link href="/admin/tejedoras" className="admin-quick-action">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-            </svg>
-            Tejedoras
-          </Link>
-          <Link href="/admin/configuracion" className="admin-quick-action">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
-            </svg>
-            Configuración
-          </Link>
-          <a href="/" target="_blank" rel="noopener noreferrer" className="admin-quick-action">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            Ver tienda pública
-          </a>
-        </div>
-      </div>
     </>
+  )
+}
+
+/** Una fila de "Para hoy": número, qué es, detalle opcional y el botón para resolverlo. */
+function PendienteBox({ n, titulo, href, accion, children }: {
+  n: number
+  titulo: string
+  href: string
+  accion: string
+  children?: React.ReactNode
+}) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap',
+      background: '#FAF1DF', border: '1px solid rgba(143,59,83,0.25)', borderRadius: 12, padding: '12px 14px',
+    }}>
+      <span aria-hidden style={{
+        background: '#8F3B53', color: '#fff', borderRadius: 999, flexShrink: 0,
+        minWidth: 28, height: 28, display: 'inline-flex', alignItems: 'center',
+        justifyContent: 'center', fontSize: 13, fontWeight: 600,
+      }}>{n}</span>
+      <div style={{ flex: '1 1 200px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <span style={{ color: '#1F1A1B', fontSize: '0.95rem', fontWeight: 600 }}>{titulo}</span>
+        {children}
+      </div>
+      <Link href={href} className="admin-btn admin-btn-primary admin-btn-sm" style={{ marginLeft: 'auto', alignSelf: 'center' }}>
+        {accion} →
+      </Link>
+    </div>
   )
 }

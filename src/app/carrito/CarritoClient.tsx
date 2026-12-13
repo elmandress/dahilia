@@ -20,6 +20,7 @@ import { PriceBlock } from '@/components/ui/PriceBlock'
 import { ImagenConRespaldo } from '@/components/ui/ImagenConRespaldo'
 import { SITE_URL } from '@/lib/env'
 import { track } from '@/lib/analytics'
+import type { Testimonial } from '@/components/TestimonialsStrip'
 
 interface Props {
   whatsappUrl: string
@@ -27,6 +28,9 @@ interface Props {
   /** Solo para el carrito vacío: las sugerencias con piezas salen del provider. */
   featuredProducts?: Product[]
   discounts?: Discount[]
+  /** Una clienta real para mostrar junto al botón (page.tsx); null = no se muestra. */
+  testimonial?: Testimonial | null
+  totalTestimonios?: number
 }
 
 // El botón verde de WhatsApp del resumen; después de mandar el pedido pasa a
@@ -49,7 +53,16 @@ const ctaBarra: React.CSSProperties = {
   letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'center',
 }
 
-export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProducts = [], discounts: serverDiscounts = [] }: Props) {
+// El camino al encargo a medida (13/12/2026): quien no encuentra su color o su
+// talle se iba del carrito sin salida. Discreto y fuera del resumen: no compite
+// con el botón de WhatsApp.
+const linkEncargo: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', minHeight: 44,
+  fontFamily: dahila.fontSans, fontSize: 13, color: dahila.wine600,
+  textDecoration: 'underline', textUnderlineOffset: 3,
+}
+
+export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProducts = [], discounts: serverDiscounts = [], testimonial = null, totalTestimonios = 0 }: Props) {
   const {
     items, buyableItems: buyable, unavailableItems, cartTotal: subtotal, cartCount, addonCandidates,
     removeFromCart, updateQty, addToCart, clearCart, refresh, isLoading, discounts, shippingEstimate, freeShippingThreshold, queueNote,
@@ -126,6 +139,13 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
   // (algún número); si no, queda la frase de siempre.
   const shipping = shippingEstimate.trim()
   const shippingHasCost = /\d/.test(shipping)
+  // La línea de los montos (lib/envio) ya empieza con "Envío: …" o "Envío a
+  // Montevideo …": anteponerle otro "Envío:" daba "Envío: Envío: Montevideo"
+  // apenas Anush cargara los montos en Configuración.
+  const shippingFrase = /^env[ií]o/i.test(shipping) ? shipping : `Envío: ${shipping}`
+  // Con envío gratis el total es todo; si no, el envío va aparte y se dice al
+  // lado del número, también en la barra del celular.
+  const envioIncluido = freeShipping || overThreshold
 
   // Mismo pool y misma regla que el cajón (QA-06, CRO-11): un toque solo si no
   // hay variante que elegir, y solo piezas en stock si todo lo pedible lo está.
@@ -274,6 +294,12 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             Todavía no agregaste nada. Mirá lo que hay disponible.
           </p>
           <Button variant="primary" href="/tienda">Ir a la tienda</Button>
+          <p style={{ margin: '14px 0 0', fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700 }}>
+            ¿Tenés algo en mente que no está?{' '}
+            <Link href="/encargo#armar" onClick={() => track('encargo_click', { source: 'carrito_vacio' })} style={linkEncargo}>
+              Te lo tejo a medida
+            </Link>
+          </p>
         </div>
 
         {featuredProducts.length > 0 && (
@@ -553,6 +579,16 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
         ))}
       </div>
 
+      <p style={{
+        margin: '14px 0 0', textAlign: 'center',
+        fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, lineHeight: 1.5,
+      }}>
+        ¿Querías otro color, otro talle o algo que no está en la tienda?{' '}
+        <Link href="/encargo#armar" onClick={() => track('encargo_click', { source: 'carrito' })} style={linkEncargo}>
+          Te lo tejo a medida
+        </Link>
+      </p>
+
       </div>{/* /cart-main */}
 
       <aside
@@ -704,7 +740,9 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
               fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700,
               textTransform: 'uppercase', letterSpacing: '0.06em',
             }}>
-              Total
+              Total{!envioIncluido && (
+                <span style={{ textTransform: 'none', letterSpacing: 0, fontSize: 12, color: dahila.ink500 }}> + envío</span>
+              )}
             </span>
             <span style={{ fontFamily: dahila.fontDisplay, fontSize: 24, color: dahila.ink900 }}>
               {formatPrice(total)}
@@ -721,14 +759,14 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           ) : missingForFree > 0 ? (
             <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700 }}>
               Te faltan {formatPrice(missingForFree)} para el envío gratis.{' '}
-              {shippingHasCost ? `Envío: ${shipping}.` : 'El envío lo coordinamos por WhatsApp según tu zona.'}
+              {shippingHasCost ? `${shippingFrase}.` :'El envío lo coordinamos por WhatsApp según tu zona.'}
             </span>
           ) : (
             <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700 }}>
               {/* El envío se coordina por WhatsApp según la zona (04/11/2026):
                   "Se suma al total" afirmaba algo que no siempre es así. */}
               {shippingHasCost
-                ? `Envío: ${shipping}. Lo coordinamos por WhatsApp.`
+                ? `${shippingFrase}. Lo coordinamos por WhatsApp.`
                 : 'El envío lo coordinamos por WhatsApp según tu zona.'}
             </span>
           )}
@@ -842,6 +880,30 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           No pagás nada ahora: se abre WhatsApp con tu pedido ya escrito y coordinamos {sinTalles ? 'envío y pago' : 'talle, envío y pago'}.
         </p>
 
+        {/* Prueba social pegada al botón (13/12/2026), el mismo bloque que la
+            ficha: una clienta real de /admin/testimonios. Se esconde con el
+            aviso del pedido enviado a la vista: ya no es momento de convencer. */}
+        {testimonial && !avisoVisible && (
+          <figure style={{ margin: 0, padding: '2px 0 2px 12px', borderLeft: `2px solid ${dahila.rose200}` }}>
+            <div style={{
+              fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.22em',
+              textTransform: 'uppercase', color: dahila.ink500, marginBottom: 4,
+            }}>
+              Lo que dicen de Dahila
+            </div>
+            <blockquote style={{
+              margin: 0, fontFamily: dahila.fontSerif, fontStyle: 'italic', fontWeight: 300,
+              fontSize: 14, lineHeight: 1.5, color: dahila.ink700,
+            }}>
+              “{testimonial.text.trim()}”
+            </blockquote>
+            <figcaption style={{ marginTop: 4, fontFamily: dahila.fontSans, fontSize: 11, color: dahila.ink500 }}>
+              {testimonial.author.trim()}{testimonial.location?.trim() ? `, ${testimonial.location.trim()}` : ''}
+              {totalTestimonios > 1 && ` · una de ${totalTestimonios} clientas`}
+            </figcaption>
+          </figure>
+        )}
+
         {/* Después del clic: el pedido con su código, y una salida visible por
             si WhatsApp no se abrió (el navegador de Instagram a veces se queda
             en la web de wa.me, y en una compu sin WhatsApp no pasa nada). Solo
@@ -947,7 +1009,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
               {/* La duda que frena el botón, pegada al botón: el "no pagás nada
                   ahora" del resumen queda ~2 pantallas más abajo en el celular. */}
               <span style={{ fontFamily: dahila.fontSans, fontSize: 11, color: dahila.ink500, marginTop: 2 }}>
-                sin pagar ahora
+                {envioIncluido ? 'envío gratis' : '+ envío'} · sin pagar ahora
               </span>
             </div>
             <button

@@ -37,6 +37,9 @@ export default function LanasAdminPage() {
   const [actualizando, setActualizando] = useState(false)
   const [cambios, setCambios] = useState<CambioPrecio[] | null>(null)
   const [subiendo, setSubiendo] = useState<string | null>(null)
+  // Con ~230 lanas y decenas de prendas, sin buscador en el celular era scrollear sin fin.
+  const [buscarLana, setBuscarLana] = useState('')
+  const [buscarPrenda, setBuscarPrenda] = useState('')
 
   // Fotos a mano: para tiendas que no dejan leer su página (varias responden
   // 403 a cualquier lector) o para usar las fotos que saca Anush.
@@ -121,13 +124,13 @@ export default function LanasAdminPage() {
     if (!r.ok) { setError(r.error); return }
     setAviso(r.data!.sinCopiar > 0
       ? `Guardada. ${r.data!.sinCopiar} foto(s) no se pudieron copiar de la tienda: podés probar de nuevo más tarde.`
-      : 'Guardada. Ya se ve en /lanas y en el armador de /encargo.')
+      : 'Guardada. Ya la ven las clientas en Lanas y al armar un encargo.')
     setForm(null); setUrl('')
     await cargar()
   }
 
   const borrar = async (y: Yarn) => {
-    if (!confirm(`¿Borrar "${y.name}"? Las prendas que la usan como base quedan sin base.`)) return
+    if (!confirm(`¿Borrar "${y.name}"? Si alguna prenda la tiene como lana base, el extra de esa prenda va a decir «a confirmar» hasta que le elijas otra.`)) return
     const r = await borrarLana(y.id)
     if (!r.ok) setError(r.error)
     await cargar()
@@ -152,12 +155,20 @@ export default function LanasAdminPage() {
 
   if (loading) return <div className="admin-loading"><div className="admin-spinner"></div></div>
 
+  const ql = buscarLana.trim().toLowerCase()
+  const lanasVisibles = ql
+    ? lanas.filter((y) => `${y.name} ${y.brand ?? ''} ${y.store_name ?? ''} ${FIBER_INFO[y.fiber].label}`.toLowerCase().includes(ql))
+    : lanas
+  const qp = buscarPrenda.trim().toLowerCase()
+  const prendasVisibles = qp ? prendas.filter((p) => p.name.toLowerCase().includes(qp)) : prendas
+
   return (
     <div>
       <div className="admin-page-header">
         <div>
           <h2>Lanas</h2>
-          <p>Las lanas con las que se puede encargar. Pegá el link de la página de la lana en la tienda donde la comprás: se leen el nombre, el precio, la foto y los colores. Se muestran en /lanas y en el armador de /encargo.</p>
+          <p>Las lanas con las que te pueden encargar una prenda. Las clientas las ven en la página Lanas y al armar un encargo.</p>
+          <p style={{ marginTop: 6 }}>Para sumar una: copiá el link de la lana en la tienda donde la comprás y pegalo abajo. El panel lee solo el nombre, el precio, la foto y los colores; vos lo revisás y guardás.</p>
         </div>
       </div>
 
@@ -174,7 +185,7 @@ export default function LanasAdminPage() {
         {!form && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <div className="admin-field" style={{ flex: '1 1 320px', margin: 0 }}>
-              <label htmlFor="lana-url">Link de la lana en la tienda</label>
+              <label htmlFor="lana-url">Link de la lana en la tienda (copialo de la barra del navegador)</label>
               <input id="lana-url" type="url" inputMode="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} />
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
@@ -196,21 +207,21 @@ export default function LanasAdminPage() {
               <div className="admin-field"><label>Marca</label><input value={form.brand ?? ''} onChange={(e) => setForm({ ...form, brand: e.target.value })} /></div>
               <div className="admin-field"><label>Tienda</label><input value={form.store_name ?? ''} onChange={(e) => setForm({ ...form, store_name: e.target.value })} /></div>
               <div className="admin-field">
-                <label>Fibra</label>
+                <label>Tipo de lana</label>
                 <select value={form.fiber} onChange={(e) => setForm({ ...form, fiber: e.target.value as Fiber })}>
                   {FIBERS.map((f) => <option key={f} value={f}>{FIBER_INFO[f].label}</option>)}
                 </select>
               </div>
-              <div className="admin-field"><label>Unidad</label><input placeholder="ovillo de 100 g" value={form.unit_label ?? ''} onChange={(e) => setForm({ ...form, unit_label: e.target.value })} /></div>
+              <div className="admin-field"><label>Cómo se vende</label><input placeholder="ej.: ovillo de 100 g" value={form.unit_label ?? ''} onChange={(e) => setForm({ ...form, unit_label: e.target.value })} /></div>
               <div className="admin-field">
-                <label>Precio de la tienda por unidad (UYU)</label>
+                <label>Lo que cuesta en la tienda, en pesos (por unidad)</label>
                 <input type="number" min={0} step="1" value={form.price_uyu ?? ''} onChange={(e) => setForm({ ...form, price_uyu: e.target.value === '' ? null : Number(e.target.value) })} />
               </div>
-              <div className="admin-field"><label>Orden</label><input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} /></div>
+              <div className="admin-field"><label>Lugar en la lista (el número más chico va primero)</label><input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} /></div>
               <div className="admin-field">
                 <label>¿Se muestra en el sitio?</label>
                 <select value={form.active ? 'si' : 'no'} onChange={(e) => setForm({ ...form, active: e.target.value === 'si' })}>
-                  <option value="si">Sí</option><option value="no">No (oculta)</option>
+                  <option value="si">Sí</option><option value="no">No, ocultarla por ahora</option>
                 </select>
               </div>
             </div>
@@ -261,7 +272,7 @@ export default function LanasAdminPage() {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
           <h3 style={{ margin: 0, fontWeight: 400, fontFamily: 'var(--font-display)' }}>Cargadas ({lanas.length})</h3>
           <button className="admin-btn admin-btn-secondary admin-btn-sm" disabled={actualizando || lanas.length === 0} onClick={actualizar}>
-            {actualizando ? 'Leyendo las tiendas…' : 'Actualizar precios de las tiendas'}
+            {actualizando ? 'Mirando las tiendas (puede tardar)…' : 'Revisar si cambiaron los precios'}
           </button>
         </div>
         {cambios && (
@@ -269,12 +280,24 @@ export default function LanasAdminPage() {
             {cambios.length === 0 ? 'Ningún precio cambió.' : cambios.map((c) => `${c.name}: ${c.ahora == null ? 'no se pudo leer' : `${precio(c.antes)} → ${precio(c.ahora)}`}`).join(' · ')}
           </p>
         )}
-        {lanas.length === 0 ? <p className="admin-empty">Todavía no hay lanas cargadas.</p> : (
+        {lanas.length > 0 && (
+          <input
+            type="search"
+            placeholder="Buscar por nombre, marca, tienda o tipo"
+            aria-label="Buscar en tus lanas"
+            value={buscarLana}
+            onChange={(e) => setBuscarLana(e.target.value)}
+            style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 16 }}
+          />
+        )}
+        {lanas.length === 0 ? <p className="admin-empty">Todavía no hay lanas cargadas.</p> : lanasVisibles.length === 0 ? (
+          <p style={{ fontSize: 13, color: '#7a7072' }}>Ninguna lana coincide con «{buscarLana}».</p>
+        ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">
-              <thead><tr><th></th><th>Lana</th><th>Fibra</th><th>Precio</th><th>Colores</th><th></th></tr></thead>
+              <thead><tr><th></th><th>Lana</th><th>Tipo</th><th>Precio</th><th>Colores</th><th></th></tr></thead>
               <tbody>
-                {lanas.map((y) => (
+                {lanasVisibles.map((y) => (
                   <tr key={y.id} style={{ opacity: y.active ? 1 : 0.5 }}>
                     <td>{y.image_url
                       // eslint-disable-next-line @next/next/no-img-element
@@ -299,28 +322,50 @@ export default function LanasAdminPage() {
 
       <div className="admin-card">
         <h3 style={{ margin: '0 0 0.5rem', fontWeight: 400, fontFamily: 'var(--font-display)' }}>Lanas de cada prenda</h3>
-        <p style={{ fontSize: 13, color: '#4a4244', margin: '0 0 12px' }}>
-          Para cada prenda: con qué lanas se puede encargar y cuánto suma cada una. En «Elegir lanas» marcás las que ofrecés y,
-          si querés, el monto exacto que suma. Si dejás el monto vacío, el sitio lo calcula con los ovillos y la lana base:
-          (precio de la elegida − precio de la base) × ovillos. Sin datos, dice «a confirmar». Una prenda sin lanas elegidas ofrece todas.
+        <p style={{ fontSize: 13, color: '#4a4244', margin: '0 0 8px' }}>
+          Acá decidís, prenda por prenda, en qué lanas la tejés y cuánto más sale si la clienta elige una lana más cara.
+          No hace falta completarlas todas: empezá por las que más te encargan.
         </p>
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead><tr><th>Prenda</th><th>Ovillos</th><th>Lana base</th><th>Lanas</th><th></th></tr></thead>
-            <tbody>
-              {prendas.map((p) => <FilaPrenda key={p.id} prenda={p} lanas={lanas} onError={setError} />)}
-            </tbody>
-          </table>
+        <ol style={{ fontSize: 13, color: '#4a4244', margin: '0 0 12px', paddingLeft: 20, lineHeight: 1.6 }}>
+          <li><strong>Ovillos:</strong> cuántos ovillos lleva la prenda.</li>
+          <li><strong>Lana base:</strong> la lana con la que la tejés hoy, la del precio de la ficha.</li>
+          <li><strong>Lanas que ofrecés:</strong> tocá el botón y marcá las que aceptás. Si no marcás ninguna, se ofrecen todas.</li>
+          <li>Tocá <strong>Guardar</strong> en esa prenda.</li>
+        </ol>
+        <p style={{ fontSize: 12.5, color: '#7a7072', margin: '0 0 14px' }}>
+          Cuánto suma cada lana se calcula solo con los ovillos y la lana base (la diferencia de precio por ovillo × los ovillos).
+          Si preferís poner vos el monto, escribilo al lado de la lana. Si faltan datos, la clienta ve «a confirmar».
+        </p>
+        <input
+          type="search"
+          placeholder="Buscar prenda"
+          aria-label="Buscar prenda"
+          value={buscarPrenda}
+          onChange={(e) => setBuscarPrenda(e.target.value)}
+          style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 16 }}
+        />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {/* Se ocultan en vez de sacarse: así buscar otra prenda no borra lo que no guardaste. */}
+          {prendas.map((p) => <FilaPrenda key={p.id} prenda={p} lanas={lanas} onError={setError} oculta={!prendasVisibles.includes(p)} />)}
+          {prendasVisibles.length === 0 && <p style={{ fontSize: 13, color: '#7a7072', margin: 0 }}>Ninguna prenda coincide con «{buscarPrenda}».</p>}
         </div>
       </div>
     </div>
   )
 }
 
-function FilaPrenda({ prenda, lanas, onError }: { prenda: PrendaLana; lanas: Yarn[]; onError: (e: string) => void }) {
+const campo: React.CSSProperties = {
+  minHeight: 44, padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 16, background: '#fff', width: '100%',
+}
+const etiqueta: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5, color: '#4a4244' }
+
+// Una tarjeta por prenda (antes, una fila de tabla de 5 columnas que en el
+// celular había que scrollear de costado para llegar a "Guardar").
+function FilaPrenda({ prenda, lanas, onError, oculta }: { prenda: PrendaLana; lanas: Yarn[]; onError: (e: string) => void; oculta: boolean }) {
   const [units, setUnits] = useState(prenda.yarn_units == null ? '' : String(prenda.yarn_units))
   const [base, setBase] = useState(prenda.yarn_base_id ?? '')
-  const [estado, setEstado] = useState<'' | 'guardando' | 'ok'>('')
+  // 'limpio' = como está guardado; 'cambios' = hay algo sin guardar.
+  const [estado, setEstado] = useState<'limpio' | 'cambios' | 'guardando' | 'ok'>('limpio')
   const [abierta, setAbierta] = useState(false)
   // yarn_id → monto a mano ('' = calcular con la fórmula)
   const [elegidas, setElegidas] = useState<Map<string, string>>(
@@ -328,32 +373,53 @@ function FilaPrenda({ prenda, lanas, onError }: { prenda: PrendaLana; lanas: Yar
   )
   const [buscar, setBuscar] = useState('')
   const [fibra, setFibra] = useState<Fiber | ''>('')
+  const [soloElegidas, setSoloElegidas] = useState(false)
   const baseYarn = lanas.find((l) => l.id === base) ?? null
   const unidades = Number(units) || null
+  const cambio = () => setEstado('cambios')
 
   const guardar = async () => {
     setEstado('guardando')
     const r1 = await guardarLanaDePrenda(prenda.id, units === '' ? null : Number(units), base || null)
     const r2 = await guardarLanasDePrenda(prenda.id, [...elegidas].map(([yarn_id, v]) => ({ yarn_id, extra_uyu: v === '' ? null : Number(v) })))
-    if (!r1.ok || !r2.ok) { onError((!r1.ok ? r1.error : !r2.ok ? r2.error : '') || 'No se pudo guardar.'); setEstado(''); return }
+    if (!r1.ok || !r2.ok) { onError((!r1.ok ? r1.error : !r2.ok ? r2.error : '') || 'No se pudo guardar.'); setEstado('cambios'); return }
     setEstado('ok')
   }
 
   const toggle = (id: string) => {
-    setEstado('')
+    cambio()
     setElegidas((m) => { const n = new Map(m); if (n.has(id)) n.delete(id); else n.set(id, ''); return n })
   }
   const q = buscar.trim().toLowerCase()
-  const visibles = lanas.filter((l) => (!fibra || l.fiber === fibra) && (!q || `${l.name} ${l.store_name ?? ''} ${l.brand ?? ''}`.toLowerCase().includes(q)))
+  const visibles = lanas.filter((l) =>
+    (!soloElegidas || elegidas.has(l.id))
+    && (!fibra || l.fiber === fibra)
+    && (!q || `${l.name} ${l.store_name ?? ''} ${l.brand ?? ''}`.toLowerCase().includes(q)))
+
+  // Qué le falta, dicho simple: es lo que hace que la clienta vea «a confirmar».
+  const falta = [!unidades && 'los ovillos', !base && 'la lana base'].filter(Boolean) as string[]
 
   return (
-    <>
-      <tr>
-        <td>{prenda.name}</td>
-        <td><input type="number" min={0} step="0.5" value={units} onChange={(e) => { setUnits(e.target.value); setEstado('') }} style={{ width: 80 }} aria-label={`Ovillos de ${prenda.name}`} /></td>
-        <td>
-          <select value={base} onChange={(e) => { setBase(e.target.value); setEstado('') }} aria-label={`Lana base de ${prenda.name}`} style={{ maxWidth: 220 }}>
-            <option value="">—</option>
+    <section
+      hidden={oculta}
+      aria-label={prenda.name}
+      style={{ border: `1px solid ${estado === 'cambios' ? 'rgba(143,59,83,0.45)' : '#eee9e0'}`, borderRadius: 12, padding: 12, background: '#fff' }}
+    >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+        <strong style={{ fontSize: 15, color: '#1F1A1B' }}>{prenda.name}</strong>
+        <small style={{ color: falta.length ? '#7a5a1e' : '#2e6b32' }}>
+          {falta.length ? `Falta ${falta.join(' y ')}: el extra dice «a confirmar»` : 'Lista: el extra se calcula solo'}
+        </small>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 10, alignItems: 'end' }}>
+        <label style={etiqueta}>
+          Ovillos que lleva
+          <input type="number" inputMode="decimal" min={0} step="0.5" value={units} onChange={(e) => { setUnits(e.target.value); cambio() }} style={campo} />
+        </label>
+        <label style={etiqueta}>
+          Lana base (con la que la tejés hoy)
+          <select value={base} onChange={(e) => { setBase(e.target.value); cambio() }} style={campo}>
+            <option value="">Elegí una lana</option>
             {FIBERS.map((f) => {
               const de = lanas.filter((l) => l.fiber === f)
               return de.length ? (
@@ -363,59 +429,68 @@ function FilaPrenda({ prenda, lanas, onError }: { prenda: PrendaLana; lanas: Yar
               ) : null
             })}
           </select>
-        </td>
-        <td>
-          <button className="admin-btn admin-btn-secondary admin-btn-sm" aria-expanded={abierta} onClick={() => setAbierta((a) => !a)}>
-            {elegidas.size === 0 ? 'Todas · elegir' : `${elegidas.size} elegidas`}
+        </label>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" className="admin-btn admin-btn-secondary" aria-expanded={abierta} onClick={() => setAbierta((a) => !a)} style={{ flex: '1 1 auto', justifyContent: 'center' }}>
+            {elegidas.size === 0 ? 'Lanas que ofrecés: todas' : `Lanas que ofrecés: ${elegidas.size}`} {abierta ? '▴' : '▾'}
           </button>
-        </td>
-        <td>
-          <button className="admin-btn admin-btn-primary admin-btn-sm" disabled={estado === 'guardando'} onClick={guardar}>
-            {estado === 'ok' ? 'Guardado' : estado === 'guardando' ? '…' : 'Guardar'}
+          <button type="button" className="admin-btn admin-btn-primary" disabled={estado === 'guardando' || estado === 'limpio'} onClick={guardar} style={{ flex: '1 1 auto', justifyContent: 'center' }}>
+            {estado === 'ok' ? 'Guardado ✓' : estado === 'guardando' ? 'Guardando…' : estado === 'cambios' ? 'Guardar' : 'Sin cambios'}
           </button>
-        </td>
-      </tr>
+        </div>
+      </div>
       {abierta && (
-        <tr>
-          <td colSpan={5} style={{ background: '#FBF7F2' }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-              <input placeholder="Buscar lana o tienda" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label="Buscar lana" />
-              <select value={fibra} onChange={(e) => setFibra(e.target.value as Fiber | '')} aria-label="Tipo de lana">
-                <option value="">Todos los tipos</option>
-                {FIBERS.map((f) => <option key={f} value={f}>{FIBER_INFO[f].label}</option>)}
-              </select>
-              {elegidas.size > 0 && <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => { setElegidas(new Map()); setEstado('') }}>Quitar todas (ofrecer todas)</button>}
-            </div>
-            <div style={{ maxHeight: 360, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 6 }}>
-              {visibles.map((l) => {
-                const on = elegidas.has(l.id)
-                const calc = yarnExtraCost(l, unidades, baseYarn)
-                return (
-                  <label key={l.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 8px', borderRadius: 8, background: on ? '#fff' : 'transparent', border: `1px solid ${on ? '#d8cdc4' : 'transparent'}`, fontSize: 13 }}>
-                    <input type="checkbox" checked={on} onChange={() => toggle(l.id)} />
-                    <span style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ marginTop: 12, padding: 10, borderRadius: 10, background: '#FBF7F2' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+            <input type="search" placeholder="Buscar lana o tienda" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label={`Buscar lana para ${prenda.name}`} style={{ ...campo, flex: '2 1 200px', width: 'auto' }} />
+            <select value={fibra} onChange={(e) => setFibra(e.target.value as Fiber | '')} aria-label="Tipo de lana" style={{ ...campo, flex: '1 1 140px', width: 'auto' }}>
+              <option value="">Todos los tipos</option>
+              {FIBERS.map((f) => <option key={f} value={f}>{FIBER_INFO[f].label}</option>)}
+            </select>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 44, fontSize: 13 }}>
+              <input type="checkbox" checked={soloElegidas} onChange={(e) => setSoloElegidas(e.target.checked)} style={{ width: 20, height: 20 }} />
+              Ver solo las que marqué
+            </label>
+            {elegidas.size > 0 && (
+              <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => { setElegidas(new Map()); cambio() }}>
+                Desmarcar todas (se ofrecen todas)
+              </button>
+            )}
+            <small style={{ color: '#7a7072' }}>Mostrando {visibles.length} de {lanas.length}</small>
+          </div>
+          <div style={{ maxHeight: 420, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))', gap: 6 }}>
+            {visibles.map((l) => {
+              const on = elegidas.has(l.id)
+              const calc = yarnExtraCost(l, unidades, baseYarn)
+              return (
+                <div key={l.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px', borderRadius: 8, background: on ? '#fff' : 'transparent', border: `1px solid ${on ? '#d8cdc4' : 'transparent'}`, fontSize: 13 }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 1, minWidth: 0, minHeight: 44, cursor: 'pointer' }}>
+                    <input type="checkbox" checked={on} onChange={() => toggle(l.id)} style={{ width: 20, height: 20, flexShrink: 0 }} />
+                    <span style={{ minWidth: 0 }}>
                       {l.name}<br />
                       <small style={{ color: '#7a7072' }}>{FIBER_INFO[l.fiber].label}{l.store_name ? ` · ${l.store_name}` : ''}{l.price_uyu != null ? ` · ${precio(l.price_uyu)}` : ''}</small>
                     </span>
-                    {on && (
-                      <input
-                        type="number" min={0} step="10" style={{ width: 90 }}
-                        aria-label={`Cuánto suma ${l.name}`}
-                        placeholder={calc == null ? 'a confirmar' : calc === 0 ? 'sin extra' : `≈ ${calc}`}
-                        value={elegidas.get(l.id) ?? ''}
-                        onChange={(e) => { const v = e.target.value; setEstado(''); setElegidas((m) => new Map(m).set(l.id, v)) }}
-                      />
-                    )}
                   </label>
-                )
-              })}
-            </div>
-            <small style={{ display: 'block', marginTop: 8, color: '#7a7072' }}>
-              El monto es lo que suma esa lana al precio de la prenda (en pesos). Vacío = se calcula solo; si no hay datos, dice «a confirmar».
-            </small>
-          </td>
-        </tr>
+                  {on && (
+                    <input
+                      type="number" inputMode="numeric" min={0} step="10" style={{ ...campo, width: 96, flexShrink: 0 }}
+                      aria-label={`Cuánto suma ${l.name}, en pesos`}
+                      placeholder={calc == null ? 'a confirmar' : calc === 0 ? 'no suma' : `≈ ${calc}`}
+                      value={elegidas.get(l.id) ?? ''}
+                      onChange={(e) => { const v = e.target.value; cambio(); setElegidas((m) => new Map(m).set(l.id, v)) }}
+                    />
+                  )}
+                </div>
+              )
+            })}
+          </div>
+          <small style={{ display: 'block', marginTop: 8, color: '#7a7072' }}>
+            El número al lado de cada lana marcada es cuánto suma al precio de la prenda, en pesos. Si lo dejás vacío, se usa el que aparece en gris (calculado solo).
+          </small>
+        </div>
       )}
-    </>
+    </section>
   )
 }

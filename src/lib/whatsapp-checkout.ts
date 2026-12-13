@@ -83,6 +83,9 @@ export function buildWhatsAppMessage(
   // Con el envío gratis no se pregunta el costo (NEG-7): el mensaje decía
   // "Envío gratis" y dos renglones después pedía el costo de envío. Igual se
   // coordina cómo llega.
+  // Renglón para completar (13/12/2026): con la zona en el primer mensaje,
+  // Anush contesta el costo de envío sin una vuelta más de chat.
+  lines.push('Mi zona / barrio: ')
   const todoEnStock = pedibles.every((i) => isReadyToShip(i.product))
   const envio = envioGratis ? 'cómo coordinamos el envío' : 'el costo de envío a mi zona'
   lines.push(todoEnStock

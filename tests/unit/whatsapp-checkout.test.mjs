@@ -52,6 +52,7 @@ const VIEJO = {
     '3. Spring cardigan', '   • Talle: M', '   • Cantidad: 1', '   • Subtotal: UYU 3.150', '   https://dahila.uy/tienda/spring-cardigan', '',
     'Cupón GRACIAS15: −UYU 300', 'Envío gratis (pedido arriba de UYU 4.500)', 'Total: UYU 5.177', '',
     '🎁 Nota de regalo: "Feliz cumple, Lu"', '',
+    'Mi zona / barrio: ',
     '¿Me confirmás el plazo, cómo coordinamos el envío y cómo te pago? ¡Gracias!', '',
     'Código de pedido: PED-ABC234 (para seguirlo en dahila.uy/pedido)',
   ].join('\n'),
@@ -60,6 +61,7 @@ const VIEJO = {
     '1. Poncho Eté', '   • Talle: M/L', '   • Cantidad: 1', '   • En stock', '   • Precio unitario: UYU 1.607 (antes UYU 1.890)', '   • Subtotal: UYU 1.607', '   https://dahila.uy/tienda/poncho-ete', '',
     '2. Manguitas Tramonto', '   • Cantidad: 1', '   • En stock', '   • Subtotal: UYU 990', '   https://dahila.uy/tienda/manguitas-tramonto', '',
     'Total de las prendas: UYU 2.597 (+ envío según zona)', '',
+    'Mi zona / barrio: ',
     '¿Me pasás el costo de envío a mi zona y cómo te pago? ¡Gracias!', '',
     'Código de pedido: PED-XYZ789 (para seguirlo en dahila.uy/pedido)',
   ].join('\n'),
@@ -68,6 +70,7 @@ const VIEJO = {
     '1. Poncho Eté', '   • Talle: M/L', '   • Cantidad: 1', '   • En stock', '   • Precio unitario: UYU 1.607 (antes UYU 1.890)', '   • Subtotal: UYU 1.607', '   https://dahila.uy/tienda/poncho-ete', '',
     '2. Manguitas Tramonto', '   • Cantidad: 1', '   • En stock', '   • Subtotal: UYU 990', '   https://dahila.uy/tienda/manguitas-tramonto', '',
     'Cupón ENVIOGRATIS: envío gratis', 'Total: UYU 2.597', '',
+    'Mi zona / barrio: ',
     '¿Me decís cómo coordinamos el envío y cómo te pago? ¡Gracias!',
   ].join('\n'),
 }

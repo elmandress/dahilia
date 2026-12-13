@@ -17,12 +17,12 @@ export const metadata: Metadata = {
   // Sin la promesa "48hs" que el formulario no hace — el gancho es el proceso
   // sin riesgo: contás la idea y recibís propuesta y presupuesto sin comprometerte.
   title: 'Encargá tu prenda de crochet a medida',
-  description: 'Contanos qué tenés en mente: Anush te responde con opciones, materiales y presupuesto, sin compromiso. Tu talle exacto, tus colores — tejido a mano en Montevideo.',
+  description: 'Elegí prenda, lana, colores y talle, y sumá una foto: Anush te pasa precio y plazo, sin compromiso. Tejido a mano en Montevideo.',
   alternates: { canonical: '/encargo' },
   openGraph: {
     ...OG_BASE,
     title: 'Encargá tu prenda de crochet a medida',
-    description: 'Contanos qué tenés en mente: te respondemos con opciones, materiales y presupuesto, sin compromiso.',
+    description: 'Elegí prenda, lana, colores y talle, y sumá una foto: Anush te pasa precio y plazo, sin compromiso. Tejido a mano en Montevideo.',
     url: '/encargo',
   },
 }

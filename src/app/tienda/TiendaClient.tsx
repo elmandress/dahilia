@@ -823,7 +823,7 @@ export function TiendaClient({
               ? 'No hay prendas en la tienda por ahora.'
               : search.trim()
                 ? `No tengo «${search.trim()}» en la tienda`
-                : 'No encontramos prendas con esos filtros.'}
+                : 'No encontré prendas con esos filtros.'}
           </h2>
           <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, color: dahila.ink700, margin: 0, maxWidth: 460, lineHeight: 1.7 }}>
             {initialProducts.length === 0
@@ -845,7 +845,7 @@ export function TiendaClient({
             </div>
           ) : initialProducts.length === 0 ? (
             <Button
-              href="/encargo"
+              href="/encargo#armar"
               style={{ marginTop: 8 }}
               onClick={() => track('encargo_click', { source: 'tienda_vacia' })}
             >Pedir a medida</Button>
@@ -927,11 +927,11 @@ export function TiendaClient({
             fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300,
             color: dahila.ink700, margin: 0, maxWidth: 460, lineHeight: 1.7,
           }}>
-            Contame qué tenés en mente y lo tejemos para vos — en tu talle, en tus
-            colores. Te paso un presupuesto sin compromiso.
+            Contame qué tenés en mente y te lo tejo — en tu talle, en tus
+            colores. Te paso precio y plazo sin compromiso.
           </p>
           <Button
-            href="/encargo"
+            href="/encargo#armar"
             style={{ marginTop: 8 }}
             onClick={() => track('encargo_click', { source: 'tienda_pie' })}
           >Pedir a medida</Button>

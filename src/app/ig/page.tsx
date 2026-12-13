@@ -104,7 +104,9 @@ export default async function IgLandingPage() {
   }
 
   return (
-    <div style={{ maxWidth: 480, margin: '0 auto', padding: '32px 20px 72px' }}>
+    // Abajo 32 y no 72: sumado al margen y al relleno del pie quedaban
+    // ~260 px en blanco antes de la lista (QA 13/12/2026).
+    <div style={{ maxWidth: 480, margin: '0 auto', padding: '32px 20px 32px' }}>
       {/* Marca compacta — quien llega ya viene del perfil, no hace falta hero */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginBottom: 26, textAlign: 'center' }}>
         <Image src="/isotype-color.png" alt="" width={52} height={52} loading="eager" style={{ objectFit: 'contain' }} />

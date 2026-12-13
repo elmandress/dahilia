@@ -106,6 +106,14 @@ export function CartDrawerContenido() {
           >
             Ver la tienda
           </button>
+          {/* El encargo a medida, para quien no encontró lo que buscaba (13/12/2026). */}
+          <Link
+            href="/encargo#armar"
+            onClick={() => { track('encargo_click', { source: 'cajon_vacio' }); closeDrawer() }}
+            style={secondaryLink}
+          >
+            ¿Algo que no está? Te lo tejo a medida
+          </Link>
         </div>
       ) : (
         <>
@@ -342,7 +350,16 @@ export function CartDrawerContenido() {
                 {/* "Subtotal" y no "Total": el cupón vive en /carrito, y con
                     cupón los dos números serían distintos. */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                  <span style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Subtotal</span>
+                  {/* "+ envío" junto al número (13/12/2026): la línea de envío
+                      del sitio ("Envío a todo Uruguay · …") no dice que se
+                      suma, y el mensaje de WhatsApp sí ("+ envío según zona").
+                      Con envío gratis alcanzado no se agrega; con un cupón
+                      recordado tampoco se afirma nada (lo calcula /carrito). */}
+                  <span style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    Subtotal{!overThreshold && !cuponRecordado && (
+                      <span style={{ textTransform: 'none', letterSpacing: 0, fontSize: 12, color: dahila.ink500 }}> + envío</span>
+                    )}
+                  </span>
                   <span style={{ fontFamily: dahila.fontDisplay, fontSize: 22, color: dahila.ink900 }}>{formatPrice(cartTotal)}</span>
                 </div>
                 {/* Con el aviso del pedido a la vista, el envío y "Te faltan…"

@@ -42,10 +42,10 @@ function fila(linea) {
 export function sqlAJson() {
   const lineas = fs.readFileSync(SQL, 'utf8').split(/\r?\n/).filter((l) => /^\('(balitex|simpson):/.test(l))
   const yarns = lineas.map((l) => {
-    const [key, name, brand, store, url, fiber, unit, price, checked, image, colors, specs, sort] = fila(l)
+    const [key, name, brand, store, url, fiber, unit, price, checked, image, colors, specs, about, sort] = fila(l)
     return {
       id: key, name, brand, store_name: store, source_url: url, fiber, unit_label: unit, price_uyu: price,
-      price_checked_at: checked, image_url: image, colors, specs, about: null, active: true, sort_order: sort,
+      price_checked_at: checked, image_url: image, colors, specs, about, active: true, sort_order: sort,
     }
   })
   fs.writeFileSync(OUT, JSON.stringify(yarns) + '\n')

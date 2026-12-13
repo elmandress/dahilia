@@ -145,6 +145,8 @@ async function balitex() {
       src: p.images?.[0]?.src || null,
       fibra: fibra({ nombre: p.name, cats, comp: f.comp }),
       specs: [f.comp, f.gramos, f.metros && `${f.metros}`, f.aguja && `aguja ${f.aguja}`].filter(Boolean).join(' · ') || null,
+      comp: f.comp || null,
+      tags: cats,
       unidad: (/(\d{2,4})\s?(g|gr|grs|gramos)\b/i.exec(p.name) || /(\d{2,4})/.exec(f.gramos))?.[1] ? `ovillo de ${(/(\d{2,4})\s?(g|gr|grs|gramos)\b/i.exec(p.name) || /(\d{2,4})/.exec(f.gramos))[1]} g` : null,
       colores,
     })
@@ -235,6 +237,8 @@ async function simpson() {
         carac.temporada && String(carac.temporada).toLowerCase(),
       ].filter(Boolean).join(' · ') || null,
       unidad: ruta === 'conos' ? 'cono' : carac.gramaje ? `ovillo de ${carac.gramaje} g` : 'ovillo',
+      comp: composicion || null,
+      tags: [it.producto.nombre, String(carac.temporada ?? '')],
       colores: colores.filter((x, j, a) => x.name && a.findIndex((y) => y.name === x.name) === j),
     })
   }
@@ -276,13 +280,64 @@ async function enTandas(lista, n, fn) {
   for (let i = 0; i < lista.length; i += n) await Promise.all(lista.slice(i, i + n).map(fn))
 }
 
+// ── Qué es y para qué sirve cada lana ───────────────────────────────
+// 2 o 3 frases armadas SOLO con lo que publica la tienda: composición,
+// aguja recomendada (grosor), temporada y sus etiquetas (anti-pilling,
+// bebé, lurex, mercerizado, Oeko-Tex, XXL…). Va en `about`, que Anush puede
+// reescribir en /admin/lanas; re-correr el import no pisa lo que ella edite.
+function mmAguja(specs) {
+  const m = /aguja\s+(m[aá]s de\s+)?(\d+(?:[.,]\d+)?)/i.exec(specs || '')
+  return m ? Number(m[2].replace(',', '.')) + (m[1] ? 1 : 0) : null
+}
+const USOS = {
+  algodon: { fino: 'tops, sets de playa y prendas caladas', medio: 'tops, cardigans livianos y bolsos', grueso: 'bolsos y cardigans de entretiempo', otro: 'tops, sets y prendas de verano' },
+  lana: { fino: 'cardigans y buzos livianos de invierno', medio: 'buzos y cardigans de invierno', grueso: 'buzos, bufandas y gorros bien abrigados', otro: 'prendas de abrigo' },
+  mezcla: { fino: 'prendas livianas de todos los días', medio: 'buzos y cardigans de todos los días', grueso: 'buzos y bufandas abrigados', otro: 'prendas de todos los días' },
+  acrilico: { fino: 'prendas livianas de colores, fáciles de lavar', medio: 'buzos y cardigans de colores, fáciles de lavar', grueso: 'buzos y bufandas abrigados', otro: 'prendas de colores, fáciles de lavar' },
+  fantasia: { otro: 'tops de salir, detalles y bordes con efecto' },
+  trapillo: { otro: 'bolsos, canastos y accesorios firmes' },
+  otra: { fino: 'prendas livianas', medio: 'tops y cardigans', grueso: 'buzos y bufandas', otro: 'prendas especiales' },
+}
+export function descripcion(l) {
+  const t = slug(`${l.nombre} ${(l.tags || []).join(' ')} ${l.comp || ''}`).replace(/-/g, ' ')
+  // Sin aguja publicada: XXL/chunky se sabe por su categoría o su nombre.
+  const mm = mmAguja(l.specs) ?? (/gigante|xxl|chunky/.test(t) ? 9 : null)
+  const g = mm == null ? null : mm <= 3.25 ? 'fino' : mm <= 5.25 ? 'medio' : 'grueso'
+  const grosorTxt = mm == null ? '' : mm <= 3.25 ? ' fino' : mm <= 5.25 ? ' de grosor medio' : mm <= 8 ? ' grueso' : ' muy grueso'
+  const temporada = /invierno|otono/.test(t) ? 'el invierno' : /verano|primavera/.test(t) ? 'el verano' : null
+  // Sin composición publicada: la fibra que dice su categoría en la lanería.
+  const compCat = /lana merino/.test(t) ? 'lana merino' : /corriedale/.test(t) ? 'lana corriedale' : /alpaca/.test(t) ? 'alpaca'
+    : /\bvellon\b/.test(t) ? 'vellón de lana' : ''
+  const comp = (l.comp || compCat).trim().toLowerCase().replace(/acrilico/g, 'acrílico').replace(/algodon/g, 'algodón').replace(/poliester/g, 'poliéster')
+  const s1 = (grosorTxt || comp)
+    ? `Es un hilado${grosorTxt}${comp ? ` de ${comp}` : ''}${temporada ? `, pensado para ${temporada}` : ''}.`
+    : temporada ? `Pensado para ${temporada}.` : ''
+  const r = []
+  if (/anti ?pilling/.test(t)) r.push('no hace pelotitas')
+  if (/mercerizad/.test(t)) r.push('tiene brillo suave y colores intensos')
+  else if (/lurex|brilho|brillante|glitter|silver|lentejuela|\bperla\b|boreal|stella|acrilux|cotton lux/.test(t)) r.push('tiene brillo')
+  if (/boucle|chenille|velvet|gusanito|caracolito|puff|amour/.test(t)) r.push('tiene textura esponjosa')
+  if (/\bbebe\b|\bbaby\b/.test(t)) r.push('es muy suave (la lanería la recomienda para bebé)')
+  // Por el NOMBRE y no por la etiqueta: Balitex marca "Multicolor" líneas que
+  // también tienen colores lisos (Sole).
+  if (/matizad|batik|print|estampad|degrad|stripe|arcoiris|tortita|cake|acuarela|multicolor/.test(slug(l.nombre).replace(/-/g, ' '))) r.push('cambia de color sola a lo largo del hilo')
+  if (/bambu|bamboo/.test(t)) r.push('tiene la frescura y la caída del bambú')
+  else if (/seda|viscosa/.test(t)) r.push('tiene la caída de la viscosa')
+  if (/gigante|xxl|chunky/.test(t) && !(mm > 8)) r.push('da prendas con mucho cuerpo')
+  if (/oeko/.test(t)) r.push('tiene certificación Oeko-Tex (sin sustancias nocivas)')
+  const s2 = r.length ? ` ${(r.length > 1 ? `${r.slice(0, -1).join(', ')} y ${r.at(-1)}` : r[0]).replace(/^./, (c) => c.toUpperCase())}.` : ''
+  const usos = USOS[l.fibra] || USOS.otra
+  const s3 = ` Ideal para ${usos[g] || usos.otro}.`
+  return (s1 + s2 + s3).replace(/\s+/g, ' ').trim()
+}
+
 // ── SQL ─────────────────────────────────────────────────────────────
 const q = (v) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`)
 
 function sql(lanas) {
   const filas = lanas.map((l, i) => `(${[
     q(l.key), q(l.nombre), q(l.marca), q(l.tienda), q(l.url), q(l.fibra), q(l.unidad), l.precio ?? 'NULL',
-    'now()', q(l.image_url), `${q(JSON.stringify(l.colors))}::jsonb`, q(l.specs), 1000 + i * 10,
+    'now()', q(l.image_url), `${q(JSON.stringify(l.colors))}::jsonb`, q(l.specs), q(l.about), 1000 + i * 10,
   ].join(', ')})`)
   return `-- ============================================================
 -- Dahila Crochet — lanas de Balitex y Lanería Simpson (lanas-pilares-2026-12.sql)
@@ -294,7 +349,7 @@ function sql(lanas) {
 -- ${lanas.length} lanas, ${lanas.reduce((n, l) => n + l.colors.length, 0)} colores.
 -- ============================================================
 
-INSERT INTO yarns (source_key, name, brand, store_name, source_url, fiber, unit_label, price_uyu, price_checked_at, image_url, colors, specs, sort_order)
+INSERT INTO yarns (source_key, name, brand, store_name, source_url, fiber, unit_label, price_uyu, price_checked_at, image_url, colors, specs, about, sort_order)
 VALUES
 ${filas.join(',\n')}
 ON CONFLICT (source_key) DO UPDATE SET
@@ -342,10 +397,15 @@ for (const l of lanas) {
   if (++n % 10 === 0) console.log(`  fotos: ${n}/${lanas.length}`)
 }
 
+for (const l of lanas) l.about = descripcion(l)
 fs.writeFileSync(OUT_SQL, sql(lanas))
 // El mismo catálogo como JSON de respaldo (src/content/lanas-pilares.json).
 const { sqlAJson } = await import('./lanas-json.mjs')
 sqlAJson()
+// Erratas y fotos de color repetidas (scripts/lanas-limpieza.mjs).
+const { limpiar } = await import('./lanas-limpieza.mjs')
+const limpio = limpiar()
+console.log(`  limpieza: ${limpio.sinFoto} fotos de color repetidas sacadas`)
 const resumen = {}
 for (const l of lanas) resumen[`${l.tienda} · ${l.fibra}`] = (resumen[`${l.tienda} · ${l.fibra}`] ?? 0) + 1
 console.table(resumen)

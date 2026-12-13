@@ -29,7 +29,7 @@ const BLOCKS: Array<{ key: string; title: string; fallback: string }> = [
   {
     key: 'info_custom',
     title: 'Cómo encargar a medida',
-    fallback: 'Contanos qué tenés en mente desde la sección "A medida" o por WhatsApp. Te respondemos con opciones de modelo, materiales y presupuesto. Cuando confirmás, empezamos a tejer.',
+    fallback: 'Armá tu encargo en la sección "A medida": elegís prenda, lana, colores y talle, y podés sumar fotos. Te paso precio y plazo por WhatsApp y, cuando confirmás, empiezo a tejer.',
   },
   {
     key: 'info_payment',

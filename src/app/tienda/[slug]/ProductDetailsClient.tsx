@@ -540,7 +540,7 @@ export function ProductDetailsClient({
           {product.is_custom_only && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {processEnabled && <ProcessStepper steps={processSteps} />}
-              <Button variant="primary" full href={encargoHref} onClick={() => track('encargo_click', { source: 'pdp_custom_only', product: product.slug })}>Solicitar presupuesto</Button>
+              <Button variant="primary" full href={encargoHref} onClick={() => track('encargo_click', { source: 'pdp_custom_only', product: product.slug })}>Armar mi encargo</Button>
             </div>
           )}
 
@@ -658,13 +658,15 @@ export function ProductDetailsClient({
                 fontFamily: dahila.fontSans, fontSize: 13, color: dahila.wine600,
                 textDecoration: 'underline', padding: 0, alignSelf: 'center',
               }}>
-                O pedila a medida y la tejemos para vos →
+                O armala a tu medida y te la tejo →
               </button>
             </div>
           )}
 
-          {/* Trust strip — pegado al CTA, donde muere la ansiedad de compra */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px 12px' }}>
+          {/* Trust strip — pegado al CTA, donde muere la ansiedad de compra.
+              Con 4 ítems y columnas de 160 px, en escritorio quedaban 3 + 1
+              huérfano: con 4 va 2 × 2 en todos los anchos (QA 13/12/2026). */}
+          <div style={{ display: 'grid', gridTemplateColumns: trust.length === 4 ? 'repeat(2, minmax(0, 1fr))' : 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px 12px' }}>
             {trust.map(({ icon, text }) => (
               <span key={text} style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,

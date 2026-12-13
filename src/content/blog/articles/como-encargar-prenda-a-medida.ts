@@ -12,7 +12,7 @@ export const article: Article = {
   role: 'pillar',
   funnel: 'BOFU',
   publishedAt: '2026-08-31',
-  updatedAt: '2026-12-01',
+  updatedAt: '2026-12-13',
   hero: {
     src: '/photos/blog/anush-dahila-crochet.jpg',
     alt: 'Anush, la tejedora detrás de Dahila',
@@ -26,7 +26,7 @@ export const article: Article = {
       type: 'p',
       text: 'Una prenda a medida no es un servicio de lujo ni algo reservado para ocasiones especiales: en un taller que teje a mano, es simplemente la forma natural de trabajar. La prenda se empieza cuando vos la pedís, así que hacerla con tus medidas y tus colores no cambia el proceso.',
     },
-    { type: 'callout', title: 'La versión corta', text: 'Contás qué querés, por la sección A medida o por WhatsApp, con una foto de referencia, tus medidas y la fecha si tenés una. Recibís opciones, materiales y presupuesto sin compromiso. Si confirmás, elegís los colores sobre lana real, se teje tu prenda y coordinamos entrega y pago por WhatsApp.' },
+    { type: 'callout', title: 'La versión corta', text: 'En la sección [A medida](/encargo) elegís la prenda (o subís una foto de referencia), la lana, los colores y tu talle o tus medidas. Te paso precio y plazo sin compromiso y, antes de empezar, te confirmo los colores con fotos de la lana real. Se teje tu prenda y coordinamos entrega y pago por WhatsApp.' },
     {
       type: 'p',
       text: 'Lo que sí ayuda es llegar con la información ordenada. Con esto alcanza.',
@@ -37,10 +37,10 @@ export const article: Article = {
       type: 'ul',
       items: [
         '**Qué prenda querés.** Un cardigan, un top, un set, o algo distinto. No hace falta que tengas el modelo exacto: alcanza con la idea.',
-        '**Una referencia visual.** Una foto de algo parecido, una captura, o una prenda tuya que te guste cómo te queda. Es lo que más rápido pone a las dos en la misma página.',
+        '**Una referencia visual.** Una foto de algo parecido, una captura, o una prenda tuya que te guste cómo te queda. Es lo que más rápido nos pone de acuerdo.',
         '**Tu talle aproximado**, y mejor todavía, medidas reales en centímetros.',
         '**Para cuándo la querés.** Si hay una fecha (un viaje, un cumpleaños), decila desde el principio.',
-        '**Colores o clima de color** que te gusten. Después se afina sobre las lanas que haya de verdad.',
+        '**Colores o clima de color** que te gusten. Si ya miraste las [lanas](/lanas), mejor: elegís ahí mismo.',
       ],
     },
     {
@@ -55,23 +55,23 @@ export const article: Article = {
       items: [
         {
           title: 'Contás qué tenés en mente',
-          text: 'Desde la sección [A medida](/encargo) o directamente por WhatsApp. En el formulario te preguntamos qué querés tejer, tu talle aproximado y los detalles de la prenda: para qué la querés, qué colores te gustan, en qué lana.',
+          text: 'Desde la sección [A medida](/encargo) o directamente por WhatsApp. En el formulario elegís la prenda (o subís una foto de lo que querés), la lana, los colores y tu talle, y contás los detalles: para qué la querés, el largo, para cuándo.',
         },
         {
-          title: 'Te respondemos con opciones y presupuesto',
+          title: 'Te paso precio y plazo',
           text: 'Modelo, materiales y precio. Sin compromiso: es una propuesta, no una compra. Si algo no cierra, se ajusta.',
         },
         {
-          title: 'Elegís los colores sobre lana real',
-          text: 'Recién después de confirmar el modelo te mostramos las lanas que hay de verdad. Elegir sobre una pantalla es engañoso: el color de una foto casi nunca es el color del ovillo.',
+          title: 'Confirmamos los colores',
+          text: 'Elegís lana y colores en el formulario, con las fotos de cada ovillo. Antes de empezar te confirmo los colores con fotos de la lana real, porque en pantalla siempre varían un poco.',
         },
         {
           title: 'Se teje tu prenda',
-          text: 'Cuando confirmás, empezamos. Te avisamos cuando arrancamos y cuando está lista.',
+          text: 'Cuando confirmás, empiezo. Te aviso cuando arranco y cuando está lista.',
         },
         {
           title: 'Coordinamos entrega y pago',
-          text: 'Por WhatsApp, igual que el resto. Hacemos envíos a todo Uruguay; al exterior, bajo consulta.',
+          text: 'Por WhatsApp, igual que el resto. Envío a todo Uruguay; al exterior, bajo consulta.',
         },
       ],
     },
@@ -79,7 +79,7 @@ export const article: Article = {
     { type: 'h2', text: 'Cuánto demora' },
     {
       type: 'p',
-      text: 'Depende del modelo: no es lo mismo una bufanda que un cardigan de veinte horas de tejido, y también influye cuántos encargos haya en cola en ese momento. Por eso el plazo se acuerda al principio, cuando te pasamos la propuesta, y no después.',
+      text: 'Depende del modelo: no es lo mismo una bufanda que un cardigan de veinte horas de tejido, y también influye cuántos encargos haya en cola en ese momento. Por eso el plazo se acuerda al principio, cuando te paso la propuesta, y no después.',
     },
     {
       type: 'p',
@@ -89,7 +89,7 @@ export const article: Article = {
     { type: 'h2', text: 'Lo que conviene saber antes de confirmar' },
     {
       type: 'p',
-      text: 'Una prenda a medida se teje para vos, con tus números. Por eso insistimos tanto con las medidas al principio y te acompañamos durante todo el proceso: cada detalle se confirma antes de dar la primera puntada, para que no haya sorpresas al final.',
+      text: 'Una prenda a medida se teje para vos, con tus números. Por eso insisto tanto con las medidas al principio y te acompaño durante todo el proceso: cada detalle se confirma antes de dar la primera puntada, para que no haya sorpresas al final.',
     },
     {
       type: 'quote',
@@ -117,7 +117,7 @@ export const article: Article = {
       items: [
         {
           q: '¿Tengo que pagar algo para pedir el presupuesto?',
-          a: 'No. Contás qué tenés en mente y recibís opciones de modelo, materiales y presupuesto sin compromiso. Recién si confirmás, se empieza a tejer.',
+          a: 'No. Armás tu encargo y te paso modelo, materiales y precio sin compromiso. Recién si confirmás, se empieza a tejer.',
         },
         {
           q: '¿Puedo mandar una foto de lo que quiero?',
@@ -125,25 +125,25 @@ export const article: Article = {
         },
         {
           q: '¿Puedo elegir la lana?',
-          a: 'Elegís sobre las lanas que haya disponibles en ese momento, que te mostramos después de confirmar el modelo.',
+          a: 'Sí: en el formulario ves todas las lanas, separadas por tipo y con sus colores (también están en [Lanas](/lanas)). Si no sabés cuál, te aconsejo.',
         },
         {
-          q: '¿Hacen encargos para enviar al exterior?',
-          a: 'Bajo consulta. Escribinos y vemos costos y plazos según el destino.',
+          q: '¿Hacés encargos para enviar al exterior?',
+          a: 'Bajo consulta. Escribime y vemos costos y plazos según el destino.',
         },
         {
-          q: '¿Me avisan cómo va?',
-          a: 'Sí. Te avisamos cuando empezamos y cuando está lista. Si dejás tu mail en el formulario, te llegan también los cambios de estado del encargo.',
+          q: '¿Me avisás cómo va?',
+          a: 'Sí. Te aviso cuando empiezo y cuando está lista. Si dejás tu mail en el formulario, te llegan también los cambios de estado del encargo.',
         },
       ],
     },
 
     {
       type: 'shopCta',
-      title: 'Contanos qué tenés en mente',
-      text: 'Sin compromiso: nos contás la idea y te respondemos con opciones, materiales y presupuesto.',
-      href: '/encargo',
-      label: 'Pedir a medida',
+      title: 'Contame qué tenés en mente',
+      text: 'Sin compromiso: elegís prenda, lana, colores y talle, y te contesto con precio y plazo.',
+      href: '/encargo#armar',
+      label: 'Armar mi encargo',
     },
   ],
 }

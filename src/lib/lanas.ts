@@ -84,7 +84,7 @@ export const FIBER_INFO: Record<Fiber, { label: string; corto: string; abriga: s
     // Incluye los hilados que la tienda no detalla por fibra (Simpson publica de
     // muchos solo gramaje, aguja y temporada): no se les inventa una.
     label: 'Más opciones',
-    corto: 'Hilados especiales y de temporada que la tienda no detalla por fibra. En cada uno ves el grosor y para qué época es; cómo se sienten y cómo se cuidan, preguntame.',
+    corto: 'Hilados especiales y de temporada que la lanería no detalla por fibra. En cada uno ves el grosor y para qué época es; cómo se sienten y cómo se cuidan, preguntame.',
     abriga: 'Según la temporada', pica: 'Preguntame',
     ideal: 'Probar texturas y colores distintos.',
   },
@@ -189,7 +189,7 @@ export async function getProductYarns(): Promise<ProductYarn[]> {
 
 export interface Grosor { label: string; para: string }
 
-const GROSORES: { hasta: number; g: Grosor }[] = [
+export const GROSORES: { hasta: number; g: Grosor }[] = [
   { hasta: 3.25, g: { label: 'Fino', para: 'Prendas livianas y caladas, para el calor. Lleva más puntos, así que más horas de tejido.' } },
   { hasta: 5.25, g: { label: 'Medio', para: 'El más versátil: tops, cardigans y buzos de entretiempo.' } },
   { hasta: 8, g: { label: 'Grueso', para: 'Abriga y tiene textura marcada. Ideal para buzos y bufandas de invierno.' } },

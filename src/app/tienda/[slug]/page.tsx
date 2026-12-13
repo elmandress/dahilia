@@ -712,9 +712,9 @@ async function ProductPage({ slug }: { slug: string }) {
         makerPhoto={getSetting('maker_photo_url') || ''}
         processEnabled={getSetting('pdp_process_enabled') === 'true'}
         processSteps={[
-          { icon: getSetting('pdp_process_step_1_icon') || 'chat-text',  label: getSetting('pdp_process_step_1_label') || 'Escribís',        body: getSetting('pdp_process_step_1_body') || 'Contame qué prenda querés, tu medida y colores favoritos.' },
-          { icon: getSetting('pdp_process_step_2_icon') || 'scissors',   label: getSetting('pdp_process_step_2_label') || 'Elegimos juntas', body: getSetting('pdp_process_step_2_body') || 'Te muestro las lanas disponibles y confirmamos todos los detalles.' },
-          { icon: getSetting('pdp_process_step_3_icon') || 'needle',     label: getSetting('pdp_process_step_3_label') || 'Te lo tejo',      body: getSetting('pdp_process_step_3_body') || 'Trabajo en tu prenda y te aviso cuando está lista para enviar.' },
+          { icon: getSetting('pdp_process_step_1_icon') || 'chat-text',  label: getSetting('pdp_process_step_1_label') || 'Armás tu idea', body: getSetting('pdp_process_step_1_body') || 'Prenda, lana, colores y talle, con tu foto si tenés.' },
+          { icon: getSetting('pdp_process_step_2_icon') || 'scissors',   label: getSetting('pdp_process_step_2_label') || 'Te paso precio y plazo', body: getSetting('pdp_process_step_2_body') || 'Te confirmo todo por WhatsApp antes de empezar.' },
+          { icon: getSetting('pdp_process_step_3_icon') || 'needle',     label: getSetting('pdp_process_step_3_label') || 'Te lo tejo',      body: getSetting('pdp_process_step_3_body') || 'Lo tejo a mano en Montevideo y te aviso cuando está pronto para enviar.' },
         ].filter((s) => s.label.trim())}
         encargosCupos={encargosCupos}
         testimonial={testimonial}

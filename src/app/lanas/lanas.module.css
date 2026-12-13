@@ -1,0 +1,185 @@
+/* Estilos de /lanas que no se pueden poner inline: estados (pressed, hover,
+   disabled), media queries y el ::backdrop del visor de colores. */
+
+.rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* En celular cada fila de filtros es un riel horizontal: tres filas de chips
+   en vez de ocho, y el catálogo empieza más arriba. */
+@media (max-width: 640px) {
+  .rail {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -20px;
+    padding: 2px 20px 8px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .rail > * { flex: 0 0 auto; }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--ink-900);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chip:hover:not(:disabled) { border-color: var(--ink-900); }
+.chip[aria-pressed='true'] {
+  background: var(--ink-900);
+  border-color: var(--ink-900);
+  color: var(--white);
+}
+.chip:disabled { opacity: 0.45; cursor: default; }
+.count { color: var(--ink-500); font-size: 12px; }
+.chip[aria-pressed='true'] .count { color: var(--ink-300); }
+
+.search {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--ink-900);
+  font-family: var(--font-sans);
+  font-size: 16px; /* 16 px: iOS no hace zoom al enfocar */
+}
+.search::placeholder { color: var(--ink-500); }
+
+/* Cada color es un botón que abre el visor. */
+.swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  color: inherit;
+  font: inherit;
+}
+.swatchCircle {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.swatch:hover .swatchCircle { box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--ink-900); }
+
+.match {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--wine-600);
+  background: var(--white);
+  color: var(--ink-900);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  cursor: zoom-in;
+}
+
+.dialog {
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  width: min(92vw, 380px);
+  max-height: 92vh;
+  background: var(--white);
+  color: var(--ink-900);
+}
+.dialog::backdrop { background: rgba(31, 26, 27, 0.6); }
+
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--white);
+  color: var(--ink-900);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.iconBtn:disabled { opacity: 0.35; cursor: default; }
+
+/* Los <summary> plegables (guía y "Ver N colores más"): con display:flex el
+   navegador saca el triángulo, así que no se notaba que se abren. Va una
+   flechita que gira al abrir. */
+.desplegable {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.desplegable::-webkit-details-marker { display: none; }
+.desplegable::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s;
+}
+details[open] > .desplegable::after { transform: translateY(2px) rotate(-135deg); }
+.alFinal::after { margin-left: auto; }
+.siAbierto { display: none; }
+details[open] > .desplegable .siAbierto { display: inline; }
+details[open] > .desplegable .siCerrado { display: none; }
+
+/* Tabla de la guía: en compu es una tabla; en celular la última columna
+   ("Ideal para", la más útil) quedaba fuera de la pantalla, así que cada
+   fila pasa a ser una ficha con sus etiquetas. */
+.tabla { min-width: 520px; }
+@media (max-width: 640px) {
+  .tabla { min-width: 0; }
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .tabla tr {
+    display: block;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .tabla th,
+  .tabla td {
+    display: block;
+    padding: 2px 0 !important;
+    border: 0 !important;
+  }
+  .tabla th { padding-bottom: 4px !important; }
+  .tabla td::before {
+    content: attr(data-label) ' ';
+    color: var(--ink-500);
+  }
+}

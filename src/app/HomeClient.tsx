@@ -170,7 +170,7 @@ export function HomeClient({ secciones, hayEnStock = false, dropLive = false, dr
     [val(settings, 'faq_1_q', '¿Cuánto tarda un encargo?'),
      val(settings, 'faq_1_a', 'Depende del modelo. Te aviso cuando empiezo y cuando está lista.')],
     [val(settings, 'faq_2_q', '¿Puedo elegir colores?'),
-     val(settings, 'faq_2_a', 'Sí. Después de confirmar el modelo te muestro las lanas reales que tengo y elegimos juntas.')],
+     val(settings, 'faq_2_a', 'Sí. Al encargar elegís la lana y los colores, con fotos de cada uno, y antes de empezar te los confirmo.')],
     [val(settings, 'faq_3_q', '¿Hacen envíos al exterior?'),
      val(settings, 'faq_3_a', 'Bajo consulta. Trabajé con clientas en Argentina, Brasil y España — escribime y vemos costos.')],
     // Antes: "¿Aceptan devoluciones?" — se sacó del sitio todo lo de cambios y
@@ -433,7 +433,7 @@ export function HomeClient({ secciones, hayEnStock = false, dropLive = false, dr
           no hay un drop activo (si lo hay, DropTeaser ya junta los mails). La
           lista tenía 6 personas: solo existía en un popup y en el footer. */}
       {!showDrop && (
-        <section aria-label="Lista privada" className="home-section" style={{ maxWidth: 1280, margin: '88px auto 0', padding: '0 24px' }}>
+        <section aria-label="Lista privada" data-vip-inline className="home-section" style={{ maxWidth: 1280, margin: '88px auto 0', padding: '0 24px' }}>
           <div style={{
             background: dahila.ink900, color: '#F5EDE6', borderRadius: 20,
             padding: 'clamp(28px, 5vw, 52px)', display: 'grid', gap: 18,
