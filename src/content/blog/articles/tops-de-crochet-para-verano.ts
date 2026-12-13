@@ -29,7 +29,7 @@ export const article: Article = {
     {
       type: 'callout',
       title: 'La versión corta',
-      text: 'Para verano: fibra vegetal (algodón o mezcla de algodón), punto con calado o espacios, y una forma que no apriete. Esa combinación deja circular el aire, que es exactamente lo que hace que una prenda sea fresca.',
+      text: 'Para verano: fibra vegetal (algodón o mezcla de algodón), punto con calado o espacios, y una forma que no apriete. Esa combinación deja circular el aire, que es exactamente lo que hace que una prenda sea fresca. Los que tejo están en [tops de crochet y de hilo](/tienda/tops).',
     },
 
     { type: 'h2', text: 'Por qué un tejido puede ser fresco' },

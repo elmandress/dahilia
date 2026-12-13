@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { LinkMedido } from '@/components/LinkMedido'
+import { waLink } from '@/lib/whatsapp'
 import Link from 'next/link'
 import Image from '@/components/ui/Foto'
 import { getCatalog } from '@/lib/catalog'
@@ -177,8 +179,8 @@ export default async function IgLandingPage() {
       >
         <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', color: dahila.wine600 }}>A tu medida</span>
-          <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 19, color: dahila.ink900, lineHeight: 1.25 }}>Armá tu encargo: prenda, lana, colores y talle</span>
-          <span style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, color: dahila.ink700 }}>Lo mandás por WhatsApp con tus fotos de referencia.</span>
+          <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 19, color: dahila.ink900, lineHeight: 1.25 }}>Pedí la tuya a medida: elegí prenda, talle y colores</span>
+          <span style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, color: dahila.ink700 }}>Y si tenés una foto de lo que querés, sumala.</span>
         </span>
         <Icon name="caret-right" size={16} color={dahila.ink900} />
       </Link>
@@ -282,12 +284,16 @@ export default async function IgLandingPage() {
           </span>
           <Icon name="caret-right" size={15} color="#F5EDE6" />
         </Link>
-        <a href={waUrl} target="_blank" rel="noopener noreferrer" style={{ ...bigLink, background: dahila.whatsapp, color: '#fff', border: 'none' }}>
+        <LinkMedido
+          href={waLink(waUrl, 'Hola Anush! Te escribo desde Instagram 🧶 ') ?? waUrl}
+          evento="whatsapp_click" props={{ source: 'ig' }}
+          target="_blank" rel="noopener noreferrer" style={{ ...bigLink, background: dahila.whatsapp, color: '#fff', border: 'none' }}
+        >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
             <Icon name="whatsapp-logo" weight="fill" size={18} color="#fff" /> Escribime por WhatsApp
           </span>
           <Icon name="caret-right" size={15} color="#fff" />
-        </a>
+        </LinkMedido>
         <Link href="/tejedoras" style={bigLink}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
             <Icon name="hand-heart" size={18} color={dahila.wine600} /> Tejé con Dahila

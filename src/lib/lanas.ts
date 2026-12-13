@@ -124,6 +124,18 @@ export function normalizeYarn(row: Record<string, unknown>): Yarn {
  * debe quedar cacheada como vacía). Sin strict devuelve [] y el armador de
  * /encargo sigue andando sin el paso de la lana.
  */
+async function respaldo(): Promise<Yarn[]> {
+  try {
+    const { LANAS_RESPALDO } = await import('./lanas-respaldo')
+    return LANAS_RESPALDO.map(normalizeYarn)
+  } catch {
+    return []
+  }
+}
+
+// strict quedó por compatibilidad: con el respaldo, ninguna página tiene que
+// lanzar ni quedar vacía por un error de la base.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function getYarns({ strict = false }: { strict?: boolean } = {}): Promise<Yarn[]> {
   const { data, error } = await createClient()
     .from('yarns')
@@ -132,11 +144,13 @@ export async function getYarns({ strict = false }: { strict?: boolean } = {}): P
     .order('sort_order', { ascending: true })
     .order('name', { ascending: true })
   if (error) {
-    // Tabla todavía no creada (el SQL no se corrió): no es una caída.
-    if (/yarns|relation|schema cache/i.test(error.message) && /exist|find/i.test(error.message)) return []
-    if (strict) throw error
-    console.error('getYarns', error.message)
-    return []
+    // Tabla todavía no creada (SQL sin correr) o base caída: el catálogo de las
+    // tiendas pilares desde el JSON del repo, ya ordenado (src/content).
+    // Así /lanas no queda en 404 cacheado ni el armador sin lanas.
+    if (!(/yarns|relation|schema cache/i.test(error.message) && /exist|find/i.test(error.message))) {
+      console.error('getYarns: la base no respondió, se usa el respaldo', error.message)
+    }
+    return respaldo()
   }
   return (data ?? []).map((r) => normalizeYarn(r as Record<string, unknown>))
 }
@@ -167,4 +181,35 @@ export async function getProductYarns(): Promise<ProductYarn[]> {
     yarn_id: String(r.yarn_id),
     extra_uyu: r.extra_uyu == null ? null : Number(r.extra_uyu),
   }))
+}
+
+// ── Grosor y temporada, para quien no sabe de lanas ────────────────
+// Salen de la ficha técnica de la tienda ("aguja 6 - 7 mm", "otoño -
+// invierno"): no se inventan. Sin aguja publicada, no se muestra grosor.
+
+export interface Grosor { label: string; para: string }
+
+const GROSORES: { hasta: number; g: Grosor }[] = [
+  { hasta: 3.25, g: { label: 'Fino', para: 'Prendas livianas y caladas, para el calor. Lleva más puntos, así que más horas de tejido.' } },
+  { hasta: 5.25, g: { label: 'Medio', para: 'El más versátil: tops, cardigans y buzos de entretiempo.' } },
+  { hasta: 8, g: { label: 'Grueso', para: 'Abriga y tiene textura marcada. Ideal para buzos y bufandas de invierno.' } },
+  { hasta: Infinity, g: { label: 'Muy grueso', para: 'Piezas XL, súper abrigadas y con mucho cuerpo.' } },
+]
+
+/** Grosor a partir de la aguja recomendada (la primera medida de "aguja …"). */
+export function grosorDe(specs: string | null | undefined): Grosor | null {
+  if (!specs) return null
+  const m = /aguja\s+(m[aá]s de\s+)?(\d+(?:[.,]\d+)?)/i.exec(specs)
+  if (!m) return null
+  const mm = Number(m[2].replace(',', '.')) + (m[1] ? 1 : 0)
+  if (!Number.isFinite(mm) || mm <= 0) return null
+  return GROSORES.find((x) => mm <= x.hasta)!.g
+}
+
+/** "Para invierno" / "Para verano", si la tienda lo dice. */
+export function temporadaDe(specs: string | null | undefined): string | null {
+  if (!specs) return null
+  if (/oto[ñn]o|invierno/i.test(specs)) return 'Para invierno'
+  if (/primavera|verano/i.test(specs)) return 'Para verano'
+  return null
 }

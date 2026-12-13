@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { Fragment, useState, useMemo, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -858,16 +858,21 @@ export function TiendaClient({
           display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 22, rowGap: 44,
         }}>
           {filtered.map((p, i) => (
-            <ProductCard
-              key={p.id}
-              product={p}
-              discounts={discounts}
-              // Las primeras 4 fotos son el LCP real de esta página (no tiene
-              // hero). La sección "En stock" que antes iba arriba se mudó al
-              // mega-menú (04/09/2026), así que ya no compite por ese lugar.
-              priority={i < 4}
-              onQuickView={() => { track('quickview_open', { product: p.slug }); setQuickView(p) }}
-            />
+            <Fragment key={p.id}>
+              <ProductCard
+                product={p}
+                discounts={discounts}
+                // Las primeras 4 fotos son el LCP real de esta página (no tiene
+                // hero). La sección "En stock" que antes iba arriba se mudó al
+                // mega-menú (04/09/2026), así que ya no compite por ese lugar.
+                priority={i < 4}
+                onQuickView={() => { track('quickview_open', { product: p.slug }); setQuickView(p) }}
+              />
+              {/* "A medida" dentro de la grilla, en el lugar 6 (auditoría
+                  13/12/2026): el bloque de abajo quedaba a 8.400 px en el
+                  celular. Una sola tarjeta, del tamaño de una prenda. */}
+              {i === 4 && filtered.length > 8 && <TarjetaAMedida />}
+            </Fragment>
           ))}
         </div>
       )}
@@ -941,5 +946,26 @@ export function TiendaClient({
         />
       )}
     </div>
+  )
+}
+
+/** La tarjeta "a medida" de la grilla: mismo tamaño que una prenda, sin foto,
+ *  para que se lea como una opción más y no como un aviso. */
+function TarjetaAMedida() {
+  return (
+    <Link
+      href="/encargo#armar"
+      onClick={() => track('encargo_click', { source: 'tienda_grilla' })}
+      style={{
+        display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10, minHeight: 240,
+        padding: '22px 18px', borderRadius: 12, textDecoration: 'none',
+        background: dahila.cream100, border: `1px solid ${dahila.border}`,
+      }}
+    >
+      <span style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: dahila.wine600 }}>A tu medida</span>
+      <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 20, lineHeight: 1.2, color: dahila.ink900 }}>¿No está en tu talle o en tu color?</span>
+      <span style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, lineHeight: 1.5, color: dahila.ink700 }}>Elegí la prenda, la lana y tus colores, y te la tejo.</span>
+      <span style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink900, textDecoration: 'underline', textDecorationColor: dahila.wine600, textUnderlineOffset: 3 }}>Armala a medida →</span>
+    </Link>
   )
 }

@@ -8,7 +8,7 @@ import {
   hasPriceRange as productHasPriceRange, sortSizes, isUnicoLabel, variantLabel,
 } from '@/lib/types'
 import { getCatalog, getProductBySlug, getSnapshotData, getTestimonials } from '@/lib/catalog'
-import { promesaFicha } from '@/lib/seo-copy'
+import { promesaFicha, TITULOS_FICHA } from '@/lib/seo-copy'
 import { tieneVariantes, variantUrl } from '@/lib/catalog-ids'
 import { ProductDetailsClient } from './ProductDetailsClient'
 import { MaintenanceScreen } from '@/components/MaintenanceScreen'
@@ -137,7 +137,10 @@ export async function generateMetadata({
     const CATEGORY_TITLES: Record<string, string> = {
       tops: 'Tops de crochet y de hilo tejidos a mano en Uruguay',
       accesorios: 'Bolsos, bufandas y bandanas tejidos a crochet en Uruguay',
-      sets: 'Sets de crochet tejidos a mano: playa, salida y abrigo',
+      // 13/12/2026: "set de crochet" (pos. 2,8–4,2), "conjunto crochet mujer"
+      // (5,3) y "set crochet" (4,6): ~47 impresiones uruguayas en 28 días y
+      // 0 clics. El title no decía "conjunto" ni "Uruguay".
+      sets: 'Sets y conjuntos de crochet tejidos a mano en Uruguay',
       // 08/10/2026: con la palabra uruguaya (lib/vocabulario.ts). "cardigan"
       // y "sweater" a secas rankean 20-48 contra fast fashion global; "saco
       // tejido" y "buzo tejido a mano" casi no tienen tiendas uruguayas.
@@ -160,9 +163,14 @@ export async function generateMetadata({
     } catch (e) {
       unstable_rethrow(e)
     }
+    // Solo la primera oración de la descripción (13/12/2026): las de Sets y
+    // Tops tienen ~290 caracteres y Google las cortaba a la mitad, perdiendo
+    // el final. El texto completo sigue en la página; esto es solo el snippet.
+    const primeraOracion = (cat.description ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0] ?? ''
     const desc = fromBit + (
-      cat.description ||
-      `${cat.name} hechos a mano en Montevideo, en tu talle y tus colores. Precios claros, envío a todo Uruguay — y si querés algo distinto, se teje a medida para vos.`
+      primeraOracion
+        ? `${primeraOracion}${/[.!?]$/.test(primeraOracion) ? '' : '.'} Se teje en tu talle y tus colores. Envío a todo Uruguay.`
+        : `${cat.name} hechos a mano en Montevideo, en tu talle y tus colores. Precios claros, envío a todo Uruguay — y si querés algo distinto, se teje a medida para vos.`
     )
     return {
       title,
@@ -250,7 +258,7 @@ export async function generateMetadata({
   // "Spring cardigan — saco tejido a mano, a tu medida": la palabra con la
   // que se busca en Uruguay, solo si el nombre no la trae (lib/vocabulario.ts).
   // En stock o sin talles reales: "— tejido a mano en Uruguay".
-  const pageTitle = `${product.name} — ${promesa.titulo}`
+  const pageTitle = TITULOS_FICHA[product.slug] ?? `${product.name} — ${promesa.titulo}`
 
   return {
     title: pageTitle,

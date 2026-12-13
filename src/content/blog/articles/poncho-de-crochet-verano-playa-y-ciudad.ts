@@ -35,6 +35,15 @@ export const article: Article = {
       title: 'La versión corta',
       text: 'Un poncho de verano tiene que ser de algodón y liviano. Se pone sobre el traje de baño en la playa y sobre una base lisa a la noche. Se lava a mano y se seca en horizontal.',
     },
+    // Arriba (13/12/2026): ~60 impresiones por mes de "poncho de playa" llegan a
+    // esta nota y el link a la ficha recién aparecía en el cuerpo.
+    {
+      type: 'shopCta',
+      title: 'Poncho Été',
+      text: 'El poncho de playa de la colección Sunset, tejido a mano en algodón.',
+      href: '/tienda/poncho-ete',
+      label: 'Ver el Poncho Été',
+    },
 
     { type: 'h2', text: 'Qué lo hace un poncho "de verano"' },
     {

@@ -105,3 +105,20 @@ export function datosTarjetaOG(p: Product | null | undefined, discounts: Discoun
     pie: textoTarjetaOG(p),
   }
 }
+
+/**
+ * Títulos a mano para fichas que ya rankean y casi no reciben clics (Search
+ * Console, Uruguay, 28 días al 10/12/2026). La fórmula general ("Nombre —
+ * tejido a mano en Uruguay") no trae la palabra con la que se las busca:
+ *   - "chockers"/"choker": pos. 3,1, 55 impresiones, 2 clics;
+ *   - "tote bag playa"/"bolso playa": pos. 5–8, ~72 impresiones;
+ *   - "poncho de playa": la nota rankea, la ficha no tenía la palabra;
+ *   - "bandana(s) uruguay": pos. 6–11, ~50/mes, 0 clics.
+ * Medir el 10/01/2027 contra esos números.
+ */
+export const TITULOS_FICHA: Record<string, string> = {
+  chockers: 'Chockers — choker de crochet tejido a mano en Uruguay',
+  'tote-bag-de-playa': 'Tote bag de playa — bolso de playa tejido a crochet',
+  'poncho-ete': 'Poncho Été — poncho de playa tejido a mano',
+  bandana: 'Bandana tejida a crochet en Uruguay',
+}

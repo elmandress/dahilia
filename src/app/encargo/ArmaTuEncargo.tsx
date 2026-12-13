@@ -5,7 +5,7 @@ import Link from 'next/link'
 import Image from '@/components/ui/Foto'
 import { dahila, Icon } from '@/components/ui/Primitives'
 import { BLUR_DATA_URL, formatPrice } from '@/lib/types'
-import { FIBERS, FIBER_INFO, yarnExtraCost, type Fiber, type Yarn } from '@/lib/lanas'
+import { FIBERS, FIBER_INFO, grosorDe, temporadaDe, yarnExtraCost, type Fiber, type Yarn } from '@/lib/lanas'
 import { prepareImageForUpload } from '@/lib/media'
 import { waLink } from '@/lib/whatsapp'
 import { track } from '@/lib/analytics'
@@ -38,6 +38,8 @@ export interface PrendaArmador {
   lanas: string[]
   /** Monto que suma cada lana en esta prenda, cargado a mano en el admin. */
   extras: Record<string, number>
+  /** Foto principal de la prenda (miniatura al elegirla). */
+  foto: string | null
   /** Plazo de la prenda en semanas (el mismo de su ficha). */
   semanasMin: number | null
   semanasMax: number | null
@@ -139,7 +141,12 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
   // Las lanas de esta prenda (si Anush eligió cuáles) y por tipo.
   const lanasPrenda = prenda && prenda.lanas.length > 0 ? yarns.filter((y) => prenda.lanas.includes(y.id)) : yarns
   const fibras = FIBERS.filter((f) => lanasPrenda.some((y) => y.fiber === f))
-  const fibra: Fiber | null = fibraSel && fibras.includes(fibraSel) ? fibraSel : yarn && fibras.includes(yarn.fiber) ? yarn.fiber : fibras[0] ?? null
+  // Tipo que se muestra primero: el elegido, el de la lana elegida, el de la
+  // lana base de la prenda, o lana si es de abrigo (un buzo no arranca en algodón).
+  const deAbrigo = prenda && /sweater|buzo|cardigan|saco|chaleco|poncho|bufanda/i.test(`${prenda.grupo} ${prenda.name}`)
+  const fibraSugerida: Fiber | null = base && fibras.includes(base.fiber) ? base.fiber
+    : deAbrigo ? ((['lana', 'mezcla', 'acrilico'] as Fiber[]).find((f) => fibras.includes(f)) ?? null) : null
+  const fibra: Fiber | null = fibraSel && fibras.includes(fibraSel) ? fibraSel : yarn && fibras.includes(yarn.fiber) ? yarn.fiber : fibraSugerida ?? fibras[0] ?? null
   const lanasVisibles = lanasPrenda.filter((y) => y.fiber === fibra)
 
   const extra = (y: Yarn): number | null => {
@@ -242,22 +249,63 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
         <label htmlFor="armar-prenda" style={{ position: 'absolute', left: -9999 }}>Prenda</label>
         <select id="armar-prenda" value={prendaSlug} onChange={(e) => setPrenda(e.target.value)} style={input}>
           <option value="">Elegí una prenda de la tienda…</option>
+          {/* Arriba y no al final (auditoría 13/12): quien viene de un reel con una
+              foto no sabe cómo se llama la prenda ni la encuentra en 47 nombres. */}
+          <option value="otra">Otra idea, o tengo una foto de lo que quiero</option>
           {grupos.map(([g, ps]) => (
             <optgroup key={g} label={g}>
               {ps.map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
             </optgroup>
           ))}
-          <option value="otra">Otra idea (te la cuento)</option>
         </select>
         {prendaSlug === 'otra' && (
           <input aria-label="Tu idea" placeholder="Ej.: un chaleco corto como el de mi foto" value={idea} onChange={(e) => setIdea(e.target.value)} style={{ ...input, marginTop: 10 }} maxLength={160} />
         )}
-        {prenda?.precio != null && (
-          <p style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, margin: '8px 0 0' }}>
-            Precio de la prenda: {prenda.desde ? 'desde ' : ''}{formatPrice(prenda.precio)}
-            {hoy && prenda.semanasMax ? <> · si la encargás hoy, sale aprox. {prenda.semanasMin && prenda.semanasMin !== prenda.semanasMax ? <>entre el {fechaEn(prenda.semanasMin)} y el {fechaEn(prenda.semanasMax)}</> : <>el {fechaEn(prenda.semanasMax)}</>}</> : null}
-          </p>
+        {prenda && (
+          // Miniatura: confirma que eligió la que vio en el reel.
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
+            {prenda.foto && (
+              <span style={{ position: 'relative', flexShrink: 0, width: 56, height: 70, borderRadius: 8, overflow: 'hidden', background: dahila.cream100 }}>
+                <Image src={prenda.foto} alt="" fill sizes="56px" quality={82} style={{ objectFit: 'cover' }} />
+              </span>
+            )}
+            <p style={{ fontFamily: dahila.fontSans, fontSize: 13, lineHeight: 1.5, color: dahila.ink700, margin: 0 }}>
+              <strong style={{ fontWeight: 500, color: dahila.ink900 }}>{prenda.name}</strong>
+              {prenda.precio != null && <> · {prenda.desde ? 'desde ' : ''}{formatPrice(prenda.precio)}</>}
+              {hoy && prenda.semanasMax ? <><br />Si la encargás hoy, sale aprox. {prenda.semanasMin && prenda.semanasMin !== prenda.semanasMax ? <>entre el {fechaEn(prenda.semanasMin)} y el {fechaEn(prenda.semanasMax)}</> : <>el {fechaEn(prenda.semanasMax)}</>}.</> : null}
+            </p>
+          </div>
         )}
+
+        {/* Fotos de referencia en el primer paso (auditoría 13/12): es lo
+            primero que manda la gente por Instagram ("quiero algo así"). */}
+        <p style={{ fontFamily: dahila.fontSans, fontSize: 13.5, color: dahila.ink900, margin: '16px 0 8px' }}>
+          ¿Tenés una foto de lo que querés? <span style={nota}>Sumala acá (opcional)</span>
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {fotos.map((f, i) => (
+            <span key={f.url} style={{ position: 'relative', width: 84, height: 84, borderRadius: 10, overflow: 'hidden', background: dahila.cream100 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:), no pasa por ningún servidor */}
+              <img src={f.url} alt={`Foto de referencia ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <button type="button" aria-label={`Quitar la foto ${i + 1}`} onClick={() => { URL.revokeObjectURL(f.url); setFotos((p) => p.filter((x) => x !== f)) }} style={{
+                position: 'absolute', top: 4, right: 4, width: 28, height: 28, borderRadius: '50%', border: 0, cursor: 'pointer',
+                background: 'rgba(31,26,27,0.7)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              }}><Icon name="x" size={13} color="#fff" /></button>
+            </span>
+          ))}
+          {fotos.length < MAX_FOTOS && (
+            <label style={{
+              width: 84, height: 84, borderRadius: 10, border: `1px dashed ${dahila.borderStrong}`, background: '#fff', cursor: 'pointer',
+              display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
+              fontFamily: dahila.fontSans, fontSize: 11.5, color: dahila.ink700, textAlign: 'center',
+            }}>
+              <Icon name="camera" size={20} color={dahila.ink700} />
+              Sumar foto
+              <input type="file" accept="image/*" multiple hidden onChange={(e) => { void sumarFotos(e.target.files); e.target.value = '' }} />
+            </label>
+          )}
+        </div>
+        {fotoError && <p role="alert" style={{ ...nota, color: '#7a1e2f', margin: '8px 0 0' }}>{fotoError}</p>}
       </div>
 
       {/* Lana */}
@@ -289,7 +337,17 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '10px 12px 12px' }}>
                     <span style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500, color: dahila.ink900 }}>{y.name}</span>
                     <span style={{ fontFamily: dahila.fontSans, fontSize: 11.5, color: dahila.ink500 }}>{[y.store_name, `${y.colors.length} colores`].filter(Boolean).join(' · ')}</span>
-                    {y.specs && <span style={{ fontFamily: dahila.fontSans, fontSize: 11.5, lineHeight: 1.4, color: dahila.ink700 }}>{y.specs}</span>}
+                    {(() => {
+                      // Grosor y temporada en palabras, antes que la ficha técnica:
+                      // "aguja 6 - 7 mm" no le dice nada a quien no teje.
+                      const g = grosorDe(y.specs)
+                      const t = temporadaDe(y.specs)
+                      return (g || t) ? (
+                        <span style={{ fontFamily: dahila.fontSans, fontSize: 12, lineHeight: 1.4, color: dahila.ink700 }}>
+                          {[g && `Grosor ${g.label.toLowerCase()}`, t].filter(Boolean).join(' · ')}
+                        </span>
+                      ) : y.specs ? <span style={{ fontFamily: dahila.fontSans, fontSize: 11.5, lineHeight: 1.4, color: dahila.ink700 }}>{y.specs}</span> : null
+                    })()}
                     {e != null && (
                       <span style={{ fontFamily: dahila.fontSans, fontSize: 12, fontWeight: 500, color: e === 0 ? dahila.ink700 : dahila.wine600 }}>
                         {e === 0 ? 'Sin costo extra' : `Suma aprox. ${formatPrice(e)}`}
@@ -313,7 +371,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
 
       {/* Colores */}
       <div>
-        <h3 style={paso}><span style={num}>{numero()}</span>Colores <span style={nota}>hasta {MAX_COLORES}</span></h3>
+        <h3 style={paso}><span style={num}>{numero()}</span>Colores {yarn && yarn.colors.length > 0 && <span style={nota}>tocá hasta {MAX_COLORES}</span>}</h3>
         {yarn && yarn.colors.length > 0 && (
           <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', display: 'flex', flexWrap: 'wrap', gap: 10, maxHeight: 320, overflowY: 'auto' }}>
             {yarn.colors.map((c) => {
@@ -330,7 +388,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
                     }}>
                       {c.image_url && <Image src={c.image_url} alt="" fill sizes="52px" unoptimized={c.image_url.startsWith('/lanas/')} quality={82} style={{ objectFit: 'cover' }} />}
                     </span>
-                    <span style={{ fontFamily: dahila.fontSans, fontSize: 11, lineHeight: 1.25, color: on ? dahila.ink900 : dahila.ink700, fontWeight: on ? 500 : 400, textAlign: 'center' }}>{c.name}</span>
+                    <span style={{ fontFamily: dahila.fontSans, fontSize: 11, lineHeight: 1.25, color: on ? dahila.ink900 : dahila.ink700, fontWeight: on ? 500 : 400, textAlign: 'center', overflowWrap: 'anywhere', hyphens: 'auto' }}>{c.name}</span>
                   </button>
                 </li>
               )
@@ -352,33 +410,9 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
         <input aria-label="Medidas" placeholder={talle === 'medida' ? 'Busto, cintura y cadera en cm (o te las paso después)' : 'Medidas o aclaraciones (opcional)'} value={medidas} onChange={(e) => setMedidas(e.target.value)} style={{ ...input, marginTop: 10 }} maxLength={160} />
       </div>
 
-      {/* Fotos y detalles */}
+      {/* Detalles */}
       <div>
-        <h3 style={paso}><span style={num}>{numero()}</span>Fotos de referencia y detalles <span style={nota}>opcional</span></h3>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
-          {fotos.map((f, i) => (
-            <span key={f.url} style={{ position: 'relative', width: 84, height: 84, borderRadius: 10, overflow: 'hidden', background: dahila.cream100 }}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- vista previa local (blob:), no pasa por ningún servidor */}
-              <img src={f.url} alt={`Foto de referencia ${i + 1}`} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              <button type="button" aria-label={`Quitar la foto ${i + 1}`} onClick={() => { URL.revokeObjectURL(f.url); setFotos((p) => p.filter((x) => x !== f)) }} style={{
-                position: 'absolute', top: 4, right: 4, width: 28, height: 28, borderRadius: '50%', border: 0, cursor: 'pointer',
-                background: 'rgba(31,26,27,0.7)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-              }}><Icon name="x" size={13} color="#fff" /></button>
-            </span>
-          ))}
-          {fotos.length < MAX_FOTOS && (
-            <label style={{
-              width: 84, height: 84, borderRadius: 10, border: `1px dashed ${dahila.borderStrong}`, background: '#fff', cursor: 'pointer',
-              display: 'inline-flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4,
-              fontFamily: dahila.fontSans, fontSize: 11.5, color: dahila.ink700, textAlign: 'center',
-            }}>
-              <Icon name="camera" size={20} color={dahila.ink700} />
-              Sumar foto
-              <input type="file" accept="image/*" multiple hidden onChange={(e) => { void sumarFotos(e.target.files); e.target.value = '' }} />
-            </label>
-          )}
-        </div>
-        {fotoError && <p role="alert" style={{ ...nota, color: '#7a1e2f', margin: '0 0 10px' }}>{fotoError}</p>}
+        <h3 style={paso}><span style={num}>{numero()}</span>¿Algo más? <span style={nota}>opcional</span></h3>
         <textarea aria-label="Detalles" rows={2} placeholder="Largo, mangas, para cuándo lo necesitás…" value={notas} onChange={(e) => setNotas(e.target.value)} style={{ ...input, resize: 'vertical' }} maxLength={400} />
       </div>
 

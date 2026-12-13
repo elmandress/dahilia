@@ -85,3 +85,15 @@ test('limpiarColor saca el nombre de la lana del nombre de la variante', () => {
   assert.equal(limpiarColor('Lana X - Bordó', 'Lana X'), 'Bordó')
   assert.equal(limpiarColor('Bordó', 'Lana X'), 'Bordó')
 })
+
+import { grosorDe, temporadaDe } from '@/lib/lanas'
+
+test('grosorDe: sale de la aguja de la ficha técnica, nunca inventado', () => {
+  assert.equal(grosorDe('Acrílico · 100 g · aguja 2 - 3 mm')?.label, 'Fino')
+  assert.equal(grosorDe('aguja 4,5 mm, Crochet 3 - 3,5')?.label, 'Medio')
+  assert.equal(grosorDe('100 g · aguja 6 - 7 mm · otoño - invierno')?.label, 'Grueso')
+  assert.equal(grosorDe('50 g · aguja Más de 8 mm')?.label, 'Muy grueso')
+  assert.equal(grosorDe('100% Acrílico · 100g'), null)
+  assert.equal(temporadaDe('aguja 5 mm · primavera - verano'), 'Para verano')
+  assert.equal(temporadaDe('aguja 5 mm · otoño - invierno'), 'Para invierno')
+})

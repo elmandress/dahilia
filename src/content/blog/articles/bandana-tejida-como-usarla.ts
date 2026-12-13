@@ -28,7 +28,7 @@ export const article: Article = {
     {
       type: 'callout',
       title: 'La versión corta',
-      text: 'En el pelo (atada atrás o como vincha), al cuello (en triángulo, con el nudo al costado) o atada a la manija de la cartera. Es de algodón: fresca para el verano y fácil de lavar.',
+      text: 'En el pelo (atada atrás o como vincha), al cuello (en triángulo, con el nudo al costado) o atada a la manija de la cartera. Es de algodón: fresca para el verano y fácil de lavar. La que tejo es la [bandana de crochet](/tienda/bandana), en el color que elijas.',
     },
 
     { type: 'h2', text: '1. En el pelo' },

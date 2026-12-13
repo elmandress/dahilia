@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import Image from '@/components/ui/Foto'
 import { dahila } from '@/components/ui/tokens'
 import { BLUR_DATA_URL } from '@/lib/types'
-import { FIBERS, FIBER_INFO, getYarns, type Fiber, type Yarn, type YarnColor } from '@/lib/lanas'
+import { FIBERS, FIBER_INFO, getYarns, grosorDe, temporadaDe, type Fiber, type Yarn, type YarnColor } from '@/lib/lanas'
 import { OG_BASE } from '@/lib/og'
 
 // Las lanas con las que se puede encargar (database/lanas-2026-12.sql y
@@ -97,6 +97,21 @@ export default async function LanasPage() {
         </div>
       </section>
 
+      <section aria-labelledby="grosor" style={{ marginBottom: 48 }}>
+        <h2 id="grosor" style={h2}>El grosor, en simple</h2>
+        <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, color: dahila.ink700, margin: '0 0 12px', maxWidth: 640 }}>
+          Además de la fibra, cambia mucho el grosor del hilo. Sale de la aguja que recomienda la tienda.
+        </p>
+        <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 10 }}>
+          {GROSORES_GUIA.map(([label, para]) => (
+            <li key={label} style={{ border: `1px solid ${dahila.border}`, borderRadius: 12, padding: '12px 14px', background: '#fff' }}>
+              <strong style={{ display: 'block', fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500, color: dahila.ink900, marginBottom: 4 }}>{label}</strong>
+              <span style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, lineHeight: 1.5, color: dahila.ink700 }}>{para}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {porFibra.map(({ fiber, lista }) => (
         <section key={fiber} aria-labelledby={`f-${fiber}`} style={{ marginBottom: 48 }}>
           <h2 id={`f-${fiber}`} style={h2}>{FIBER_INFO[fiber].label}</h2>
@@ -117,7 +132,7 @@ function Swatch({ c }: { c: YarnColor }) {
       <span style={{ position: 'relative', width: 48, height: 48, borderRadius: '50%', overflow: 'hidden', background: c.hex || dahila.cream100, border: `1px solid ${dahila.border}` }}>
         {c.image_url && <Image src={c.image_url} alt="" fill sizes="48px" quality={82} unoptimized={local(c.image_url)} style={{ objectFit: 'cover' }} />}
       </span>
-      <span style={{ fontFamily: dahila.fontSans, fontSize: 11, lineHeight: 1.25, color: dahila.ink700, textAlign: 'center' }}>
+      <span style={{ fontFamily: dahila.fontSans, fontSize: 11, lineHeight: 1.25, color: dahila.ink700, textAlign: 'center', overflowWrap: 'anywhere', hyphens: 'auto', maxWidth: '100%' }}>
         {c.name}
         {c.code ? <span style={{ display: 'block', color: dahila.ink500 }}>{c.code}</span> : null}
       </span>
@@ -125,11 +140,26 @@ function Swatch({ c }: { c: YarnColor }) {
   )
 }
 
-const listaColores: React.CSSProperties = { listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }
+// Los mismos cortes que grosorDe (lib/lanas.ts), dichos para quien no teje.
+const GROSORES_GUIA: [string, string][] = [
+  ['Fino', 'Prendas livianas y caladas, para el calor. Lleva más horas de tejido.'],
+  ['Medio', 'El más versátil: tops, cardigans y buzos de entretiempo.'],
+  ['Grueso', 'Abriga y tiene textura marcada. Buzos y bufandas de invierno.'],
+  ['Muy grueso', 'Piezas XL, súper abrigadas y con mucho cuerpo.'],
+]
+
+const chipInfo: React.CSSProperties = {
+  display: 'inline-flex', alignItems: 'center', minHeight: 26, padding: '0 10px', borderRadius: 999,
+  background: dahila.cream100, fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700,
+}
+
+const listaColores: React.CSSProperties ={ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }
 
 function TarjetaLana({ yarn, fiber }: { yarn: Yarn; fiber: Fiber }) {
   const credito = [yarn.brand, yarn.store_name].filter(Boolean).join(' · ')
   const resto = yarn.colors.slice(PRIMEROS)
+  const grosor = grosorDe(yarn.specs)
+  const temporada = temporadaDe(yarn.specs)
   return (
     <article style={{ border: `1px solid ${dahila.border}`, borderRadius: 14, overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column' }}>
       {yarn.image_url && (
@@ -141,10 +171,16 @@ function TarjetaLana({ yarn, fiber }: { yarn: Yarn; fiber: Fiber }) {
         <div>
           <h3 style={{ fontFamily: dahila.fontDisplay, fontWeight: 400, fontSize: 19, color: dahila.ink900, margin: 0 }}>{yarn.name}</h3>
           {credito && <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, margin: '2px 0 0' }}>{credito}</p>}
-          {yarn.specs && <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700, margin: '4px 0 0' }}>{yarn.specs}</p>}
+          {yarn.specs && <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, margin: '4px 0 0' }}>{yarn.specs}</p>}
         </div>
+        {(grosor || temporada) && (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {grosor && <span style={chipInfo}>Grosor {grosor.label.toLowerCase()}</span>}
+            {temporada && <span style={chipInfo}>{temporada}</span>}
+          </div>
+        )}
         <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, lineHeight: 1.6, color: dahila.ink700, margin: 0 }}>
-          {yarn.about || FIBER_INFO[fiber].corto}
+          {yarn.about || (grosor ? `${FIBER_INFO[fiber].corto} ${grosor.para}` : FIBER_INFO[fiber].corto)}
         </p>
         {yarn.colors.length > 0 && (
           <div>

@@ -8,7 +8,7 @@ import { getEncargosCuposState } from '@/components/EncargosDisponibles'
 import { OG_BASE } from '@/lib/og'
 import { SITE_URL } from '@/lib/env'
 import { getYarns, getProductYarns } from '@/lib/lanas'
-import { getListingPrice, hasPriceRange } from '@/lib/types'
+import { getListingPrice, getPrimaryPhoto, hasPriceRange } from '@/lib/types'
 import type { PrendaArmador } from './ArmaTuEncargo'
 
 export const revalidate = 3600
@@ -110,6 +110,7 @@ export default async function EncargoPage() {
         units: units != null && Number.isFinite(units) && units > 0 ? units : null,
         baseId: p.yarn_base_id ?? null,
         lanas: productYarns.filter((r) => r.product_id === p.id && activas.has(r.yarn_id)).map((r) => r.yarn_id),
+        foto: p.media && p.media.length ? getPrimaryPhoto(p) : null,
         semanasMin: p.lead_time_weeks_min > 0 ? p.lead_time_weeks_min : null,
         semanasMax: p.lead_time_weeks_max > 0 ? p.lead_time_weeks_max : null,
         extras: Object.fromEntries(productYarns.filter((r) => r.product_id === p.id && r.extra_uyu != null).map((r) => [r.yarn_id, r.extra_uyu as number])),
@@ -135,10 +136,12 @@ export default async function EncargoPage() {
         yarns={yarns}
         encargosCupos={getEncargosCuposState(settings)}
         processEnabled={getSetting('pdp_process_enabled') === 'true'}
+        // Pasos propios del encargo (13/12/2026): los de la ficha decían
+        // "Escribís / Te muestro las lanas" y en el armador elegís todo vos.
         processSteps={[
-          { icon: getSetting('pdp_process_step_1_icon') || 'chat-text',  label: getSetting('pdp_process_step_1_label') || 'Escribís',        body: getSetting('pdp_process_step_1_body') || 'Contame qué prenda querés, tu medida y colores favoritos.' },
-          { icon: getSetting('pdp_process_step_2_icon') || 'scissors',   label: getSetting('pdp_process_step_2_label') || 'Elegimos juntas', body: getSetting('pdp_process_step_2_body') || 'Te muestro las lanas disponibles y confirmamos todos los detalles.' },
-          { icon: getSetting('pdp_process_step_3_icon') || 'needle',     label: getSetting('pdp_process_step_3_label') || 'Te lo tejo',      body: getSetting('pdp_process_step_3_body') || 'Trabajo en tu prenda y te aviso cuando está lista para enviar.' },
+          { icon: 'sparkle', label: 'Armás tu idea', body: 'Prenda, lana, colores y talle, con tu foto si tenés.' },
+          { icon: 'chat-text', label: 'Te paso precio y plazo', body: 'Te confirmo todo por WhatsApp antes de empezar.' },
+          { icon: 'needle', label: 'Te lo tejo', body: 'Lo tejo a mano en Montevideo y te aviso cuando está listo.' },
         ].filter((s) => s.label.trim())}
       />
     </>

@@ -239,6 +239,18 @@ export function HomeClient({ secciones, hayEnStock = false, dropLive = false, dr
               <Button variant="primary" size="lg" href={destinoPortada(settings.hero_cta_href)}>
                 {val(settings, 'hero_cta', 'Ver tienda')}
               </Button>
+              {/* Secundario y chico (auditoría 13/12/2026): la home no tenía
+                  ningún camino a /encargo en el cuerpo, y encargar a medida es
+                  lo que más se pide por Instagram y WhatsApp. */}
+              <p style={{ margin: '14px 0 0' }}>
+                <Link href="/encargo#armar" style={{
+                  fontFamily: dahila.fontSans, fontSize: 13.5, color: dahila.ink900, textDecoration: 'underline',
+                  textDecorationColor: dahila.wine600, textUnderlineOffset: 3,
+                  display: 'inline-flex', alignItems: 'center', minHeight: 44,
+                }}>
+                  o encargala a tu medida →
+                </Link>
+              </p>
             </div>
           </div>
         </div>

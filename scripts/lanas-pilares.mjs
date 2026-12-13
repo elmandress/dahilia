@@ -55,6 +55,20 @@ const titulo = (s) => {
   return t.charAt(0).toUpperCase() + t.slice(1)
 }
 
+// Nombre de la lana como se lo diría a una clienta: sin "Ovillo", sin el
+// gramaje (va en la unidad), sin promos ("llevá 4 y el 5º es gratis") ni
+// aclaraciones entre paréntesis, y con mayúsculas de nombre propio.
+const CHICAS = new Set(['de', 'del', 'y', 'con', 'en', 'la', 'el', 'para', 'a'])
+function nombreLana(raw) {
+  let t = entidades(String(raw)).replace(/\s+/g, ' ').trim()
+  t = t.replace(/\s+[–-]\s+(llev|oferta|promo|\d+\s*x).*$/i, '')
+  t = t.replace(/\([^)]*\)/g, ' ')
+  t = t.replace(/\b\d{2,4}\s*(gramos|grs?|gra|g)\b\.?/gi, ' ')
+  t = t.replace(/^(ovillos?|conos?( de)?|madejas?)\s+/i, '').replace(/\s+(conos?|ovillos?)$/i, '')
+  t = t.replace(/\baprox\.?/gi, ' ').replace(/\s+/g, ' ').trim()
+  return t.toLowerCase().split(' ').map((w, i) => (i > 0 && CHICAS.has(w)) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || titulo(raw)
+}
+
 /** "29 Verde Claro" → { name: "Verde claro", code: "29" } */
 function color(raw) {
   const t = entidades(String(raw)).trim()
@@ -114,13 +128,16 @@ async function balitex() {
       await pausa(PAUSA_MS)
       const vars = await pedir(`${base}?type=variation&parent%5B%5D=${p.id}&per_page=100`, { json: true })
       for (const v of vars) {
+        // Solo los colores que la tienda tiene: uno agotado Anush no lo puede comprar.
+        if (v.is_in_stock === false) continue
         const raw = String(v.variation || '').split(':').slice(1).join(':').trim() || v.name
         const vp = Number(v.prices?.price) / 10 ** minor
         if (vp > 0) precios.push(vp)
         colores.push({ ...color(raw), src: v.images?.[0]?.src || null })
       }
     }
-    const nombre = titulo(p.name)
+    if (p.is_in_stock === false || (p.type === 'variable' && colores.length === 0)) continue
+    const nombre = nombreLana(p.name)
     lanas.push({
       key: `balitex:${p.id}`, tienda: 'Balitex', dir: 'balitex', nombre, slug: slug(p.name),
       marca: cats.find((c) => /^(abuelita|alize|canan|circulo|faisan|lho|nako|scheepjes|euroroma|lanabel|reginella)$/i.test(c)) ?? null,
@@ -177,6 +194,8 @@ async function simpson() {
       const cod = String(it.producto?.codigo ?? '')
       if (!cod || it.moneda?.cod !== 'UYU') continue
       const p = porProducto.get(cod) ?? { it, ruta, colores: [], precios: [] }
+      // Sin filtro de stock acá: el listado de Simpson marca TODOS los colores
+      // tieneStock:false (incluso los que en su ficha figuran con stock).
       p.precios.push(Number(it.precioMonto))
       const img = it.variante?.img?.u ? `https:${String(it.variante.img.u).replace(/^https?:/, '')}` : null
       p.colores.push({ ...color(it.variante?.nombre ?? ''), src: img, url: it.variante?.url })
@@ -198,7 +217,8 @@ async function simpson() {
       await pausa(PAUSA_MS)
     }
     if (++i % 25 === 0) console.log(`  fichas técnicas: ${i}/${porProducto.size}`)
-    const nombre = titulo(it.producto.nombre)
+    if (colores.length === 0) continue // sin ningún color con stock
+    const nombre = nombreLana(it.producto.nombre)
     const c = comp.get(cod) ?? ''
     const composicion = carac.composicion ? titulo(String(carac.composicion)) : ({ lana: 'Lana', acrilico: 'Acrílico', algodon: 'Algodón', cinta: 'Cinta' }[c] ?? '')
     salida.push({
@@ -301,7 +321,9 @@ console.log('Lanería Simpson…')
 const s = await simpson()
 console.log(`  ${s.length} lanas`)
 
-const lanas = [...b, ...s].sort((x, y) => x.fibra.localeCompare(y.fibra) || x.nombre.localeCompare(y.nombre, 'es'))
+// Dentro de cada tipo, primero las líneas con más colores: son las que la
+// tienda mantiene y las que más se pueden elegir.
+const lanas = [...b, ...s].sort((x, y) => x.fibra.localeCompare(y.fibra) || y.colores.length - x.colores.length || x.nombre.localeCompare(y.nombre, 'es'))
 let n = 0
 for (const l of lanas) {
   l.image_url = await foto(l.src, path.join(l.dir, `${l.slug}.webp`), { lado: 900, calidad: 80 })
@@ -321,6 +343,9 @@ for (const l of lanas) {
 }
 
 fs.writeFileSync(OUT_SQL, sql(lanas))
+// El mismo catálogo como JSON de respaldo (src/content/lanas-pilares.json).
+const { sqlAJson } = await import('./lanas-json.mjs')
+sqlAJson()
 const resumen = {}
 for (const l of lanas) resumen[`${l.tienda} · ${l.fibra}`] = (resumen[`${l.tienda} · ${l.fibra}`] ?? 0) + 1
 console.table(resumen)
