@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import Image from '@/components/ui/Foto'
+import { fotoLocal } from '@/lib/media'
 import { dahila } from '@/components/ui/tokens'
-import { BLUR_DATA_URL } from '@/lib/types'
-import { FIBERS, FIBER_INFO, GROSORES, getYarns, grosorDe, temporadaDe, type Fiber, type Yarn, type YarnColor } from '@/lib/lanas'
+import { FIBERS, FIBER_INFO, GROSORES, esFavorita, getYarns, grosorDe, temporadaDe, type Fiber, type Yarn, type YarnColor } from '@/lib/lanas'
 import { OG_BASE } from '@/lib/og'
+import { SITE_URL } from '@/lib/env'
+import { jsonLdScript } from '@/lib/json-ld'
 import CatalogoLanas, { type GrupoLanas } from './CatalogoLanas'
 import { normalizar, slugGrosor, slugTemporada } from './filtros'
 import s from './lanas.module.css'
@@ -22,11 +23,62 @@ import s from './lanas.module.css'
 
 export const revalidate = 3600
 
+// Dentro de los ~155 caracteres que muestra Google: con 167 se cortaba justo
+// en la llamada a encargar.
+const DESCRIPCION = 'Las lanas con las que teje Anush a mano: algodón, lana, mezclas y más, con sus colores y para qué sirve cada una. Elegí la tuya y encargá tu prenda.'
+
 export const metadata: Metadata = {
   title: 'Lanas y colores para encargar tu prenda',
-  description: 'Las lanas con las que teje Anush a mano en Montevideo: algodón, lana, mezclas y más, con todos sus colores y para qué sirve cada una. Elegí la tuya y encargá a medida.',
+  description: DESCRIPCION,
   alternates: { canonical: '/lanas' },
-  openGraph: { ...OG_BASE, title: 'Lanas y colores para encargar tu prenda', url: '/lanas' },
+  openGraph: { ...OG_BASE, title: 'Lanas y colores para encargar tu prenda', description: DESCRIPCION, url: '/lanas' },
+}
+
+/** Texto corto para el JSON-LD: la descripción propia de la lana o, si no
+ *  tiene, la de su tipo. Sin lanería ni precios (son datos de terceros). */
+function resumenLana(y: Yarn): string {
+  const texto = (y.about || FIBER_INFO[y.fiber].corto).replace(/\s+/g, ' ').trim()
+  return texto.length > 200 ? `${texto.slice(0, 197).replace(/\s+\S*$/, '')}…` : texto
+}
+
+/**
+ * CollectionPage + ItemList de las lanas (nombre, tipo y para qué sirve) con
+ * su miga de pan. Sin `url` por lana a propósito: el ancla de cada tarjeta
+ * lleva el id interno, que incluye el nombre de la lanería. Sin Product: las
+ * lanas no se venden sueltas, y un Product sin offers es inválido para Google.
+ */
+function lanasJsonLd(yarns: Yarn[]) {
+  const url = `${SITE_URL}/lanas`
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    '@id': `${url}#pagina`,
+    name: 'Lanas y colores para encargar tu prenda',
+    description: DESCRIPCION,
+    url,
+    inLanguage: 'es-UY',
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    publisher: { '@id': `${SITE_URL}/#organization` },
+    breadcrumb: {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Encargos a medida', item: `${SITE_URL}/encargo` },
+        { '@type': 'ListItem', position: 3, name: 'Lanas', item: url },
+      ],
+    },
+    mainEntity: {
+      '@type': 'ItemList',
+      name: 'Lanas para encargar',
+      numberOfItems: yarns.length,
+      itemListElement: yarns.map((y, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: y.name,
+        description: `${FIBER_INFO[y.fiber].label}. ${resumenLana(y)}`,
+      })),
+    },
+  }
 }
 
 const h2: React.CSSProperties = {
@@ -34,7 +86,6 @@ const h2: React.CSSProperties = {
 }
 const celda: React.CSSProperties = { padding: '10px 10px 10px 0', borderBottom: `1px solid ${dahila.border}`, color: dahila.ink700 }
 const PRIMEROS = 12
-const local = (u: string) => u.startsWith('/lanas/')
 
 export default async function LanasPage() {
   const yarns = await getYarns({ strict: true })
@@ -43,19 +94,14 @@ export default async function LanasPage() {
   const porFibra = FIBERS
     .map((f) => ({ fiber: f, lista: yarns.filter((y) => y.fiber === f) }))
     .filter((g) => g.lista.length > 0)
-  const tiendas = [...new Set(yarns.map((y) => y.store_name).filter(Boolean))] as string[]
 
-  // Las tarjetas se renderizan acá (llegan en el HTML); CatalogoLanas solo
-  // decide cuáles se ven según los filtros.
+  // Las tarjetas se renderizan acá, en el HTML y FUERA del componente de
+  // cliente: si viajaban como prop (ReactNode) a CatalogoLanas, el catálogo
+  // salía dos veces (HTML + payload RSC) y la página pasaba los 5 MB. El
+  // cliente recibe solo los datos para filtrar y oculta/muestra por id.
   const grupos: GrupoLanas[] = porFibra.map(({ fiber, lista }) => ({
     fiber,
     label: FIBER_INFO[fiber].label,
-    intro: (
-      <>
-        <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, color: dahila.ink700, margin: '0 0 6px', maxWidth: 640 }}>{FIBER_INFO[fiber].corto}</p>
-        <p style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink500, margin: '0 0 20px', maxWidth: 640 }}>Ideal para: {FIBER_INFO[fiber].ideal}</p>
-      </>
-    ),
     items: lista.map((y) => {
       const grosor = grosorDe(y.specs)
       const temporada = temporadaDe(y.specs)
@@ -64,23 +110,25 @@ export default async function LanasPage() {
         nombre: y.name,
         grosor: grosor ? slugGrosor(grosor.label) : null,
         temporada: temporada ? slugTemporada(temporada) : null,
-        texto: normalizar([y.name, y.brand, y.store_name, y.specs, FIBER_INFO[fiber].label].filter(Boolean).join(' ')),
+        // Los colores sin foto también se buscan (la lana aparece), aunque no tengan círculo.
+        texto: normalizar([y.name, y.brand, y.specs, FIBER_INFO[fiber].label, ...(y.otrosColores ?? [])].filter(Boolean).join(' ')),
         colores: y.colors.map((c): [string, string | null] => [c.name, c.code ?? null]),
-        card: <TarjetaLana yarn={y} fiber={fiber} />,
       }
     }),
   }))
 
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto', padding: '40px 20px 72px' }}>
+      {/* Arriba de todo: el HTML de esta página es largo y un rastreador que
+          corte el final igual se lleva el marcado. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(lanasJsonLd(yarns)) }} />
       <header style={{ maxWidth: 680, marginBottom: 28 }}>
         <p style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: dahila.ink500, margin: '0 0 10px' }}>Para encargar</p>
         <h1 style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 'clamp(32px, 5vw, 46px)', lineHeight: 1.05, letterSpacing: '-0.02em', color: dahila.ink900, margin: '0 0 12px' }}>
           Las lanas y sus colores
         </h1>
         <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.7, color: dahila.ink700, margin: 0 }}>
-          Casi todas las prendas se pueden tejer con otra lana u otro color. Acá están las {yarns.length} lanas con las que trabajo
-          {tiendas.length ? ` (de ${tiendas.join(' y ')})` : ''}, con todos sus colores y para qué sirve cada una.
+          Casi todas las prendas se pueden tejer con otra lana u otro color. Acá están las {yarns.length} lanas con las que trabajo, con sus colores y para qué sirve cada una. Las que más uso van primero.
           Filtrá por tipo, grosor o temporada, buscá un color y tocalo para verlo en grande. Si no sabés cuál elegir, contame para qué la querés y te aconsejo.
         </p>
         <Link href="/encargo#armar" style={{
@@ -126,7 +174,7 @@ export default async function LanasPage() {
           <section aria-labelledby="grosor">
             <h2 id="grosor" style={h2}>El grosor, en simple</h2>
             <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, color: dahila.ink700, margin: '0 0 12px', maxWidth: 640 }}>
-              Además de la fibra, cambia mucho el grosor del hilo. Sale de la aguja que recomienda la lanería.
+              Además de la fibra, cambia mucho el grosor del hilo. Sale de la aguja recomendada para cada hilado.
             </p>
             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: 10 }}>
               {GROSORES_GUIA.map(([label, para]) => (
@@ -141,32 +189,49 @@ export default async function LanasPage() {
       </details>
 
       <CatalogoLanas grupos={grupos} />
+
+      {/* Delegación: CatalogoLanas escucha los clics de los colores acá. */}
+      <div id="catalogo-lanas">
+        {porFibra.map(({ fiber, lista }) => (
+          <section key={fiber} data-grupo={fiber} aria-labelledby={`f-${fiber}`} className={s.grupo}>
+            <h2 id={`f-${fiber}`} className={s.h2}>
+              {FIBER_INFO[fiber].label} <span data-cuenta>{lista.length}</span>
+            </h2>
+            <p className={s.introCorto}>{FIBER_INFO[fiber].corto}</p>
+            <p className={s.introIdeal}>Ideal para: {FIBER_INFO[fiber].ideal}</p>
+            <div className={s.grilla}>
+              {lista.map((y) => (
+                <div key={y.id} data-item={y.id} className={s.item}>
+                  <div data-coinciden={y.id} />
+                  <TarjetaLana yarn={y} fiber={fiber} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <div id="catalogo-lanas-fin" />
     </div>
   )
 }
 
 // Cada color es un botón: CatalogoLanas escucha el clic en el contenedor (un
-// solo manejador para ~2.000 colores) y abre el visor con estos data-*.
+// solo manejador para ~2.000 colores) y lee nombre, código y foto del propio
+// botón. Marcado mínimo a propósito (sin clases ni data-* repetidos, estilos
+// por .colores en el CSS): cada byte acá se multiplica por 2.000 colores y
+// sale dos veces (HTML + payload RSC). El <img> es común porque las fotos ya
+// están achicadas en public/lanas (320 px).
 function Swatch({ c, i }: { c: YarnColor; i: number }) {
   return (
     <li>
-      <button
-        type="button"
-        className={s.swatch}
-        aria-haspopup="dialog"
-        aria-label={`${c.name}${c.code ? `, código ${c.code}` : ''}: ver en grande`}
-        data-sw={i}
-        data-src={c.image_url || undefined}
-        data-hex={c.hex || undefined}
-        data-nombre={c.name}
-        data-codigo={c.code || undefined}
-      >
-        <span className={s.swatchCircle} style={{ background: c.hex || dahila.cream100 }}>
-          {c.image_url && <Image src={c.image_url} alt="" fill sizes="48px" quality={82} unoptimized={local(c.image_url)} style={{ objectFit: 'cover' }} />}
+      <button type="button" aria-haspopup="dialog" data-sw={i} data-hex={c.hex && !c.image_url ? c.hex : undefined}>
+        <span style={c.hex && !c.image_url ? { background: c.hex } : undefined}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {c.image_url && <img src={fotoLocal(c.image_url)} alt="" loading="lazy" />}
         </span>
-        <span style={{ fontFamily: dahila.fontSans, fontSize: 11, lineHeight: 1.25, color: dahila.ink700, textAlign: 'center', overflowWrap: 'anywhere', maxWidth: '100%' }}>
-          {c.name.replace(/\//g, '/\u200b')}
-          {c.code ? <span style={{ display: 'block', color: dahila.ink500 }}>{c.code}</span> : null}
+        <span>
+          {`${c.name.replace(/\//g, '/\u200b')} `}
+          {c.code ? <span>{c.code}</span> : null}
         </span>
       </button>
     </li>
@@ -177,62 +242,61 @@ function Swatch({ c, i }: { c: YarnColor; i: number }) {
 // solo texto, el mismo que se ve en cada lana.
 const GROSORES_GUIA: [string, string][] = GROSORES.map((x) => [x.g.label, x.g.para])
 
-const chipInfo: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', minHeight: 26, padding: '0 10px', borderRadius: 999,
-  background: dahila.cream100, fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700,
-}
-
-const listaColores: React.CSSProperties ={ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexWrap: 'wrap', gap: 8 }
-
 function TarjetaLana({ yarn, fiber }: { yarn: Yarn; fiber: Fiber }) {
-  const credito = [yarn.brand, yarn.store_name].filter(Boolean).join(' · ')
+  // Sin la lanería (Mati 13/12: "no aclares de qué local son"); la marca sí.
+  const credito = yarn.brand ?? ''
+  const otros = yarn.otrosColores ?? []
+  const totalColores = yarn.colors.length + otros.length
   const resto = yarn.colors.slice(PRIMEROS)
   const grosor = grosorDe(yarn.specs)
   const temporada = temporadaDe(yarn.specs)
   return (
-    <article id={`lana-${yarn.id}`} data-lana-id={yarn.id} data-lana-nombre={yarn.name} style={{ border: `1px solid ${dahila.border}`, borderRadius: 14, overflow: 'hidden', background: '#fff', display: 'flex', flexDirection: 'column', flex: 1, scrollMarginTop: 96 }}>
+    <article id={`lana-${yarn.id}`} data-lana-id={yarn.id} data-lana-nombre={yarn.name} className={s.card}>
       {yarn.image_url && (
-        <div style={{ position: 'relative', aspectRatio: '1 / 1', background: dahila.cream50 }}>
-          <Image src={yarn.image_url} alt={`Lana ${yarn.name}`} fill sizes="(max-width: 700px) 100vw, 340px" quality={82} unoptimized={local(yarn.image_url)} placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover' }} />
+        <div className={s.foto}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- ya achicada en public/lanas (ver Swatch) */}
+          <img src={fotoLocal(yarn.image_url)} alt={`Lana ${yarn.name}`} width={340} height={340} loading="lazy" decoding="async" />
         </div>
       )}
-      <div style={{ padding: '16px 16px 18px', display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
+      <div className={s.cuerpo}>
         <div>
-          <h3 style={{ fontFamily: dahila.fontDisplay, fontWeight: 400, fontSize: 19, color: dahila.ink900, margin: 0 }}>{yarn.name}</h3>
-          {credito && <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, margin: '2px 0 0' }}>{credito}</p>}
-          {yarn.specs && <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, margin: '4px 0 0' }}>{yarn.specs}</p>}
+          {esFavorita(yarn) && <span className={`${s.chipInfo} ${s.favorita}`}>La que más uso</span>}
+          <h3 className={s.nombre}>{yarn.name}</h3>
+          {credito && <p className={s.dato}>{credito}</p>}
+          {yarn.specs && <p className={s.dato}>{yarn.specs}</p>}
         </div>
         {(grosor || temporada) && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-            {grosor && <span style={chipInfo}>Grosor {grosor.label.toLowerCase()}</span>}
-            {temporada && <span style={chipInfo}>{temporada}</span>}
+          <div className={s.chips}>
+            {grosor && <span className={s.chipInfo}>Grosor {grosor.label.toLowerCase()}</span>}
+            {temporada && <span className={s.chipInfo}>{temporada}</span>}
           </div>
         )}
-        <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, lineHeight: 1.6, color: dahila.ink700, margin: 0 }}>
+        <p className={s.texto}>
           {yarn.about || (grosor ? `${FIBER_INFO[fiber].corto} ${grosor.para}` : FIBER_INFO[fiber].corto)}
         </p>
-        {yarn.colors.length > 0 && (
+        {totalColores > 0 && (
           <div>
-            <p style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: dahila.ink500, margin: '0 0 8px' }}>
-              {yarn.colors.length} {yarn.colors.length === 1 ? 'color' : 'colores'}
+            <p className={s.rotulo}>
+              {totalColores} {totalColores === 1 ? 'color' : 'colores'}{yarn.colors.length ? ' · tocá uno para verlo y elegirlo' : ''}
             </p>
-            <ul style={listaColores}>{yarn.colors.slice(0, PRIMEROS).map((c, i) => <Swatch key={i} c={c} i={i} />)}</ul>
+            <ul className={s.colores}>{yarn.colors.slice(0, PRIMEROS).map((c, i) => <Swatch key={i} c={c} i={i} />)}</ul>
             {resto.length > 0 && (
-              <details style={{ marginTop: 8 }}>
-                <summary className={s.desplegable} style={{ minHeight: 44, fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink900 }}>
+              <details className={s.masColores}>
+                <summary className={s.desplegable}>
                   <span className={s.siCerrado}>Ver {resto.length} colores más</span>
                   <span className={s.siAbierto}>Ver menos colores</span>
                 </summary>
-                <ul style={listaColores}>{resto.map((c, i) => <Swatch key={PRIMEROS + i} c={c} i={PRIMEROS + i} />)}</ul>
+                <ul className={s.colores}>{resto.map((c, i) => <Swatch key={PRIMEROS + i} c={c} i={PRIMEROS + i} />)}</ul>
               </details>
+            )}
+            {otros.length > 0 && (
+              <p className={s.otros}>
+                {yarn.colors.length ? 'También en' : 'Colores'}: {otros.join(', ')}. <span>Te los muestro por WhatsApp.</span>
+              </p>
             )}
           </div>
         )}
-        <Link href={`/encargo?lana=${encodeURIComponent(yarn.id)}#armar`} style={{
-          marginTop: 'auto', alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', minHeight: 44,
-          fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink900, textDecoration: 'underline',
-          textDecorationColor: dahila.wine600, textUnderlineOffset: 3,
-        }}>Encargar con esta lana →</Link>
+        <Link href={`/encargo?lana=${encodeURIComponent(yarn.id)}#armar`} className={s.encargar}>Encargar con esta lana →</Link>
       </div>
     </article>
   )

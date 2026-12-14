@@ -34,6 +34,9 @@ export interface Yarn {
   price_checked_at: string | null
   image_url: string | null
   colors: YarnColor[]
+  /** Colores sin foto propia: en el sitio van como texto, no como círculo
+   *  vacío (solo lo llena publicas(); el admin ve todos en colors). */
+  otrosColores?: string[]
   about: string | null
   active: boolean
   sort_order: number
@@ -84,7 +87,7 @@ export const FIBER_INFO: Record<Fiber, { label: string; corto: string; abriga: s
     // Incluye los hilados que la tienda no detalla por fibra (Simpson publica de
     // muchos solo gramaje, aguja y temporada): no se les inventa una.
     label: 'Más opciones',
-    corto: 'Hilados especiales y de temporada que la lanería no detalla por fibra. En cada uno ves el grosor y para qué época es; cómo se sienten y cómo se cuidan, preguntame.',
+    corto: 'Hilados especiales y de temporada que no vienen detallados por fibra. En cada uno ves el grosor y para qué época es; cómo se sienten y cómo se cuidan, preguntame.',
     abriga: 'Según la temporada', pica: 'Preguntame',
     ideal: 'Probar texturas y colores distintos.',
   },
@@ -127,7 +130,7 @@ export function normalizeYarn(row: Record<string, unknown>): Yarn {
 async function respaldo(): Promise<Yarn[]> {
   try {
     const { LANAS_RESPALDO } = await import('./lanas-respaldo')
-    return LANAS_RESPALDO.map(normalizeYarn)
+    return publicas(LANAS_RESPALDO.map(normalizeYarn))
   } catch {
     return []
   }
@@ -152,7 +155,39 @@ export async function getYarns({ strict = false }: { strict?: boolean } = {}): P
     }
     return respaldo()
   }
-  return (data ?? []).map((r) => normalizeYarn(r as Record<string, unknown>))
+  return publicas((data ?? []).map((r) => normalizeYarn(r as Record<string, unknown>)))
+}
+
+/** Lo que se muestra en el sitio: activas, sin amigurumi, las favoritas
+ *  primero, y en los círculos solo los colores con foto propia (Mati 13/12:
+ *  "tenés que tener la foto para cada color"); el resto, como texto. */
+function publicas(lista: Yarn[]): Yarn[] {
+  return ordenarLanas(lista.filter((y) => y.active && !esAmigurumi(y))).map((y) => ({
+    ...y,
+    id: idPublico(y.id),
+    about: sinLaneria(y.about),
+    colors: y.colors.filter((c) => c.image_url),
+    otrosColores: y.colors.filter((c) => !c.image_url).map((c) => c.name),
+  }))
+}
+
+/** El id del respaldo es "balitex:18079" y se veía en la URL de /encargo.
+ *  Un id neutro y estable (el mismo en /lanas, el armador y los links). Los
+ *  de la base son uuid y pasan igual. */
+function idPublico(id: string): string {
+  if (!id.includes(':')) return id
+  let h = 5381
+  for (let i = 0; i < id.length; i++) h = ((h << 5) + h + id.charCodeAt(i)) >>> 0
+  return `l${h.toString(36)}`
+}
+
+/** Sin mencionar a la lanería (Mati 13/12: "no aclares de qué local son"):
+ *  los textos importados dicen "(la lanería la recomienda para bebé)". */
+function sinLaneria(t: string | null): string | null {
+  if (!t) return t
+  return t
+    .replace(/\(la laner[ií]a la recomienda para beb[eé]\)/gi, '(apta para bebé)')
+    .replace(/la laner[ií]a/gi, 'el fabricante')
 }
 
 /**
@@ -212,4 +247,65 @@ export function temporadaDe(specs: string | null | undefined): string | null {
   if (/oto[ñn]o|invierno/i.test(specs)) return 'Para invierno'
   if (/primavera|verano/i.test(specs)) return 'Para verano'
   return null
+}
+
+// ── Orden: las que Anush usa de verdad y las que mejor van con cada prenda ──
+// Mati, 13/12/2026: "siempre compra Sole, a veces Merino, a veces Ecosoft; el
+// resto no tanto; las de amigurumi no". Las favoritas van primero en /lanas y
+// en el armador, y según la prenda suben las fibras que le quedan mejor.
+
+const FAVORITAS: [RegExp, number][] = [
+  [/^sole\b/i, 100],
+  [/merino/i, 70],
+  [/ecosoft/i, 60],
+]
+
+/** Las de amigurumi (muñequitos) no son para ropa: no se ofrecen. */
+export function esAmigurumi(y: Pick<Yarn, 'name'>): boolean {
+  return /amigurumi|gurumi|amigo|\bbaly\b|\bpuff\b/i.test(y.name)
+}
+
+/** "La que más uso": una de las favoritas de Anush. */
+export function esFavorita(y: Pick<Yarn, 'name'>): boolean {
+  return FAVORITAS.some(([re]) => re.test(y.name))
+}
+
+export type UsoPrenda = 'verano' | 'abrigo' | 'bolso' | null
+
+/** Para qué es la prenda, por su categoría y su nombre. */
+export function usoDePrenda(texto: string | null | undefined): UsoPrenda {
+  const t = (texto ?? '').toLowerCase()
+  if (/bolso|tote|cartera|canasto|bag/.test(t)) return 'bolso'
+  if (/sweater|buzo|cardigan|saco|chaleco|poncho|bufanda|gorro|guante|calentador|campera|abrigo/.test(t)) return 'abrigo'
+  if (/top|set|conjunto|bikini|playa|falda|vestido|bandana|choker|chocker|musculosa|verano|accesorio/.test(t)) return 'verano'
+  return null
+}
+
+/** Cuánto conviene ofrecer esta lana primero (más alto = antes). */
+export function puntajeLana(y: Yarn, uso: UsoPrenda = null): number {
+  let p = FAVORITAS.find(([re]) => re.test(y.name))?.[1] ?? 0
+  const g = grosorDe(y.specs)?.label
+  const temp = temporadaDe(y.specs)
+  if (uso === 'verano') {
+    // Una lana de abrigo en un top no va, aunque sea favorita.
+    p += { algodon: 45, fantasia: 20, mezcla: 0, acrilico: 5, lana: -80, trapillo: -40, otra: 0 }[y.fiber]
+    if (temp === 'Para verano') p += 10
+    if (g === 'Fino' || g === 'Medio') p += 10
+  } else if (uso === 'abrigo') {
+    p += { lana: 45, mezcla: 35, acrilico: 20, algodon: 0, fantasia: -5, trapillo: -20, otra: 5 }[y.fiber]
+    if (temp === 'Para invierno') p += 10
+    if (g === 'Medio' || g === 'Grueso') p += 10
+  } else if (uso === 'bolso') {
+    p += { trapillo: 45, algodon: 35, mezcla: 10, acrilico: 10, fantasia: 0, lana: -80, otra: 0 }[y.fiber]
+  }
+  // Más colores = línea que la lanería mantiene y más para elegir.
+  return p + Math.min(y.colors.length, 40) / 4
+}
+
+/** Ordena de la más conveniente a la menos (estable ante empates). */
+export function ordenarLanas<T extends Yarn>(lanas: T[], uso: UsoPrenda = null): T[] {
+  return lanas
+    .map((y, i) => ({ y, i, p: puntajeLana(y, uso) }))
+    .sort((a, b) => b.p - a.p || a.i - b.i)
+    .map((x) => x.y)
 }

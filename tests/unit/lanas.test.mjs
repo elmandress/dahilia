@@ -97,3 +97,18 @@ test('grosorDe: sale de la aguja de la ficha técnica, nunca inventado', () => {
   assert.equal(temporadaDe('aguja 5 mm · primavera - verano'), 'Para verano')
   assert.equal(temporadaDe('aguja 5 mm · otoño - invierno'), 'Para invierno')
 })
+
+import { ordenarLanas, usoDePrenda, esAmigurumi } from '@/lib/lanas'
+
+test('orden: Sole primero siempre; según la prenda suben las fibras que le van', () => {
+  const L = (name, fiber, specs = '') => ({ id: name, name, fiber, specs, colors: [], brand: null, store_name: null, source_url: null, unit_label: null, price_uyu: null, price_checked_at: null, image_url: null, about: null, active: true, sort_order: 0 })
+  const lanas = [L('Acrilux', 'fantasia'), L('Lana Merino Worsted', 'lana'), L('Hawai', 'acrilico'), L('Sole', 'algodon'), L('Duna', 'algodon')]
+  assert.equal(ordenarLanas(lanas)[0].name, 'Sole')
+  // Para un buzo, la merino arriba y Sole (la que más usa) enseguida.
+  assert.equal(ordenarLanas(lanas, usoDePrenda('Sweaters Sweater Senda'))[0].name, 'Lana Merino Worsted')
+  assert.equal(ordenarLanas(lanas, usoDePrenda('Sweaters Sweater Senda'))[1].name, 'Sole')
+  assert.equal(ordenarLanas(lanas, usoDePrenda('Tops Top Race'))[0].name, 'Sole')
+  assert.equal(ordenarLanas(lanas, usoDePrenda('Tops Top Race'))[1].name, 'Duna')
+  assert.equal(usoDePrenda('Accesorios Tote bag de playa'), 'bolso')
+  assert.ok(esAmigurumi({ name: 'Ecoamigurumi' }) && esAmigurumi({ name: 'Puff Amigurumi' }) && !esAmigurumi({ name: 'Sole' }))
+})

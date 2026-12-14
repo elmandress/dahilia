@@ -109,7 +109,7 @@ test('cajón y /carrito cuentan solo lo pedible: sin la agotada ni el talle que 
   await globito(page).click()
   await expect(cajon(page)).toHaveJSProperty('inert', false)
   const textoCajon = await cajon(page).innerText()
-  const subtotalCajon = pesos(textoCajon.match(/total\s*UYU ([\d.]+)/i)?.[1])
+  const subtotalCajon = pesos(textoCajon.match(/total(?:\s*\+\s*envío)?\s*UYU ([\d.]+)/i)?.[1])
   const envioCajon = textoCajon.match(/Te faltan UYU [\d.]+|✓ Envío gratis/)?.[0] ?? ''
   expect(textoCajon).toMatch(/subtotal/i)
   expect(subtotalCajon).toBe(totalCarrito)

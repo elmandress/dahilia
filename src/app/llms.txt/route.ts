@@ -4,6 +4,21 @@ import { SITE_URL } from '@/lib/env'
 import { formatListingPrice, isReadyToShip } from '@/lib/types'
 import { getAllArticles } from '@/content/blog'
 import { dropVisibility, type Product, type Discount } from '@/lib/types'
+import { FIBERS, FIBER_INFO, getYarns } from '@/lib/lanas'
+
+/** /lanas en el mapa, con los tipos que hay de verdad (mismo criterio que el
+ *  sitemap: sin lanas la página da 404 y no se lista). Sin lanerías ni
+ *  precios. getYarns cae al JSON del repo si la base no responde. */
+async function lanasLine(): Promise<string> {
+  try {
+    const yarns = await getYarns()
+    if (yarns.length === 0) return ''
+    const tipos = FIBERS.filter((f) => f !== 'otra' && yarns.some((y) => y.fiber === f)).map((f) => FIBER_INFO[f].label.toLowerCase())
+    return `\n- [Lanas y colores](${SITE_URL}/lanas): las ${yarns.length} lanas con las que se puede encargar una prenda (${tipos.join(', ')}), con sus colores y para qué sirve cada una.`
+  } catch {
+    return ''
+  }
+}
 
 /** Una línea del catálogo: nombre, link, precio y descripción. El precio es
  *  el de la tarjeta de la tienda, con "desde" si cambia según el talle
@@ -112,7 +127,7 @@ export async function GET() {
 
 ## Páginas principales
 - [Tienda](${SITE_URL}/tienda): catálogo completo de prendas disponibles.
-- [Encargos a medida](${SITE_URL}/encargo): pedí una prenda tejida a tu medida y colores.
+- [Encargos a medida](${SITE_URL}/encargo): pedí una prenda tejida a tu medida y colores.${await lanasLine()}
 - [Colecciones](${SITE_URL}/colecciones): las colecciones por temporada, en cantidades chicas.
 - [Sobre el atelier](${SITE_URL}/atelier): quiénes somos y cómo trabajamos.
 - [Envíos, pagos y cuidados](${SITE_URL}/info): información de envíos, pagos y cuidado de las prendas.

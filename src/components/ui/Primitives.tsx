@@ -155,7 +155,7 @@ export function Badge({ tone = 'white', children }: { tone?: 'white'|'cream'|'in
     white: { background: 'rgba(255,255,255,0.92)', color: dahila.ink900, border: `1px solid ${dahila.border}` },
     cream: { background: dahila.cream100, color: dahila.ink900 },
     ink:   { background: dahila.ink900, color: '#fff' },
-    sold:  { background: dahila.ink100, color: dahila.ink500 },
+    sold:  { background: dahila.ink100, color: dahila.ink700 },
     pink:  { background: dahila.rose100, color: dahila.wine700 },
   }
   // 11 px de piso (VIS-09, 04/11/2026): a 10 px en mayúsculas espaciadas era

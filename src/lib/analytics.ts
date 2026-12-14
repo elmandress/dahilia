@@ -111,7 +111,14 @@ export function flushUmamiQueue(): void {
 // 04/11/2026): así se filtran las grabaciones de quien agregó, abrió el
 // carrito, mandó el pedido o se quedó con "¿No se abrió WhatsApp?". Solo
 // estas cuatro: el resto no se lee con el tráfico que hay.
-const CLARITY_EVENTS = new Set(['add_to_cart', 'view_cart', 'order_sent', 'checkout_fallback_shown'])
+// 13/12/2026: también el recorrido del encargo y de las lanas, y el motivo
+// de freno, para poder filtrar las grabaciones de Clarity por lo que hizo
+// (y lo que dijo que la frenaba) cada persona.
+const CLARITY_EVENTS = new Set([
+  'add_to_cart', 'view_cart', 'order_sent', 'checkout_fallback_shown',
+  'encargo_paso', 'encargo_abandono', 'encargo_whatsapp', 'encargo_sent', 'encargo_freno', 'carrito_freno',
+  'lanas_color_elegido', 'lanas_encargar', 'lanas_busqueda',
+])
 
 /**
  * Clarity carga con lazyOnload (ClarityScript.tsx): un evento de los primeros
@@ -130,6 +137,22 @@ function clarityEvent(event: string): void {
     window.clarity = stub
   }
   window.clarity('event', event)
+}
+
+/**
+ * Etiqueta la sesión en Clarity ("freno" = "precio", "encargo_paso" = "lana"):
+ * después se filtran las grabaciones por esa etiqueta para ver el porqué.
+ */
+export function etiquetar(clave: string, valor: string): void {
+  if (typeof window === 'undefined' || !CLARITY_ID || isInternalVisitor() || window.location.pathname.startsWith('/admin')) return
+  if (!window.clarity) {
+    const stub: NonNullable<Window['clarity']> = function clarity() {
+      // eslint-disable-next-line prefer-rest-params
+      ;(stub.q = stub.q || []).push(arguments)
+    }
+    window.clarity = stub
+  }
+  window.clarity('set', clave, valor)
 }
 
 // ── La puerta única ────────────────────────────────────────────────────────

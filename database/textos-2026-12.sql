@@ -47,6 +47,12 @@ UPDATE site_settings SET value = 'Lo tejo a mano en Montevideo y te aviso cuando
 UPDATE site_settings SET value = 'Sí. Al encargar elegís la lana y los colores, con fotos de cada uno, y antes de empezar te los confirmo.', updated_at = now()
   WHERE key = 'faq_2_a' AND value = 'Sí. Después de confirmar el modelo te muestro las lanas reales que tengo y elegimos juntas.';
 
+-- ── Envío gratis desde $4.200 (Mati, 13/12/2026) ────────────────────
+-- La barra de arriba decía "a partir de $4200" y el carrito calculaba con
+-- 4.500. Mati confirmó 4.200: el umbral pasa a 4.200 (solo si sigue en 4.500).
+UPDATE site_settings SET value = '4200', updated_at = now()
+  WHERE key = 'free_shipping_threshold' AND value = '4500';
+
 -- Verificación:
--- SELECT key, value FROM site_settings WHERE key LIKE 'pdp_process_step_%' OR key = 'faq_2_a';
+-- SELECT key, value FROM site_settings WHERE key LIKE 'pdp_process_step_%' OR key IN ('faq_2_a', 'free_shipping_threshold');
 -- SELECT slug, left(description, 90) FROM products WHERE slug IN ('chockers', 'poncho-ete');

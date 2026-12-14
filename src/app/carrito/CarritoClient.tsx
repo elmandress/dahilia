@@ -20,6 +20,7 @@ import { PriceBlock } from '@/components/ui/PriceBlock'
 import { ImagenConRespaldo } from '@/components/ui/ImagenConRespaldo'
 import { SITE_URL } from '@/lib/env'
 import { track } from '@/lib/analytics'
+import { PreguntaFreno } from '@/components/PreguntaFreno'
 import type { Testimonial } from '@/components/TestimonialsStrip'
 
 interface Props {
@@ -532,7 +533,10 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                         disabled={justAdded}
                         aria-label={`Agregar ${p.name} al carrito por ${formatPrice(getFinalPrice(p, action.size, discounts))}`}
                         style={{
-                          background: 'transparent', border: 'none', padding: '5px 0', cursor: justAdded ? 'default' : 'pointer',
+                          // 44 px como el "Elegir" de al lado: con alturas distintas
+                          // los nombres quedaban desalineados en desktop (QA 13/12).
+                          display: 'inline-flex', alignItems: 'center', minHeight: 44,
+                          background: 'transparent', border: 'none', padding: 0, cursor: justAdded ? 'default' : 'pointer',
                           fontFamily: dahila.fontSans, fontSize: 12,
                           color: justAdded ? '#1E8449' : dahila.wine600,
                           textDecoration: justAdded ? 'none' : 'underline', textUnderlineOffset: 3,
@@ -588,6 +592,24 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           Te lo tejo a medida
         </Link>
       </p>
+
+      {/* Por qué no manda el pedido (13/12/2026): en un toque, con una respuesta
+          real (lo que ya dicen /info y /terminos). */}
+      <div style={{ marginTop: 18 }}>
+        <PreguntaFreno
+          contexto="carrito"
+          titulo="¿Qué te falta para mandar el pedido?"
+          activo={buyable.length > 0 && !avisoVisible}
+          esperaMs={40_000}
+          opciones={[
+            { valor: 'envio', label: 'Saber el envío', respuesta: 'Te paso el costo exacto según tu zona en el primer mensaje. Mandar el pedido no te compromete a nada.' },
+            { valor: 'pago', label: 'Cómo se paga', respuesta: 'No pagás nada ahora: primero te confirmo todo por WhatsApp y después coordinamos el pago.', link: { href: '/info', texto: 'Ver formas de pago' } },
+            { valor: 'plazo', label: 'El plazo', respuesta: 'Cada prenda muestra su plazo arriba. Si la necesitás para una fecha, contámela en el mensaje.' },
+            { valor: 'talle', label: 'El talle', respuesta: 'Si dudás entre dos, mandame tus medidas en el mensaje y lo ajusto.', link: { href: '/blog/que-talle-de-prenda-tejida-me-queda', texto: 'Cómo medirte' } },
+            { valor: 'mirando', label: 'Solo estoy mirando', respuesta: '¡Dale! Tu carrito queda guardado en este navegador.' },
+          ]}
+        />
+      </div>
 
       </div>{/* /cart-main */}
 
@@ -1017,13 +1039,15 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
               aria-disabled={checkingOut || undefined}
               aria-label={`Coordinar pedido por WhatsApp con ${whatsappLabel}`}
               style={{
-                flex: 1, marginLeft: 16,
+                // En 360 px "Pedir por WhatsApp" se partía en dos renglones
+                // (QA 13/12): con menos aire a los costados entra en uno.
+                flex: 1, marginLeft: 12, minWidth: 0,
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                 ...(sentOrder ? ctaSecondary : ctaGreen),
-                borderRadius: 10, padding: '14px 18px', cursor: checkingOut ? 'default' : 'pointer',
+                borderRadius: 10, padding: '14px 12px', cursor: checkingOut ? 'default' : 'pointer',
                 opacity: checkingOut ? 0.7 : 1,
                 fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 500,
-                letterSpacing: '0.05em', textTransform: 'uppercase',
+                letterSpacing: '0.04em', textTransform: 'uppercase',
               }}
             >
               <Icon name="whatsapp-logo" weight="fill" size={18} color={sentOrder ? dahila.whatsapp : '#fff'} />

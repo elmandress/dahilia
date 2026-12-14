@@ -166,6 +166,9 @@ export function Footer({
     ...(showOfertas ? [{ label: 'Ofertas', href: '/ofertas' }] : []),
     ...(showColecciones ? [{ label: 'Colecciones', href: '/colecciones' }] : []),
     { label: 'A medida',     href: '/encargo' },
+    // /lanas existe siempre (base o respaldo del repo): un link fijo para que
+    // Google la encuentre y quien encarga la vea (13/12/2026).
+    { label: 'Lanas y colores', href: '/lanas' },
     ...(showRegalo ? [{ label: 'Tarjeta de regalo', href: '/regalo' }] : []),
   ]
 

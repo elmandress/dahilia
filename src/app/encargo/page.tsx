@@ -43,6 +43,8 @@ const serviceJsonLd = {
   url: `${SITE_URL}/encargo`,
   provider: {
     '@type': 'Organization',
+    // El mismo nodo que la Organization del layout: Google une las dos.
+    '@id': `${SITE_URL}/#organization`,
     name: 'Dahila Crochet',
     url: SITE_URL,
   },
@@ -118,6 +120,11 @@ export default async function EncargoPage() {
     })
     .sort((a, b) => a.grupo.localeCompare(b.grupo, 'es') || a.name.localeCompare(b.name, 'es'))
   const whatsappUrl = settings.contact_whatsapp_url || 'https://wa.me/59899850073'
+  // Al armador (componente de cliente) las lanas llegan SIN la lanería ni el
+  // link a su tienda: todo lo que se le pasa queda escrito en el HTML de la
+  // página, y ahí lo leen Google y las IA. price_uyu sí viaja: el armador lo
+  // necesita para calcular cuánto suma cada lana.
+  const yarnsPublicas = yarns.map((y) => ({ ...y, store_name: null, source_url: null, price_checked_at: null }))
 
   return (
     <>
@@ -133,7 +140,7 @@ export default async function EncargoPage() {
         porWhatsApp={source === 'snapshot'}
         whatsappUrl={whatsappUrl}
         prendas={prendas}
-        yarns={yarns}
+        yarns={yarnsPublicas}
         encargosCupos={getEncargosCuposState(settings)}
         processEnabled={getSetting('pdp_process_enabled') === 'true'}
         // Pasos propios del encargo (13/12/2026): los de la ficha decían

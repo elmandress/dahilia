@@ -101,7 +101,7 @@ test('celular: la primera prenda a la vista en la home y la colección, y el for
   }
 
   await page.goto('/encargo')
-  const campo = await tope(page, 'main form button, main form input')
+  const campo = await tope(page, 'main #armar-prenda')
   expect(campo).not.toBeNull()
   expect(campo!.top, `primer campo en ${campo!.top} px de ${campo!.vh}`).toBeLessThan(campo!.vh)
 })

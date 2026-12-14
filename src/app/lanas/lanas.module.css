@@ -60,7 +60,7 @@
 .search::placeholder { color: var(--ink-500); }
 
 /* Cada color es un botón que abre el visor. */
-.swatch {
+.colores button {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -74,7 +74,7 @@
   color: inherit;
   font: inherit;
 }
-.swatchCircle {
+.colores button > span:first-child {
   position: relative;
   width: 48px;
   height: 48px;
@@ -82,7 +82,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
 }
-.swatch:hover .swatchCircle { box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--ink-900); }
+.colores button:hover > span:first-child { box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--ink-900); }
 
 .match {
   display: inline-flex;
@@ -183,3 +183,65 @@ details[open] > .desplegable .siCerrado { display: none; }
     color: var(--ink-500);
   }
 }
+
+/* Color elegido para encargar (13/12/2026): tilde y aro marcado. */
+.colores button[data-elegido] > span:first-child { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink-900); }
+.colores button[data-elegido]::after {
+  content: '✓'; position: absolute; top: 2px; right: 8px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ink-900); color: #fff; font-size: 12px; line-height: 20px; text-align: center;
+}
+.barraEleccion {
+  position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 60;
+  max-width: 640px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 10px 10px 16px; border-radius: 16px; background: #fff; border: 1px solid var(--ink-900);
+  box-shadow: 0 12px 30px -12px rgba(31,26,27,0.45);
+}
+.colores button { position: relative; }
+
+/* Con la barra a la vista (QA 13/12): la burbuja de WhatsApp y "volver
+   arriba" suben por encima de ella en vez de quedar tapadas, y el final de
+   la página (pie) gana aire para que la barra no lo cubra. */
+:global(body):has(.barraEleccion) { padding-bottom: 96px; }
+:global(body):has(.barraEleccion) :global(.whatsapp-float) { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px) !important; }
+:global(body):has(.barraEleccion) :global(.back-to-top) { bottom: calc(env(safe-area-inset-bottom, 0px) + 160px) !important; }
+
+/* Tarjetas (13/12): clases en vez de estilos inline. Son ~2.000 colores y
+   cada style="" se repetía en el HTML (la página pasaba los 5 MB y Google
+   lee solo los primeros 2 MB). */
+.grupo { margin-bottom: 48px; }
+.grupo[hidden] { display: none; }
+.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+.item { display: flex; flex-direction: column; gap: 8px; }
+.item[hidden] { display: none; }
+.card { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #fff; display: flex; flex-direction: column; flex: 1; scroll-margin-top: 96px; }
+.foto { position: relative; aspect-ratio: 1 / 1; background: var(--cream-50); margin: 0; }
+.foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cuerpo { padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.chipInfo { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px; background: var(--cream-100); font-family: var(--font-sans); font-size: 12px; color: var(--ink-700); }
+.favorita { background: var(--ink-900); color: #fff; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.nombre { font-family: var(--font-display); font-weight: 400; font-size: 19px; color: var(--ink-900); margin: 0; }
+.dato { font-family: var(--font-sans); font-size: 12px; color: var(--ink-500); margin: 2px 0 0; }
+.texto { font-family: var(--font-sans); font-size: 14px; font-weight: 300; line-height: 1.6; color: var(--ink-700); margin: 0; }
+.rotulo { font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-500); margin: 0 0 8px; }
+.colores { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.masColores { margin-top: 8px; }
+.masColores > summary { min-height: 44px; font-family: var(--font-sans); font-size: 13px; color: var(--ink-900); }
+.otros { font-family: var(--font-sans); font-size: 12.5px; line-height: 1.5; color: var(--ink-700); margin: 8px 0 0; }
+.otros span { color: var(--ink-500); }
+.encargar { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-family: var(--font-sans); font-size: 13px; color: var(--ink-900); text-decoration: underline; text-decoration-color: var(--wine-600); text-underline-offset: 3px; }
+.colores button > span:first-child img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.colores button > span:last-child { font-family: var(--font-sans); font-size: 11px; line-height: 1.25; color: var(--ink-700); text-align: center; overflow-wrap: anywhere; max-width: 100%; }
+.colores button > span:last-child span { display: block; color: var(--ink-500); }
+.h2 { font-family: var(--font-display); font-weight: 300; font-size: 26px; color: var(--ink-900); margin: 0 0 6px; scroll-margin-top: 96px; }
+.h2 span { font-family: var(--font-sans); font-size: 14px; color: var(--ink-500); }
+.introCorto { font-family: var(--font-sans); font-size: 14px; font-weight: 300; color: var(--ink-700); margin: 0 0 6px; max-width: 640px; }
+.introIdeal { font-family: var(--font-sans); font-size: 13px; color: var(--ink-500); margin: 0 0 20px; max-width: 640px; }
+.coinciden { background: var(--cream-50); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.colores button > span:first-child { background: var(--cream-100); }
+
+/* Zoom de la foto del color en el visor (14/12, pedido de Mati). */
+.zoom { position: relative; width: 100%; aspect-ratio: 1 / 1; max-width: 320px; align-self: center; border-radius: 12px; overflow: hidden; cursor: zoom-in; touch-action: manipulation; }
+.zoom[data-zoom] { cursor: zoom-out; touch-action: none; }
+.zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.2s ease; user-select: none; }
+.zoomAyuda { position: absolute; left: 8px; bottom: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.9); font-family: var(--font-sans); font-size: 12px; color: var(--ink-900); pointer-events: none; }

@@ -5,10 +5,11 @@ import Link from 'next/link'
 import Image from '@/components/ui/Foto'
 import { dahila, Icon } from '@/components/ui/Primitives'
 import { BLUR_DATA_URL, formatPrice } from '@/lib/types'
-import { FIBERS, FIBER_INFO, grosorDe, temporadaDe, yarnExtraCost, type Fiber, type Yarn } from '@/lib/lanas'
+import { FIBERS, FIBER_INFO, esFavorita, grosorDe, ordenarLanas, temporadaDe, usoDePrenda, yarnExtraCost, type Fiber, type Yarn } from '@/lib/lanas'
 import { prepareImageForUpload } from '@/lib/media'
 import { waLink } from '@/lib/whatsapp'
-import { track } from '@/lib/analytics'
+import { track, etiquetar } from '@/lib/analytics'
+import { PreguntaFreno } from '@/components/PreguntaFreno'
 import { getAttribution } from '@/lib/attribution'
 import { safeAction } from '@/lib/safe-action'
 import { SITE_URL } from '@/lib/env'
@@ -156,14 +157,14 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
   }, [prendas])
 
   // Las lanas de esta prenda (si Anush eligió cuáles) y por tipo.
-  const lanasPrenda = prenda && prenda.lanas.length > 0 ? yarns.filter((y) => prenda.lanas.includes(y.id)) : yarns
-  const fibras = FIBERS.filter((f) => lanasPrenda.some((y) => y.fiber === f))
-  // Tipo que se muestra primero: el elegido, el de la lana elegida, el de la
-  // lana base de la prenda, o lana si es de abrigo (un buzo no arranca en algodón).
-  // Sin prenda cuenta la idea escrita: ?idea=chaleco corto no arranca en algodón.
-  const deAbrigo = /sweater|buzo|cardigan|saco|chaleco|poncho|bufanda|campera|gorro/i.test(prenda ? `${prenda.grupo} ${prenda.name}` : idea)
-  const fibraSugerida: Fiber | null = base && fibras.includes(base.fiber) ? base.fiber
-    : deAbrigo ? ((['lana', 'mezcla', 'acrilico'] as Fiber[]).find((f) => fibras.includes(f)) ?? null) : null
+  // Orden (Mati 13/12/2026): primero las que Anush más usa (Sole, Merino,
+  // Ecosoft) y, según la prenda, las fibras que mejor le van (un buzo arranca
+  // en lana; un top, en algodón). Los tipos se ordenan igual: el de la mejor
+  // lana para esta prenda queda primero y elegido.
+  const uso = usoDePrenda(prenda ? `${prenda.grupo} ${prenda.name}` : idea)
+  const lanasPrenda = ordenarLanas(prenda && prenda.lanas.length > 0 ? yarns.filter((y) => prenda.lanas.includes(y.id)) : yarns, uso)
+  const fibras = [...new Set(lanasPrenda.map((y) => y.fiber))].filter((f) => FIBERS.includes(f))
+  const fibraSugerida: Fiber | null = base && fibras.includes(base.fiber) ? base.fiber : lanasPrenda[0]?.fiber ?? null
   const fibra: Fiber | null = fibraSel && fibras.includes(fibraSel) ? fibraSel : yarn && fibras.includes(yarn.fiber) ? yarn.fiber : fibraSugerida ?? fibras[0] ?? null
   const lanasVisibles = lanasPrenda.filter((y) => y.fiber === fibra)
 
@@ -188,8 +189,8 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
   const lanaAConfirmar = Boolean(yarn) && extraElegida == null
 
   // Desde el visor de /lanas llega ?lana=…&color=…: ese color ya marcado.
-  const colorUrl = params.get('color')
-  const colores = coloresSel ?? (colorUrl && yarn?.colors.some((c) => c.name === colorUrl) ? [colorUrl] : [])
+  const coloresUrl = params.getAll('color').filter((n) => yarn?.colors.some((c) => c.name === n) || yarn?.otrosColores?.includes(n)).slice(0, MAX_COLORES)
+  const colores = coloresSel ?? coloresUrl
   const toggleColor = (c: string) => setColores((p) => { const prev = p ?? colores; return prev.includes(c)
     ? prev.filter((x) => x !== c)
     : prev.length >= MAX_COLORES ? prev : [...prev, c] })
@@ -214,11 +215,39 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
   const tieneTalle = Boolean(talle || medidas.trim())
   const listo = tieneQue && tieneTalle
 
+  // ── Medición del recorrido (13/12/2026) ──────────────────────────────
+  // Cada paso alcanzado una sola vez (encargo_paso) y, si se va sin mandar,
+  // hasta dónde llegó (encargo_abandono). Con la etiqueta de Clarity se
+  // filtran las grabaciones de quienes abandonaron en cada paso.
+  const pasos = useRef<string[]>([])
+  const enviado = useRef(false)
+  const pasoActual = [
+    prendaSlug && 'prenda', fotos.length > 0 && 'foto', yarnId && 'lana', colores.length > 0 && 'color',
+    (talle || medidas.trim()) && 'talle', canal === 'web' && 'datos',
+  ].filter(Boolean) as string[]
+  useEffect(() => {
+    for (const p of pasoActual) {
+      if (pasos.current.includes(p)) continue
+      pasos.current.push(p)
+      track('encargo_paso', { paso: p, prenda: prenda?.slug ?? (idea ? 'idea' : ''), lana: yarn?.name ?? '' })
+      etiquetar('encargo_paso', p)
+    }
+  })
+  useEffect(() => {
+    const alIrse = () => {
+      if (enviado.current || pasos.current.length === 0) return
+      track('encargo_abandono', { ultimo_paso: pasos.current.at(-1), pasos: pasos.current.join(','), prenda: prenda?.slug ?? '' })
+      enviado.current = true // una sola vez
+    }
+    window.addEventListener('pagehide', alIrse)
+    return () => window.removeEventListener('pagehide', alIrse)
+  }, [prenda?.slug])
+
   const resumen = (): string[] => {
     const l: string[] = []
     if (prenda) l.push(`• Prenda: ${prenda.name} (${SITE_URL}/tienda/${prenda.slug})`)
     else if (idea.trim()) l.push(`• Idea: ${idea.trim()}`)
-    if (yarn) l.push(`• Lana: ${yarn.name}${yarn.brand ? ` (${yarn.brand})` : ''}${yarn.store_name ? ` · ${yarn.store_name}` : ''}`)
+    if (yarn) l.push(`• Lana: ${yarn.name}${yarn.brand ? ` (${yarn.brand})` : ''}`)
     else if (yarnId === 'consejo') l.push('• Lana: quiero que me aconsejes')
     const cols = [...colores.map((c) => {
       const code = yarn?.colors.find((x) => x.name === c)?.code
@@ -258,6 +287,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
       const res = await safeAction(() => submitEncargo(fd))
       if (!res) { setError('No se pudo enviar: parece que se cortó la conexión. Lo que elegiste sigue acá; probá de nuevo o mandalo por WhatsApp.'); return }
       if (!res.ok) { setError(res.error || 'No se pudo enviar el encargo.'); return }
+      enviado.current = true
       track('encargo_sent', eventoProps(), { name: 'generate_lead', params: { lead_source: 'encargo', value: total ?? undefined, currency: total != null ? 'UYU' : undefined } })
       onEnviado({ code: res.code ?? null, name: name.trim(), email: email.trim(), fotosFallidas: res.fotosFallidas ?? 0 })
     })
@@ -271,12 +301,12 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
       scrollMarginTop: 96, background: dahila.cream50, border: `1px solid ${dahila.border}`, borderRadius: 18,
       padding: 'clamp(18px, 4vw, 28px)', display: 'flex', flexDirection: 'column', gap: 28,
     }}>
-      <h2 id="armar-titulo" style={{ position: 'absolute', left: -9999 }}>Tu encargo</h2>
+      <h2 id="armar-titulo" className="sr-only">Tu encargo</h2>
 
       {/* Prenda */}
       <div>
         <h3 style={paso}><span style={num}>{numero()}</span>¿Qué querés que te teja?</h3>
-        <label htmlFor="armar-prenda" style={{ position: 'absolute', left: -9999 }}>Prenda</label>
+        <label htmlFor="armar-prenda" className="sr-only">Prenda</label>
         <select id="armar-prenda" value={prendaSlug} onChange={(e) => setPrenda(e.target.value)} style={input}>
           <option value="">Elegí una prenda de la tienda…</option>
           {/* Arriba y no al final (auditoría 13/12): quien viene de un reel con una
@@ -372,8 +402,9 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
                     {y.image_url && <Image src={y.image_url} alt="" fill sizes="184px" quality={82} unoptimized={y.image_url.startsWith('/lanas/')} placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover' }} />}
                   </span>
                   <span style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '10px 12px 12px' }}>
+                    {esFavorita(y) && <span style={{ alignSelf: 'flex-start', padding: '2px 8px', borderRadius: 999, background: dahila.ink900, color: '#fff', fontFamily: dahila.fontSans, fontSize: 10.5, letterSpacing: '0.04em' }}>La que más uso</span>}
                     <span style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500, color: dahila.ink900 }}>{y.name}</span>
-                    <span style={{ fontFamily: dahila.fontSans, fontSize: 11.5, color: dahila.ink500 }}>{[y.store_name, `${y.colors.length} colores`].filter(Boolean).join(' · ')}</span>
+                    <span style={{ fontFamily: dahila.fontSans, fontSize: 11.5, color: dahila.ink500 }}>{`${y.colors.length + (y.otrosColores?.length ?? 0)} colores`}</span>
                     {(() => {
                       // Grosor y temporada en palabras, antes que la ficha técnica:
                       // "aguja 6 - 7 mm" no le dice nada a quien no teje.
@@ -409,14 +440,14 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
             }}>No sé cuál, aconsejame</button>
           </div>
           <p style={{ ...nota, margin: '8px 0 0' }}>
-            Qué abriga, qué pica y para qué sirve cada una: <Link href="/lanas" style={{ color: dahila.ink700 }}>ver todas las lanas</Link>
+            Qué abriga, qué pica y para qué sirve cada una: <Link href="/lanas" style={{ color: dahila.ink900, textDecoration: 'underline', textUnderlineOffset: 3 }}>ver todas las lanas</Link>
           </p>
         </div>
       )}
 
       {/* Colores */}
       <div>
-        <h3 style={paso}><span style={num}>{numero()}</span>Colores {yarn && yarn.colors.length > 0 && <span style={nota}>tocá hasta {MAX_COLORES}</span>}</h3>
+        <h3 style={paso}><span style={num}>{numero()}</span>Colores {yarn && yarn.colors.length > 0 && <span style={nota}>{colores.length ? `${colores.length} de ${MAX_COLORES} elegidos` : `elegí 1 o más, hasta ${MAX_COLORES}`}</span>}</h3>
         {yarn && yarn.colors.length > 0 && (
           <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', display: 'flex', flexWrap: 'wrap', gap: 10, maxHeight: 320, overflowY: 'auto' }}>
             {yarn.colors.map((c) => {
@@ -432,13 +463,19 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
                       background: c.hex || dahila.cream100, boxShadow: on ? `0 0 0 2px #fff, 0 0 0 4px ${dahila.ink900}` : `0 0 0 1px ${dahila.border}`,
                     }}>
                       {c.image_url && <Image src={c.image_url} alt="" fill sizes="52px" unoptimized={c.image_url.startsWith('/lanas/')} quality={82} style={{ objectFit: 'cover' }} />}
+                      {on && <span aria-hidden="true" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(31,26,27,0.35)', color: '#fff', fontSize: 20, fontWeight: 600 }}>✓</span>}
                     </span>
-                    <span style={{ fontFamily: dahila.fontSans, fontSize: 11, lineHeight: 1.25, color: on ? dahila.ink900 : dahila.ink700, fontWeight: on ? 500 : 400, textAlign: 'center', overflowWrap: 'anywhere', hyphens: 'manual' }}>{c.name}</span>
+                    <span style={{ fontFamily: dahila.fontSans, fontSize: 11, lineHeight: 1.25, color: on ? dahila.ink900 : dahila.ink700, fontWeight: on ? 500 : 400, textAlign: 'center', overflowWrap: 'anywhere', hyphens: 'manual' }}>{c.name.replace(/\//g, '/\u200b')}</span>
                   </button>
                 </li>
               )
             })}
           </ul>
+        )}
+        {yarn && (yarn.otrosColores?.length ?? 0) > 0 && (
+          <p style={{ ...nota, margin: '0 0 10px', lineHeight: 1.5 }}>
+            {yarn.colors.length ? 'También en' : 'Colores'}: {yarn.otrosColores!.join(', ')}. Si querés uno de estos, escribilo abajo y te lo muestro por WhatsApp.
+          </p>
         )}
         <input aria-label="Colores" placeholder={yarn && yarn.colors.length ? 'Otro color o combinación (opcional)' : 'Ej.: crudo con detalles en bordó'} value={otroColor} onChange={(e) => setOtroColor(e.target.value)} style={input} maxLength={120} />
       </div>
@@ -515,6 +552,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
             aria-disabled={!listo}
             onClick={(e) => {
               if (!listo) { e.preventDefault(); setError(!tieneQue ? 'Elegí la prenda o contame tu idea.' : 'Elegí tu talle o poné tus medidas.'); return }
+              enviado.current = true
               track('encargo_whatsapp', eventoProps(), {
                 name: 'generate_lead', params: { lead_source: 'armador_encargo', value: total ?? undefined, currency: total != null ? 'UYU' : undefined },
               })
@@ -537,6 +575,17 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
         {!listo && !error && (
           <p style={{ ...nota, margin: 0 }}>Falta {!tieneQue ? 'elegir la prenda (o contar tu idea)' : 'elegir tu talle o poner tus medidas'}.</p>
         )}
+        <PreguntaFreno
+          contexto="encargo"
+          activo={pasoActual.length > 0}
+          opciones={[
+            { valor: 'precio', label: 'No sé cuánto sale', respuesta: 'Te paso el precio exacto antes de empezar, sin compromiso: mandame lo que armaste y lo vemos.' },
+            { valor: 'talle', label: 'No sé mi talle', respuesta: 'Elegí «A medida» y poné busto, cintura y cadera, o mandámelas después por WhatsApp.', link: { href: '/blog/que-talle-de-prenda-tejida-me-queda', texto: 'Cómo medirte' } },
+            { valor: 'plazo', label: 'El plazo', respuesta: 'Al elegir la prenda ves la fecha aproximada. Si la necesitás para una fecha, contámela y te digo si llego.' },
+            { valor: 'lana', label: 'No sé qué lana', respuesta: 'Elegí «No sé cuál, aconsejame» y te recomiendo según la prenda.', link: { href: '/lanas', texto: 'Ver las lanas' } },
+            { valor: 'mirando', label: 'Solo estoy mirando', respuesta: '¡Dale! Lo que armaste queda acá mientras no cierres la página.' },
+          ]}
+        />
       </div>
     </section>
   )

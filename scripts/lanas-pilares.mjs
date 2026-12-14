@@ -139,7 +139,7 @@ async function balitex() {
     if (p.is_in_stock === false || (p.type === 'variable' && colores.length === 0)) continue
     const nombre = nombreLana(p.name)
     lanas.push({
-      key: `balitex:${p.id}`, tienda: 'Balitex', dir: 'balitex', nombre, slug: slug(p.name),
+      key: `balitex:${p.id}`, tienda: 'Balitex', dir: 'a', nombre, slug: slug(p.name),
       marca: cats.find((c) => /^(abuelita|alize|canan|circulo|faisan|lho|nako|scheepjes|euroroma|lanabel|reginella)$/i.test(c)) ?? null,
       url: p.permalink, precio: precios.length ? Math.min(...precios) : null,
       src: p.images?.[0]?.src || null,
@@ -224,7 +224,7 @@ async function simpson() {
     const c = comp.get(cod) ?? ''
     const composicion = carac.composicion ? titulo(String(carac.composicion)) : ({ lana: 'Lana', acrilico: 'Acrílico', algodon: 'Algodón', cinta: 'Cinta' }[c] ?? '')
     salida.push({
-      key: `simpson:${cod}`, tienda: 'Lanería Simpson', dir: 'simpson', nombre, slug: slug(`${it.producto.nombre}-${cod}`),
+      key: `simpson:${cod}`, tienda: 'Lanería Simpson', dir: 'b', nombre, slug: slug(`${it.producto.nombre}-${cod}`),
       marca: it.producto.marca ? titulo(it.producto.marca) : null,
       url: colores[0]?.url ?? 'https://laneriasimpson.com.uy/', precio: Math.min(...precios.filter((n) => n > 0)),
       src: colores[0]?.src ?? null,
