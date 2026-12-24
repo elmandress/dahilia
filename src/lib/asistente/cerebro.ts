@@ -13,8 +13,8 @@ export type LanaElegida = { id: string; nombre: string; foto: string; color: str
 /** Lo que la clienta ya eligió para un encargo, controlado por el programa. Llena el formulario de /encargo. */
 export type Encargo = { prenda: string; idea: string; lana: string; colores: string[]; talle: string; medidas: string; detalles: string }
 export type Respuesta = { respuesta: string; prendas: string[]; derivar: boolean; resumen: string; fotos: FotoElegida[]; lanas: LanaElegida[]; opciones: string[]; encargo: (Encargo & { texto: string[] }) | null; visto?: string }
-type Revisada = { respuesta: string; prendas: string[]; derivar: boolean; resumen: string; visto?: string; frenado?: string; propio?: string; lanas?: string[]; opciones?: string[]; encargo?: (Encargo & { nombre: string; lanaNombre: string }) | null }
-export type Opciones = { clave: string; modelo: string; pedir?: typeof fetch; gasto?: (dolares: number) => void }
+type Revisada = { respuesta: string; prendas: string[]; derivar: boolean; resumen: string; visto?: string; frenado?: string; propio?: string; dijo?: string; sacadas?: unknown; lanas?: string[]; opciones?: string[]; encargo?: (Encargo & { nombre: string; lanaNombre: string }) | null }
+export type Opciones = { clave: string; modelo: string; pedir?: typeof fetch; gasto?: (dolares: number) => void; /** Para las pruebas: por qué el control no dejó pasar algo. La web no lo usa. */ traza?: (motivo: string) => void }
 
 export async function claude(sistema: string, texto: string, { clave, modelo, pedir = fetch, gasto }: Opciones, foto?: string) {
   // ASISTENTE_URL solo la usa la copia local, para contestar con una IA de muestra.
@@ -57,11 +57,15 @@ export async function contestar(tienda: object, M: Mensaje[], o: Opciones, { rut
     const sistema = N.instruccionesClienta(E), charla = N.charla(M) + N.avisoTema(E, M) + N.avisoSaber(N.saberPara(E, M)) + N.avisoLanas(E, M) + N.avisoDonde(E) + (foto ? N.avisoFoto : '')
     const revisar = (x: unknown) => N.revisarClienta(x, E, M, { conRevisor: true, foto: !!foto }) as unknown as Revisada
     let r = revisar(await claude(sistema, charla, o, foto))
+    if (r.frenado) o.traza?.(`frenado: ${r.frenado} << ${r.dijo ?? ''}`)
     if (r.frenado) r = revisar(await claude(sistema, `${charla}\n\nTu respuesta anterior no salió: ${r.frenado}. Escribila de nuevo, con casilleros para precios, plazos y fechas.`, o, foto))
+    if (r.frenado) o.traza?.(`frenado dos veces: ${r.frenado} << ${r.dijo ?? ''}`)
     if (r.propio) r = N.aplicarRevisor(r, await claude(N.hojaRevisor(E), N.casoRevisor(M, r, E), o), M) as unknown as Revisada
+    if (r.sacadas) o.traza?.(`segunda revisión: ${JSON.stringify(r.sacadas)}`)
     return limpia(r)
   } catch (e) {
     console.error('asistente', e instanceof Error ? e.message : 'error')
+    o.traza?.(`error: ${e instanceof Error ? e.message : ''}`)
     return limpia(N.pasarConAnush(ultimo.slice(0, 500)) as Revisada)
   }
 }
