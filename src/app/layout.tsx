@@ -1,3 +1,4 @@
+import { chatPrendido } from '@/lib/asistente/modelos'
 import { jsonLdScript } from '@/lib/json-ld'
 import type { Metadata, Viewport } from 'next'
 import { Fraunces, Inter } from 'next/font/google'
@@ -8,6 +9,7 @@ import { BackToTop } from '@/components/BackToTop'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { WhatsAppFloat } from '@/components/WhatsAppFloat'
+import { AsistenteChat } from '@/components/AsistenteChat'
 import { VipCallout } from '@/components/VipCallout'
 import { AnalyticsScript } from '@/components/AnalyticsScript'
 import { ClarityScript } from '@/components/ClarityScript'
@@ -316,6 +318,9 @@ export default async function RootLayout({
             <CartDrawer />
             <BackToTop />
             <WhatsAppFloat enabled={waEnabled} waUrl={waUrl} />
+            {chatPrendido(catalog.settings) && catalog.source !== 'snapshot' && (
+              <AsistenteChat enabled waUrl={waUrl} />
+            )}
             {catalog.source !== 'snapshot' && (
               <VipCallout
                 dropName={catalog.settings.drop_enabled !== 'false' ? (catalog.settings.drop_name ?? '').trim() : ''}

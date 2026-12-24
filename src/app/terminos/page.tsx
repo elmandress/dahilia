@@ -165,6 +165,13 @@ export default async function TerminosPage() {
             WhatsApp. Podés limitar los anuncios personalizados desde la configuración de anuncios de tu cuenta de
             Meta o bloquear las cookies de terceros en tu navegador.
           </p>
+          <p style={{ marginTop: 12 }}>
+            El asistente del chat es una inteligencia artificial, no una persona. Para contestarte, lo que
+            escribís ahí y la foto que mandes, si mandás una, se envían a Anthropic, la empresa que lo provee
+            (Estados Unidos). Este sitio no guarda la charla ni la foto: quedan en tu pantalla hasta que cerrás la
+            página. No escribas datos de pago ni documentos. Puede equivocarse: valen los precios y plazos de la
+            ficha de cada prenda y lo que te confirme Anush.
+          </p>
         </Block>
 
         <Block title="8. Propiedad intelectual">

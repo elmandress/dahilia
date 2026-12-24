@@ -391,6 +391,14 @@ export function Header({
                       width: 'clamp(110px, 32vw, 160px)',
                     }}
                   />
+                  {/* Buscar con una foto: la mira el asistente. Solo se ve si está prendido (globals.css, .ac-buscar). */}
+                  <label className="ac-buscar" title="Buscar con una foto">
+                    <Icon name="camera" size={20} color={dahila.wine600} />
+                    <input type="file" accept="image/*" aria-label="Buscar con una foto" onChange={(e) => {
+                      const f = e.target.files?.[0]; e.target.value = ''
+                      if (f) { window.dispatchEvent(new CustomEvent('dahila:foto', { detail: f })); closeSearch() }
+                    }} />
+                  </label>
                   <button type="button" onClick={closeSearch} style={{ ...iconBtn, padding: 2 }} aria-label="Cerrar búsqueda">
                     <Icon name="x" size={16}/>
                   </button>
