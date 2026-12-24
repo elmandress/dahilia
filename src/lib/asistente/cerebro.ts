@@ -1,6 +1,7 @@
 import * as N from './nucleo.mjs'
 import { costo } from './modelos'
 import * as P from './mesa.mjs'
+import { corregir } from './faltas.mjs'
 import type { Fila, Tienda, Vista } from './panel'
 
 // Una consulta de una clienta, de punta a punta: textos fijos → Claude → control
@@ -51,16 +52,19 @@ export async function contestar(tienda: object, M: Mensaje[], o: Opciones, { rut
     // El mensaje para Anush lo arma el programa con lo que ella eligió.
     return { respuesta: r.respuesta, prendas: fotos.map((f) => f.s), derivar: r.derivar, resumen: r.derivar && e ? `Quiero encargar: ${N.encargoTexto(e).join('. ')}.` : r.resumen, fotos: lanas.length && !foto && !N.muestraPrendas(M) ? [] : fotos, lanas, opciones: r.opciones ?? [], encargo: e && { prenda: e.prenda, idea: e.idea, lana: e.lana, colores: e.colores, talle: e.talle, medidas: e.medidas, detalles: e.detalles, texto: N.encargoTexto(e) }, ...(r.visto ? { visto: r.visto } : {}) }
   }
+  // Para entender qué busca se arreglan las faltas; la IA lee lo que ella escribió.
+  const suyo = M
+  M = suyo.map((m) => (m.de === 'ella' ? { ...m, t: corregir(m.t) } : m))
   const fija = N.sinClaude(E, M)
   if (fija && (!foto || fija.derivar)) return limpia(fija as Revisada)
   try {
-    const sistema = N.instruccionesClienta(E), charla = N.charla(M) + N.avisoTema(E, M) + N.avisoSaber(N.saberPara(E, M)) + N.avisoLanas(E, M) + N.avisoDonde(E) + (foto ? N.avisoFoto : '')
+    const sistema = N.instruccionesClienta(E), charla = N.charla(suyo) + N.avisoTema(E, M) + N.avisoSaber(N.saberPara(E, M)) + N.avisoLanas(E, M) + N.avisoDonde(E) + (foto ? N.avisoFoto : '')
     const revisar = (x: unknown) => N.revisarClienta(x, E, M, { conRevisor: true, foto: !!foto }) as unknown as Revisada
     let r = revisar(await claude(sistema, charla, o, foto))
     if (r.frenado) o.traza?.(`frenado: ${r.frenado} << ${r.dijo ?? ''}`)
     if (r.frenado) r = revisar(await claude(sistema, `${charla}\n\nTu respuesta anterior no salió: ${r.frenado}. Escribila de nuevo, con casilleros para precios, plazos y fechas.`, o, foto))
     if (r.frenado) o.traza?.(`frenado dos veces: ${r.frenado} << ${r.dijo ?? ''}`)
-    if (r.propio) r = N.aplicarRevisor(r, await claude(N.hojaRevisor(E), N.casoRevisor(M, r, E), o), M) as unknown as Revisada
+    if (N.paraRevisar(r)) r = N.aplicarRevisor(r, await claude(N.hojaRevisor(E), N.casoRevisor(M, r, E), o), M) as unknown as Revisada
     if (r.sacadas) o.traza?.(`segunda revisión: ${JSON.stringify(r.sacadas)}`)
     return limpia(r)
   } catch (e) {

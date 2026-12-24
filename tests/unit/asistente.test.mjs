@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { contestar } from '@/lib/asistente/cerebro'
 import { chatPrendido, modeloDelSitio } from '@/lib/asistente/modelos'
 import * as N from '@/lib/asistente/nucleo.mjs'
+import { corregir } from '@/lib/asistente/faltas.mjs'
 
 const prenda = (o) => ({ c: 'tops', m: 'Algodón 100%', pl: [2, 3], agotada: false, oculta: false, t: [], d: '', v: 'crudo', desc: 0, fotos: [{ u: '/f.jpg', v: 'crudo' }], et: '', f: '', ...o })
 const lana = (o) => ({ id: o.c, f: 'lana', fl: 'Lana', g: '', t: '', u: '', k: [{ n: 'Celeste', i: '/l.webp' }], o: [], i: '/l.webp', fav: false, p: { nada: 1, verano: 1, abrigo: 1, bolso: 1 }, ...o })
@@ -88,4 +89,22 @@ test('no confunde palabras con nombres de lanas, y puede repetir el tope que dij
   assert.equal(N.revisarClienta({ respuesta: 'Por menos de mil está el Chaleco.' }, E, ella('algo que no salga más de mil')).frenado, '')
   assert.ok(N.revisarClienta({ respuesta: 'Sale mil.' }, E, ella('algo que no salga más de mil')).frenado)
   assert.ok(N.revisarClienta({ respuesta: 'Por menos de mil está el Chaleco.' }, E, ella('hola')).frenado)
+})
+
+test('entiende aunque esté mal escrito', () => {
+  assert.equal(corregir('kiero un buso celeste q no pike'), 'quiero un buzo celeste que no pique')
+  assert.equal(corregir('tenes canpera o cardigam?'), 'tenes campera o cardigan?')
+  assert.equal(corregir('la cartera rosada, y cuanto demoran'), 'la cartera rosada, y cuanto demoran')
+  assert.equal(corregir('Karina quiere descuentos'), 'Karina quiere descuentos')
+})
+
+test('la segunda revisión no se gasta en frases que no afirman nada, y una marca sin cita no vale', () => {
+  assert.equal(N.paraRevisar({ propio: '¡Hola! ¿Buscás algo para vos o para regalar?' }), '')
+  assert.equal(N.paraRevisar({ propio: 'Anush te pasa precio y plazo por escrito antes de empezar.' }), '')
+  assert.ok(N.paraRevisar({ propio: 'Tiene bolsillos a los costados.' }))
+  assert.ok(N.paraRevisar({ propio: 'Anush te lo reserva gratis.' }))
+  const r = { respuesta: 'Es de algodón y es fresco. Tiene bolsillos.', propio: 'Es de algodón y es fresco. Tiene bolsillos.' }, M = ella('quiero ese')
+  assert.equal(N.aplicarRevisor(r, { mal: [{ n: 2, dice: 'Tiene bolsillos' }] }, M).respuesta, 'Es de algodón y es fresco.')
+  assert.equal(N.aplicarRevisor(r, { mal: [{ n: 1, dice: 'es de lana' }] }, M).respuesta, r.respuesta)
+  assert.equal(N.aplicarRevisor(r, 'nada', M).derivar, true)
 })

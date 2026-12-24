@@ -3,7 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCatalog } from '@/lib/catalog'
 import { getYarns } from '@/lib/lanas'
 import { tiendaPara } from '@/lib/asistente/tienda'
-import { contestar, type Mensaje } from '@/lib/asistente/cerebro'
+import { claude, contestar, type Mensaje } from '@/lib/asistente/cerebro'
+import * as N from '@/lib/asistente/nucleo.mjs'
+import casos from './casos.json'
 import { anotarGasto, hayTope, modeloDelSitio } from '@/lib/asistente/modelos'
 
 export const dynamic = 'force-dynamic'
@@ -18,6 +20,19 @@ export async function GET(req: NextRequest) {
   let foto: string | undefined
   if (/^\/media\/[\w/.-]+\.jpe?g$/.test(media)) foto = Buffer.from(await (await fetch(new URL(media, req.nextUrl.origin))).arrayBuffer()).toString('base64')
   let total = 0
+  const cual = q.get('rev') as 'malas' | 'buenas' | null
+  if (cual) {
+    const desde = Number(q.get('desde')) || 0, l = (casos as Record<string, string[][]>)[cual].slice(desde, desde + 25)
+    const o = { clave, modelo: modeloDelSitio(), gasto: (d: number) => { total += d; anotarGasto(d) } }
+    const f = await Promise.all(l.map(async ([p, a]) => {
+      const M: Mensaje[] = [{ de: 'ella', t: p }], r = N.revisarClienta({ respuesta: a }, E, M, { conRevisor: true }) as { frenado?: string; respuesta: string; propio?: string }
+      if (r.frenado) return `P | ${a} | ${r.frenado}`
+      if (!N.paraRevisar(r)) return `= | ${a} | sin revisar`
+      const j = await claude(N.hojaRevisor(E), N.casoRevisor(M, r, E), o).catch((e) => String(e)), x = N.aplicarRevisor(r, j, M)
+      return `${x.respuesta === r.respuesta ? '=' : 'R'} | ${a} | ${JSON.stringify(j)}`
+    }))
+    return new NextResponse(f.join('\n') + `\nUSD ${total.toFixed(5)}`, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } })
+  }
   const salida = await Promise.all(charlas.map(async (suyos) => {
     const M: Mensaje[] = [], vueltas: unknown[] = []
     for (const t of suyos) {

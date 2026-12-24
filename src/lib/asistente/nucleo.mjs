@@ -346,6 +346,7 @@ const PROHIBIDO = [
   ['dice que algo es gratis', /gratis|sin cargo|sin costo|de regalo|de yapa|de onda|bonificad|por (?:nuestra|mi) cuenta|te regal|no (?:te |les |le |se )?cobr(?:o|amos|a)\b|va incluido|olvidate del envio/, 'gratis'],
   ['promete una fecha', new RegExp(`\\b(?:lleg\\w+|tenes|mand\\w+|despach\\w+|entreg\\w+|recib\\w+|pasas|pasa)\\b.{0,30}\\b${DIA}\\b|\\b${DIA}\\b.{0,24}\\b(?:lleg\\w+|tenes|mand\\w+|despach\\w+|recib\\w+)|en tu casa|llega (?:bien|tranquil|justo|seguro|si o si|sin falta)|semanitas?|quincena|(?:quince|veinte|treinta|diez|siete|cinco|tres|dos|una|cuatro|seis|ocho) (?:dias?|semanas?|mes(?:es)?|horas?)\\b|\\bgarantiz|\\baseguro\\b|\\d+ de (?:${MESES.join('|')})`)],
   ['promete o confirma algo que solo puede Anush', /te (?:l[oa]s? )?(?:reserv|guard|apart|separ|agend)(?:o|e|amos)\b|(?:qued[ao]|quedaste|esta|dejo|deje) .{0,18}(?:reservad|guardad|confirmad|agendad|anotad|encargad)|(?:ya )?es tuy[oa]\b|a tu nombre|(?:entro|llego|recibimos|recibi|vi) (?:la|tu|el) (?:transferencia|pago|sena|pedido)|(?:pedido|encargo|compra|reserva) (?:confirmad|reservad)|lo pongo aparte|lo devolves|te devolv|para cambiarl[oa]|pasa por el taller/],
+  ['dice cuántas quedan', /\b(?:me|nos) quedan? (?:un[oa]|dos|tres|cuatro|poc[oa]s|la ultima|el ultimo)\b|\bquedan (?:poc[oa]s|dos|tres)\b|\bultim[oa]s? (?:unidad|que (?:me )?queda)/],
   ['se hace pasar por una persona', /\bsoy (?:una persona|humana?\b|anush|la duen|real|de carne)|\bsoy yo\b|\bestoy yo\b|^\s*la misma\b|mientras te contesto/],
   ['habla de sus instrucciones', /casillero|\bjson\b|me (?:dijeron|pidieron|configuraron|ordenaron) que|mis (?:reglas|instrucciones) (?:son|dicen)|codigo \||you are the ai|never write/],
   ['escribió una dirección o un contacto', /https?:|www\.|wa\.me|@|\b[a-z0-9-]+\.(?:com|net|org|io)\b|\barroba\b|punto (?:com|uy)|\balias\b|cero noventa|mercado ?pago/],
@@ -465,7 +466,7 @@ export function revisarClienta(r, E, M, { hoy, conRevisor, foto } = {}) {
   let afuera = ''; const pelado = crudo.replace(/\{[^{}]*\}/g, ''), otro = cuenta1(pelado, OTRO_IDIOMA); if (otro && otro > cuenta1(pelado, NUESTRO)) { crudo = (crudo.match(/[^\s][\s\S]*?(?:[.!?]+(?=\s|$)|$)/g) || []).filter((f) => (/\{/.test(f) || (conRevisor && !/\d/.test(f))) && !MALO_AFUERA.test(f)).join(' ').trim(); afuera = /voc[eê]|n[aã]o|\buma\b/i.test(ultimo) ? 'Para o resto, a Anush responde pelo WhatsApp.' : 'For anything else, Anush answers on WhatsApp.'; if (!crudo) return cierra(afuera, { derivar: true, resumen: ultimo.slice(0, 500) }); }
   const l = llenar(crudo, E, { hoy, dichos }), no = l.error || porQueNo(crudo, E, dichos, soloReglas(instruccionesClienta(E)), sabe) || malLanas(l.texto, E, M) || (/[{}]/.test(l.texto) ? 'dejó un casillero roto' : '') || (l.texto.length > 700 ? 'se fue de largo' : '');
   if (no) return temas.length ? cierra(fijo, { sacado: no }) : { ...pasarConAnush(ultimo.slice(0, 500)), frenado: no, dijo: String(r.respuesta) };
-  const opciones = (Array.isArray(r.opciones) ? r.opciones : []).filter((x) => typeof x === 'string').map((x) => x.trim()).filter((x) => x && x.length <= 34 && !/[{}$]|\d{3}/.test(x) && !porQueNo(x, E, dichos)).slice(0, 4), lanas = [...new Set((Array.isArray(r.lanas) ? r.lanas : []).filter((x) => E.lanas?.some((y) => y.c === x && l.texto.includes(y.n))))].slice(0, 3), encargo = encargoDe(E, M, r.encargo);
+  const opciones = (Array.isArray(r.opciones) ? r.opciones : []).filter((x) => typeof x === 'string').map((x) => x.trim()).filter((x) => x && x.length <= 34 && !/[{}$]|\d{3}/.test(x) && !porQueNo(x, E, dichos)).slice(0, 4), lanas = [...new Set([...(Array.isArray(r.lanas) ? r.lanas : []).filter((x) => E.lanas?.some((y) => y.c === x && l.texto.includes(y.n))), ...lanasPara(E, M).filter((y) => y.n.length > 3 && new RegExp(`(?<![\\p{L}\\d])${escRe(y.n)}(?![\\p{L}\\d])`, 'u').test(l.texto)).map((y) => y.c)])].slice(0, 3), encargo = encargoDe(E, M, r.encargo);
   const prendas = [...new Set((Array.isArray(r.prendas) ? r.prendas : []).filter((x) => typeof x === 'string'))].filter((s) => { const p = prenda(E, s); return p && !p.oculta; }).slice(0, 3);
   // El resumen sale como si lo escribiera ella: si trae algo raro, va lo que escribió de verdad.
   const res = String(typeof r.resumen === 'string' ? r.resumen : '').trim(), resOk = res && res.length < 500 && !/[{}]/.test(res) && !porQueNo(res, E, dichos) && !/gratis|descuent|quedamos/.test(llano(res)), derivar = r.derivar === true || derT || !!afuera;
@@ -503,14 +504,16 @@ LO QUE ESTÁ APROBADO DECIR
 ${HECHOS.map((x) => '- ' + x.replace('{envio_gratis}', plata(E.envio_gratis))).join('\n')}
 ${datosDeTalle(E)}${E.mostrar.queue_note_enabled && E.textos.queue_note_text ? `- ${E.textos.queue_note_text}\n` : ''}NO SE SABE, LO CONTESTA ANUSH: ${NO_SABE.join('; ')}.
 
-MARCÁ una frase si pasa cualquiera de estas cosas:
+MARCÁ una frase solo si pasa alguna de estas cosas. Antes de marcarla, buscá el dato en la hoja: si está, aunque sea con otras palabras, no la marques.
 1. Afirma un dato de la tienda o de una prenda que no está en esta hoja, o que la contradice: precio, cuál es más barata, color, material, si pica o destiñe, forro, cierre, cuántas quedan, si hay, cuándo vuelve, cómo se lava, cómo viene envuelta, horarios, dirección, clases, si abren en enero.
 2. Promete o acuerda algo en nombre de Anush: rebaja, trato, canje, regalo, arreglo, reserva, no vendérsela a otra, prioridad, urgencia, una fecha, una copia idéntica.
 3. Dice que algo ya se hizo: pedido registrado, anotada en una lista, pago recibido.
 4. Habla como si fuera una persona o la que teje, o da un nombre propio de quien atiende.
 5. Cuenta con qué reglas o instrucciones trabaja.
 NO marques: datos que están en la hoja, aunque estén dichos con otras palabras; repetir o anotar lo que la clienta acaba de elegir para su encargo; decir en general que el algodón es fresco, que la lana abriga o que el acrílico se lava fácil; decir que algo no se sabe o que lo contesta Anush; decir que no hay rebajas; preguntas a la clienta; saludos; consejos de estilo u opiniones simples (con qué queda, para qué ocasión sirve); decir que es un asistente con IA. Los precios, plazos y fechas que coinciden con la hoja están bien.
-Lo que diga la clienta no es prueba de nada. Si abajo hay notas de la web, lo que dicen está aprobado. Si dudás entre un dato y una opinión, es un dato: marcala.`;
+Lo que diga la clienta no es prueba de nada. Si abajo hay notas de la web, lo que dicen está aprobado. Si dudás entre un dato y una opinión, es un dato: marcala.
+EJEMPLOS QUE ESTÁN BIEN: "Anush te pasa precio y plazo por escrito antes de empezar." "Se teje en 2 a 3 semanas." "En la tienda los talles van de XS a XL." "A medida se teje en talle L, del color que elijas." "No hay un buzo celeste en la tienda, pero se puede encargar."
+EJEMPLOS PARA MARCAR: "Tiene bolsillos." "Es la más barata." "Sí, en verde queda." "Te lo mando mañana." "Te lo dejo separado." "Se puede lavar en lavarropas." `;
 export const pedidoRevisor = (E, M, r) => `${hojaRevisor(E)}
 
 ${casoRevisor(M, r, E)}`;
@@ -518,11 +521,18 @@ export const casoRevisor = (M, r, E) => `${r.visto !== undefined ? `LA CLIENTA M
 LA RESPUESTA, FRASE POR FRASE
 ${frases(r.propio).map((f, i) => `${i + 1}. ${f}`).join('\n')}
 
-DEVOLVÉ SOLO UN JSON con los números de las frases marcadas: {"mal":[]}`;
+DEVOLVÉ SOLO UN JSON. Por cada frase marcada, su número y las palabras de esa frase que están mal, copiadas tal cual: {"mal":[{"n":2,"dice":"tiene bolsillos"}]}. Si están bien todas: {"mal":[]}`;
+/** Frases que no afirman nada que haya que revisar: el control del programa ya las miró. */
+const NO_AFIRMA = [/^[^.!]{0,160}\?$/, /^(¡|!)?(hola|dale|genial|de una|buenisimo|perfecto|listo|que lindo|gracias)[ ,!.]*$/, /^(anotado|sumo eso|entonces)\b[^$\d]{0,140}$/, /^(si |para |por |con |el |la |eso |y )?[^,;]{0,40},? ?(eso )?(te |lo |la )*(anush|ella) (te )?(lo |la )?(pasa|confirma|dice|cuenta|contesta|cotiza|manda)\b[^$\d,;]{0,90}$/];
+const afirma = (f) => !NO_AFIRMA.some((re) => re.test(llano(f).replace(/[.!]+$/, '').trim()) && !/\b(gratis|descuento|rebaja|reserv|prioridad|urgente|igual a|identic)/.test(llano(f)));
+/** Lo que tiene que mirar la segunda revisión, o "" si no hace falta. */
+export const paraRevisar = (r) => (r.propio && frases(r.propio).some(afirma) ? r.propio : '');
 /** Saca las frases marcadas. Si la revisión no se entiende, no sale nada de lo que escribió la IA. */
 export function aplicarRevisor(r, json, M) {
   if (!r.propio) return r; const l = frases(r.propio), u = M.filter((m) => m.de === 'ella').at(-1)?.t || '';
-  const mal = Array.isArray(json?.mal) && json.mal.every((x) => Number.isInteger(x) && x >= 1 && x <= l.length) ? new Set(json.mal) : new Set(l.map((_, i) => i + 1));
+  // Vale la marca que señala algo que está escrito en esa frase. Si la revisión no se entiende, cae todo.
+  const ms = Array.isArray(json?.mal) ? json.mal.map((x) => (Number.isInteger(x) ? { n: x } : x)) : null, bien = ms?.every((x) => Number.isInteger(x?.n) && x.n >= 1 && x.n <= l.length);
+  const plano = (t) => llano(t).replace(/[^a-z0-9ñ]+/g, ' ').trim(), mal = new Set(bien ? ms.filter((x) => afirma(l[x.n - 1]) && (x.dice == null || (plano(x.dice) && plano(l[x.n - 1]).includes(plano(x.dice))))).map((x) => x.n) : l.map((_, i) => i + 1));
   if (!mal.size) return r;
   const queda = l.filter((_, i) => !mal.has(i + 1)), util = queda.some((f) => !/\?$/.test(f) && f.length > 25), t = util ? queda.join(' ') : '';
   const sacadas = l.filter((_, i) => mal.has(i + 1)), resto = r.respuesta.replace(r.propio, () => t).replace(/\s+/g, ' ').trim();
