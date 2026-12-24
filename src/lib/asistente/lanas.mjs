@@ -134,10 +134,12 @@ export function fibraDe(m) {
   const ac = /acril/.test(t), al = /algodon|hilo/.test(t), la = /\blana\b/.test(t.replace(/lana acrilica/g, '')); if (la && ac) return 'mitad_lana'; if (la) return /merino/.test(t) ? 'merino' : 'lana'; if (al && ac && /algodon/.test(t)) return 'algodon_acrilico'; if (ac) return 'acrilico'; if (/mercerizad/.test(t)) return 'mercerizado'; return al ? 'algodon' : '';
 }
 
+/** El nombre entero, no un pedazo de otra palabra: «abriga» no es la lana Riga. */
+const esta = (f, n) => ` ${llano(f).replace(/[^a-z0-9ñ]+/g, ' ')} `.includes(` ${llano(n).replace(/[^a-z0-9ñ]+/g, ' ').trim()} `);
 /** Control del programa sobre lo que escribió la IA: por qué no puede salir, o "". */
 export function lanasMal(texto, lanas = []) {
   const F = String(texto).split(/(?<=[.!?])\s+/), ok = new Set(lanas.map((o) => o.i));
-  for (const f of F) for (const o of nombradas('lana ' + f).concat(lanas.filter((x) => llano(f).includes(llano(x.n))))) {
+  for (const f of F) for (const o of nombradas('lana ' + f).concat(lanas.filter((x) => esta(f, x.n)))) {
     const t = llano(f), P = FIBRAS[o.p].pica; if (/\bno (es|va|sirve|lleva|tiene|la)\b|\bsi (te|sos|tenes)\b/.test(t) && !/no (te )?pica/.test(t)) continue;
     if (lanas.length && !ok.has(o.i)) return `recomienda ${o.n}, que no estaba en la lista`;
     if (/no (te )?(va a )?pica|cero picazon|no irrita/.test(t) && P !== 'no' && !(o.p === 'merino' && /en general|casi|suele/.test(t))) return `dice que ${o.n} no pica y no se puede asegurar`;

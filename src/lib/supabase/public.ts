@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { fetchBase } from '@/lib/vista-previa'
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/env'
 
 // Cliente de solo lectura para páginas públicas (home, /tienda, categorías,
@@ -18,5 +19,6 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/env'
 export function createClient() {
   return createSupabaseClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: { persistSession: false },
+    global: { fetch: fetchBase },
   })
 }

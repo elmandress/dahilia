@@ -81,3 +81,11 @@ test('se apaga desde el panel, desde el servidor o sin clave', () => {
   assert.equal(modeloDelSitio(), 'claude-haiku-5-5')
   process.env = antes
 })
+
+test('no confunde palabras con nombres de lanas, y puede repetir el tope que dijo ella', () => {
+  const con = { ...E, lanas: [lana({ c: 'riga', n: 'Riga' }), lana({ c: 'milano', n: 'Milano' })] }
+  assert.equal(N.revisarClienta({ respuesta: 'El algodón es fresco y no pica, y la lana abriga más. ¿Para qué prenda es?' }, con, ella('¿Qué lana me conviene?')).frenado, '')
+  assert.equal(N.revisarClienta({ respuesta: 'Por menos de mil está el Chaleco.' }, E, ella('algo que no salga más de mil')).frenado, '')
+  assert.ok(N.revisarClienta({ respuesta: 'Sale mil.' }, E, ella('algo que no salga más de mil')).frenado)
+  assert.ok(N.revisarClienta({ respuesta: 'Por menos de mil está el Chaleco.' }, E, ella('hola')).frenado)
+})

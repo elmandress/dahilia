@@ -1,5 +1,6 @@
 import 'server-only'
 import { createClient as createSupabaseClient, type SupabaseClient } from '@supabase/supabase-js'
+import { fetchBase } from '@/lib/vista-previa'
 import { SUPABASE_URL } from '@/lib/env'
 
 /**
@@ -35,6 +36,7 @@ export function createAdminClient(): SupabaseClient | null {
   if (cached) return cached
   cached = createSupabaseClient(SUPABASE_URL, key, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: fetchBase },
   })
   return cached
 }

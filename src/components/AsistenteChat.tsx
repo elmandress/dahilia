@@ -7,9 +7,8 @@ import { waLink } from '@/lib/whatsapp'
 import { achicarFoto, fotoDelChat } from '@/lib/achicar-foto'
 import Foto from './ui/Foto'
 import { Icon } from './ui/Primitives'
-import { globoDe } from '@/lib/personaje/globos'
 import { usePantallaVisible } from '@/lib/use-pantalla-visible'
-import { AsistenteBoton, AsistenteCara, type EstadoAsistente, type Globo, type UltimaRespuesta } from './AsistenteBoton'
+import { AsistenteBoton, AsistenteCara } from './AsistenteBoton'
 import type { FotoElegida, LanaElegida, Respuesta } from '@/lib/asistente/cerebro'
 
 type Msj = { de: 'ella' | 'ia'; t: string; fotos?: FotoElegida[]; lanas?: LanaElegida[]; opciones?: string[]; encargo?: Respuesta['encargo']; derivar?: boolean; resumen?: string; foto?: string; visto?: string }
@@ -27,11 +26,9 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
   const [abierto, setAbierto] = useState(false)
   const [msjs, setMsjs] = useState<Msj[]>([HOLA])
   const [texto, setTexto] = useState('')
-  const [estado, setEstado] = useState<EstadoAsistente>('reposo')
-  const [ultima, setUltima] = useState<UltimaRespuesta | null>(null)
+  const [espera, setEspera] = useState(false)
   const [foto, setFoto] = useState<{ url: string; datos: string; archivo: File } | null>(null), [aviso, setAviso] = useState('')
   const charla = useRef<HTMLDivElement>(null), elegir = useRef<HTMLInputElement>(null)
-  const espera = estado === 'piensa'
   const cerrar = useCallback(() => setAbierto(false), [])
   usePantallaVisible(abierto)
   // La charla queda parada en su última pregunta: así la respuesta se lee desde el principio y no desde el final.
@@ -61,20 +58,6 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
     window.addEventListener('dahila:preguntar', oir); window.addEventListener('dahila:foto', mirar)
     return () => { document.documentElement.removeAttribute('data-asistente'); window.removeEventListener('dahila:preguntar', oir); window.removeEventListener('dahila:foto', mirar) }
   }, [enabled])
-  // Lo que muestra el personaje sin que le pregunten: una vez por tipo de página, sin IA.
-  const [globo, setGlobo] = useState<Globo | null>(null)
-  useEffect(() => {
-    if (!enabled || !(ruta === '/' || ruta === '/encargo' || /^\/tienda\/[a-z0-9-]+$/.test(ruta))) return
-    const corta = new AbortController()
-    fetch(`/api/asistente?ruta=${encodeURIComponent(ruta)}`, { signal: corta.signal }).then((r) => r.json()).then((j) => {
-      const d = j.globo
-      if (!d) return
-      // En /encargo, tocar una lana la deja elegida en el formulario.
-      if (d.porUso) for (const k of Object.keys(d.porUso)) d.porUso[k] = d.porUso[k].map((l: { id: string }) => ({ ...l, al: () => { window.dispatchEvent(new CustomEvent('dahila:lana', { detail: l.id })) } }))
-      setGlobo(globoDe(d) as Globo | null)
-    }).catch(() => {})
-    return () => { corta.abort(); setGlobo(null) }
-  }, [ruta, enabled])
   if (!enabled || ruta.startsWith('/admin') || ruta === '/carrito') return null
 
   async function preguntar(charla: Msj[], t: string, datos?: string): Promise<Msj> {
@@ -91,12 +74,11 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
     const F = suelta ?? foto, t = que.trim() || (F ? 'Busco algo como lo de esta foto.' : '')
     if (!t || espera) return
     const van: Msj[] = [...msjs, { de: 'ella', t, foto: F?.url }]
-    setMsjs(van); setTexto(''); setFoto(null); setAviso(''); setEstado('piensa')
+    setMsjs(van); setTexto(''); setFoto(null); setAviso(''); setEspera(true)
     if (F) fotoDelChat.archivo = F.archivo
     const r = await preguntar(van, t, F?.datos)
     // Lo que se vio queda anotado en el mensaje de ella: la foto no se vuelve a mandar.
-    setMsjs((m) => [...m.slice(0, -1), { ...m[m.length - 1], visto: r.visto }, r]); setEstado(r.fotos?.length || r.lanas?.length ? 'encontro' : r.derivar ? 'nosabe' : 'reposo')
-    setUltima({ tipo: r.derivar ? 'no_lo_se' : 'contesta', productos: [...(r.fotos?.map((f) => f.s) ?? []), ...(r.lanas?.map((l) => l.id) ?? [])], dijo: t })
+    setMsjs((m) => [...m.slice(0, -1), { ...m[m.length - 1], visto: r.visto }, r]); setEspera(false)
   }
   /** Lleva al formulario de encargos con lo elegido ya puesto. */
   function alFormulario(e: NonNullable<Msj['encargo']>) {
@@ -115,12 +97,12 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
 
   const opciones = espera ? [] : msjs.length === 1 ? arranque(ruta).opciones : msjs.at(-1)?.opciones ?? []
   return (<>
-    <AsistenteBoton abierto={abierto} estado={estado} ultima={ultima} globo={globo} ir={(h) => router.push(h)} onClick={() => setAbierto((a) => !a)} />
+    <AsistenteBoton abierto={abierto} ruta={ruta} onClick={() => setAbierto((a) => !a)} />
     {abierto && <div className="asistente-fondo" onClick={cerrar} />}
-    {abierto && <section aria-label="Asistente de la tienda" className="asistente-chat" data-clarity-mask="true">
+    {abierto && <section aria-label="Ayuda de Dahila, con IA" className="asistente-chat" data-clarity-mask="true">
       <header className="ac-cabeza">
-        <AsistenteCara estado={estado} />
-        <div className="ac-titulo"><b>Asistente de Dahila</b><span>Es una IA, no Anush</span></div>
+        <AsistenteCara lado={44} />
+        <div className="ac-titulo"><b>Ayuda de Dahila</b><span>Te contesta una IA, no Anush</span></div>
         <button type="button" className="ac-cerrar" onClick={cerrar}>Cerrar</button>
       </header>
       <div aria-live="polite" className="ac-charla" ref={charla}>
@@ -182,7 +164,7 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
       <form className="ac-pie" onSubmit={(e) => { e.preventDefault(); decir(texto) }}>
         <button type="button" className="ac-camara" aria-label="Mandar una foto" disabled={espera} onClick={() => elegir.current?.click()}><Icon name="camera" size={24} /></button>
         <input ref={elegir} type="file" accept="image/*" hidden aria-label="Elegir una foto" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; setAviso(''); try { setFoto({ ...(await achicarFoto(f)), archivo: f }) } catch { setAviso('Esa foto no la pude abrir. Probá con otra.') } }} />
-        <input value={texto} onChange={(e) => { setTexto(e.target.value); if (!espera) setEstado(e.target.value ? 'escucha' : 'reposo') }} maxLength={500} aria-label="Tu consulta" placeholder={foto ? '¿Qué te gusta de esta?' : 'Escribí tu consulta'} autoComplete="off" enterKeyHint="send" />
+        <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={500} aria-label="Tu consulta" placeholder={foto ? '¿Qué te gusta de esta?' : 'Escribí tu consulta'} autoComplete="off" enterKeyHint="send" />
         <button type="submit" className="ac-boton" disabled={espera || (!texto.trim() && !foto)}>Enviar</button>
       </form>
       <p className="ac-nota">Puede equivocarse: vale la ficha y lo que confirme Anush. <Link href="/terminos">Tus datos</Link></p>

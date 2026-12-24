@@ -5,20 +5,11 @@ import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 import { getYarns } from '@/lib/lanas'
 import { unstable_cache } from 'next/cache'
 import { tiendaPara } from '@/lib/asistente/tienda'
-import { datosGlobo } from '@/lib/asistente/nucleo.mjs'
 import { contestar, type Mensaje } from '@/lib/asistente/cerebro'
 import { anotarGasto, chatPrendido, hayTope, modeloDelSitio } from '@/lib/asistente/modelos'
 
 // Las lanas cambian poco y son muchas: una lectura por hora alcanza.
 const lanas = unstable_cache(() => getYarns(), ['asistente-lanas'], { revalidate: 3600 })
-
-// GET /api/asistente?ruta=/encargo: qué muestra el personaje en esa página. No usa la IA ni gasta.
-export async function GET(req: NextRequest) {
-  const ruta = req.nextUrl.searchParams.get('ruta') ?? '', catalogo = await getCatalog()
-  if (!chatPrendido(catalogo.settings)) return NextResponse.json({ ok: false }, { status: 404 })
-  const globo = /^\/[\w/-]{0,120}$/.test(ruta) && catalogo.source !== 'snapshot' ? datosGlobo(tiendaPara(catalogo, await lanas()), ruta) : null
-  return NextResponse.json({ ok: true, globo }, { headers: { 'cache-control': 'public, max-age=300, s-maxage=600' } })
-}
 
 // POST /api/asistente { charla: [{ de: 'ella' | 'ia', t }] }
 // Los interruptores están en lib/asistente/modelos.ts.

@@ -1141,17 +1141,22 @@ textarea.dh-campo { line-height: 1.5; }
 }
 
 /* ============================================================
-   Asistente con IA (AsistenteChat). El botón va abajo a la izquierda: a la
-   derecha están WhatsApp y "volver arriba". No tapa nada: en el celular se
-   corre arriba de las barras fijas, y se esconde mientras está el cartel de
-   la lista privada, que usa la misma esquina.
+   Ayuda con IA (AsistenteChat). El botón (.ac-lanza, AsistenteBoton) va abajo
+   a la izquierda, del mismo tamaño que el de WhatsApp, que está a la derecha.
+   En el celular se esconde mientras está el cartel de la lista privada, y en
+   la ficha va arriba de la barra de compra.
    ============================================================ */
-/* El personaje (.pj, lib/personaje/esquina.js) va abajo a la izquierda: a la derecha están el WhatsApp y «subir». */
+.ac-lanza { position: fixed; left: max(20px, env(safe-area-inset-left)); bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); z-index: 40; width: 56px; height: 56px; padding: 0; border: 1px solid rgba(143, 59, 83, .28); border-radius: 50%; background: #fff; box-shadow: 0 4px 16px -4px rgba(31, 26, 27, .28); color: #1F1A1B; font-family: var(--font-sans); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ac-lanza:focus-visible { outline: 3px solid #8F3B53; outline-offset: 2px; }
+.ac-ovillo { display: block; flex: none; border-radius: 50%; background: url("/pj/marana-foto.webp") 50% 58% / 118% no-repeat; }
+.ac-ia { position: absolute; right: -4px; top: -4px; min-width: 22px; padding: 0 5px; border: 2px solid #fff; border-radius: 999px; background: #8F3B53; color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.ac-cartel { position: absolute; left: calc(100% + 10px); top: 50%; padding: 8px 14px; border-radius: 999px; background: #fff; box-shadow: 0 4px 16px -4px rgba(31, 26, 27, .28); font-size: 15px; line-height: 1.3; white-space: nowrap; transform: translateY(-50%); animation: ac-aparece .3s ease; }
+@keyframes ac-aparece { from { opacity: 0; } }
 .asistente-chat {
-  position: fixed; left: 158px; bottom: 16px; z-index: 60; color: #1F1A1B; font-family: var(--font-sans); font-size: 16px; line-height: 1.45;
-  width: min(420px, calc(100vw - 186px)); height: min(700px, calc(100dvh - 32px));
+  position: fixed; left: 20px; bottom: 94px; z-index: 60; color: #1F1A1B; font-family: var(--font-sans); font-size: 16px; line-height: 1.45;
+  width: min(390px, calc(100vw - 40px)); height: min(620px, calc(100dvh - 114px));
   display: flex; flex-direction: column; overflow: hidden;
-  background: #FFFBF2; border-radius: 22px; box-shadow: 0 24px 70px -20px rgba(31, 26, 27, 0.5);
+  background: #FFFBF2; border: 1px solid rgba(31, 26, 27, .1); border-radius: 18px; box-shadow: 0 18px 50px -20px rgba(31, 26, 27, .4);
 }
 .asistente-chat button, .asistente-chat a { -webkit-tap-highlight-color: transparent; }
 .asistente-chat :focus-visible { outline: 3px solid #8F3B53; outline-offset: 2px; }
@@ -1196,11 +1201,14 @@ textarea.dh-campo { line-height: 1.5; }
 /* Los botones de /encargo que abren el chat: están solo si el asistente está prendido. */
 .ac-invita { display: none; }
 html[data-asistente] .ac-invita { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 14px; padding: 8px 16px; border: 1px solid #8F3B53; border-radius: 999px; background: #FDF2F4; color: #8F3B53; font: inherit; font-size: 15px; line-height: 1.25; text-align: left; cursor: pointer; }
-.pj { z-index: 44 !important; }
-body:has(.asistente-chat) .pj { z-index: 60 !important; }
-/* El cartel de la lista usa la misma esquina: en la compu va arriba del ovillo; en el
-   celular el ovillo se corre hasta que lo cierran (op.cede en AsistenteBoton). */
-@media (min-width: 721px) { html[data-asistente] body:not(:has(.pj.ido)) .vip-callout { bottom: 164px !important; } }
+/* El cartel de la lista usa la misma esquina: en la compu va arriba del botón, en el celular el botón espera a que lo cierren. */
+@media (min-width: 721px) { body:has(.ac-lanza) .vip-callout { bottom: 98px !important; } }
+@media (max-width: 720px) {
+  body:has(.vip-callout) .ac-lanza { display: none; }
+  body:has(.pdp-sticky-bar.is-visible) .ac-lanza { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
+  /* En estas páginas taparía botones para mandar; /encargo tiene los suyos para abrir el chat. */
+  .ac-lanza[data-ruta="/encargo"], .ac-lanza[data-ruta="/regalo"] { display: none; }
+}
 body:has(.asistente-chat) .vip-callout { display: none; }
 .ac-buscar { display: none; position: relative; flex: none; place-items: center; width: 40px; height: 40px; cursor: pointer; }
 html[data-asistente] .ac-buscar { display: grid; }
@@ -1215,9 +1223,9 @@ html[data-asistente] .ac-buscar { display: grid; }
   .asistente-chat { left: 0; bottom: auto; width: 100%; border-radius: 22px 22px 0 0; animation: ac-sube .28s var(--ease, ease-out);
     top: calc(var(--vv-arriba, 0px) + 60px); height: calc(var(--vv-alto, 100dvh) - 60px); }
   html[data-teclado] .asistente-chat { top: var(--vv-arriba, 0px); height: var(--vv-alto, 100dvh); border-radius: 0; }
-  html[data-teclado]   html[data-teclado] .ac-cabeza { padding-block: 4px; }
+  html[data-teclado] .ac-cabeza { padding-block: 4px; }
   html[data-teclado] .ac-pie { padding-bottom: 10px; }
-  body:has(.asistente-chat) .pj { display: none; }
+  body:has(.asistente-chat) .ac-lanza { display: none; }
 }
 @keyframes ac-sube { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .asistente-chat { animation: none; } }

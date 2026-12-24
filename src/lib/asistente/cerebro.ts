@@ -14,9 +14,9 @@ export type LanaElegida = { id: string; nombre: string; foto: string; color: str
 export type Encargo = { prenda: string; idea: string; lana: string; colores: string[]; talle: string; medidas: string; detalles: string }
 export type Respuesta = { respuesta: string; prendas: string[]; derivar: boolean; resumen: string; fotos: FotoElegida[]; lanas: LanaElegida[]; opciones: string[]; encargo: (Encargo & { texto: string[] }) | null; visto?: string }
 type Revisada = { respuesta: string; prendas: string[]; derivar: boolean; resumen: string; visto?: string; frenado?: string; propio?: string; dijo?: string; sacadas?: unknown; lanas?: string[]; opciones?: string[]; encargo?: (Encargo & { nombre: string; lanaNombre: string }) | null }
-export type Opciones = { clave: string; modelo: string; pedir?: typeof fetch; gasto?: (dolares: number) => void; /** Para las pruebas: por qué el control no dejó pasar algo. La web no lo usa. */ traza?: (motivo: string) => void }
+export type Opciones = { clave: string; modelo: string; pedir?: typeof fetch; gasto?: (dolares: number) => void; esfuerzo?: 'low' | 'medium'; /** Para las pruebas: por qué el control no dejó pasar algo. La web no lo usa. */ traza?: (motivo: string) => void }
 
-export async function claude(sistema: string, texto: string, { clave, modelo, pedir = fetch, gasto }: Opciones, foto?: string) {
+export async function claude(sistema: string, texto: string, { clave, modelo, pedir = fetch, gasto, esfuerzo = 'low' }: Opciones, foto?: string) {
   // ASISTENTE_URL solo la usa la copia local, para contestar con una IA de muestra.
   const r = await pedir(`${process.env.ASISTENTE_URL || 'https://api.anthropic.com'}/v1/messages`, {
     method: 'POST',
@@ -26,7 +26,7 @@ export async function claude(sistema: string, texto: string, { clave, modelo, pe
       // Estos modelos piensan antes de contestar y eso también cuenta: con poco
       // esfuerzo alcanza para esto, y el tope queda holgado para que no se corte.
       max_tokens: 4000,
-      output_config: { effort: 'low' },
+      output_config: { effort: esfuerzo },
       // La hoja de la tienda queda guardada: releerla sale mucho menos.
       system: [{ type: 'text', text: sistema, cache_control: { type: 'ephemeral' } }],
       messages: [{ role: 'user', content: foto ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: foto } }, { type: 'text', text: texto }] : texto }],

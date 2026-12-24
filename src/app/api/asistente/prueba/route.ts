@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
     for (const t of suyos) {
       const pasos: string[] = [], antes = Date.now()
       M.push({ de: 'ella', t })
-      const r = await contestar(E, M, { clave, modelo: modeloDelSitio(), gasto: (d) => { total += d; anotarGasto(d) }, traza: (m) => pasos.push(m) }, { ruta, foto })
+      const r = await contestar(E, M, { clave, modelo: modeloDelSitio(), esfuerzo: q.get('e') === 'm' ? 'medium' : 'low', gasto: (d) => { total += d; anotarGasto(d) }, traza: (m) => pasos.push(m) }, { ruta, foto })
       M.push({ de: 'ia', t: r.respuesta, p: r.prendas })
       vueltas.push([t, r.respuesta, r.prendas.join(' '), r.lanas.map((l) => l.id).join(' '), r.derivar ? 'ANUSH' : '', r.encargo?.texto?.join(' | ') ?? '', pasos.join(' // '), `${Date.now() - antes}ms`, r.visto ?? ''].filter(Boolean))
     }
