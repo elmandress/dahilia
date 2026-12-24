@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from '@/components/ui/Foto'
 import { dahila, Icon } from '@/components/ui/Primitives'
 import { BLUR_DATA_URL, formatPrice } from '@/lib/types'
+import { fotoDelChat } from '@/lib/achicar-foto'
 import { FIBERS, FIBER_INFO, esFavorita, grosorDe, ordenarLanas, temporadaDe, usoDePrenda, yarnExtraCost, type Fiber, type Yarn } from '@/lib/lanas'
 import { prepareImageForUpload } from '@/lib/media'
 import { waLink } from '@/lib/whatsapp'
@@ -47,6 +48,9 @@ export interface PrendaArmador {
 }
 
 export interface EncargoEnviado { code: string | null; name: string; email: string; fotosFallidas: number }
+
+/** Abre el chat de la tienda con esta pregunta. El botón solo se ve si el asistente está prendido (globals.css, .ac-invita). */
+const preguntar = (que: string) => window.dispatchEvent(new CustomEvent('dahila:preguntar', { detail: que }))
 
 const TALLES = ['XS', 'S', 'M', 'L', 'XL']
 const MAX_COLORES = 3
@@ -120,7 +124,9 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
 }) {
   const search = useSyncExternalStore(noSubscribe, readSearch, () => '')
   const hoy = useSyncExternalStore(noSubscribe, hoyClave, sinFecha)
-  const params = new URLSearchParams(search)
+  // El asistente puede dejar el formulario armado con lo que se eligió charlando.
+  const [armado, setArmado] = useState<string | null>(null)
+  const params = new URLSearchParams(armado ?? search)
   const ideaUrl = (params.get('idea') ?? '').replace(/\s+/g, ' ').trim().slice(0, 80)
 
   const [prendaSel, setPrenda] = useState<string | null>(null)
@@ -134,9 +140,21 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
   const [otroColor, setOtroColor] = useState('')
   const [talleSel, setTalle] = useState<string | null>(null)
   // Desde la ficha llega ?talle=M: ya marcado.
-  const talle = talleSel ?? (TALLES.includes(params.get('talle') ?? '') ? params.get('talle')! : '')
-  const [medidas, setMedidas] = useState('')
-  const [notas, setNotas] = useState('')
+  const talle = talleSel ?? ([...TALLES, 'medida'].includes(params.get('talle') ?? '') ? params.get('talle')! : '')
+  const [medidasSel, setMedidas] = useState<string | null>(null)
+  const medidas = medidasSel ?? (params.get('medidas') ?? '').slice(0, 200)
+  const [notasSel, setNotas] = useState<string | null>(null)
+  const notas = notasSel ?? (params.get('detalles') ?? '').slice(0, 300)
+  useEffect(() => {
+    const llenar = (e: Event) => {
+      setArmado((e as CustomEvent<string>).detail)
+      setPrenda(null); setIdea(null); setLana(null); setFibra(null); setColores(null); setTalle(null); setMedidas(null); setNotas(null)
+      document.getElementById('armar')?.scrollIntoView({ behavior: 'smooth' })
+    }
+    const unaLana = (e: Event) => { setLana((e as CustomEvent<string>).detail); setColores([]); setFibra(null); document.getElementById('armar')?.scrollIntoView({ behavior: 'smooth' }) }
+    window.addEventListener('dahila:encargo', llenar); window.addEventListener('dahila:lana', unaLana)
+    return () => { window.removeEventListener('dahila:encargo', llenar); window.removeEventListener('dahila:lana', unaLana) }
+  }, [])
   const [fotos, setFotos] = useState<{ file: File; url: string }[]>([])
   const [fotoError, setFotoError] = useState<string | null>(null)
   const [canal, setCanal] = useState<'whatsapp' | 'web'>('whatsapp')
@@ -196,7 +214,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
     : prev.length >= MAX_COLORES ? prev : [...prev, c] })
   const elegirLana = (id: string) => { setLana(id); setColores([]) }
 
-  const sumarFotos = async (lista: FileList | null) => {
+  const sumarFotos = async (lista: FileList | File[] | null) => {
     if (!lista) return
     setFotoError(null)
     const nuevas: { file: File; url: string }[] = []
@@ -210,6 +228,16 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
     }
     setFotos((prev) => [...prev, ...nuevas].slice(0, MAX_FOTOS))
   }
+
+  // La foto que mandó en el chat viene con ella al formulario.
+  const traerFoto = useRef(async () => {})
+  useEffect(() => { traerFoto.current = async () => { const f = fotoDelChat.archivo; if (f) { fotoDelChat.archivo = null; await sumarFotos([f]) } } })
+  useEffect(() => {
+    const traer = () => { void traerFoto.current() }
+    if (window.location.search) traer()
+    window.addEventListener('dahila:encargo', traer)
+    return () => window.removeEventListener('dahila:encargo', traer)
+  }, [])
 
   const tieneQue = Boolean(prenda || idea.trim())
   const tieneTalle = Boolean(talle || medidas.trim())
@@ -306,6 +334,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
       {/* Prenda */}
       <div>
         <h3 style={paso}><span style={num}>{numero()}</span>¿Qué querés que te teja?</h3>
+        <button type="button" className="ac-invita" onClick={() => preguntar('Quiero encargar algo a medida, ¿me ayudás a armarlo?')}>Prefiero armarlo charlando con el asistente</button>
         <label htmlFor="armar-prenda" className="sr-only">Prenda</label>
         <select id="armar-prenda" value={prendaSlug} onChange={(e) => setPrenda(e.target.value)} style={input}>
           <option value="">Elegí una prenda de la tienda…</option>
@@ -379,6 +408,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, soloWhatsApp = fals
       {lanasPrenda.length > 0 && (
         <div>
           <h3 style={paso}><span style={num}>{numero()}</span>Elegí la lana <span style={nota}>opcional</span></h3>
+          <button type="button" className="ac-invita" onClick={() => preguntar(prenda ? `¿Qué lana me conviene para ${prenda.name}?` : idea.trim() ? `¿Qué lana me conviene para esto: ${idea.trim().slice(0, 200)}?` : '¿Qué lana me conviene?')}>No sé cuál, que me recomiende el asistente</button>
           {fibras.length > 1 && (
             <div ref={rielTipos} role="tablist" aria-label="Tipo de lana" style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 8, marginBottom: 4 }}>
               {fibras.map((f) => (

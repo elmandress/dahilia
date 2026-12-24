@@ -1,0 +1,1193 @@
+[
+{
+"id": "subir-prenda",
+"q": "¿Cómo subo una prenda?",
+"p": [
+"subir",
+"cargar",
+"nueva prenda",
+"agregar producto",
+"prenda nueva",
+"publicar prenda",
+"subo",
+"suvir",
+"producto nuevo",
+"poner algo a la venta",
+"cargar tejido"
+],
+"link": "/admin/productos/nuevo",
+"boton": "Abrir Nueva prenda",
+"pasos": [
+"En Productos tocá \"Nuevo producto\".",
+"Poné el \"Nombre *\" y subí las fotos en \"Fotos y videos\". Marcá con ★ la principal.",
+"En \"Talles\" tocá \"+ Agregar talla\" por cada talle.",
+"Cargá el \"Precio base (UYU)\" y elegí la \"Categoría\".",
+"En \"Detalles\" poné el plazo, o tildá \"En stock — se envía sin espera\".",
+"En \"Estado\" dejá Borrador para revisarla, o Activo para que se vea.",
+"Tocá \"Guardar producto\"."
+],
+"ojo": "Esperá a que terminen de subir las fotos antes de guardar. Nada se guarda solo en esta pantalla. Los videos suben, pero la ficha muestra solo fotos."
+},
+{
+"id": "cambiar-precio-una",
+"q": "¿Cómo cambio el precio de una prenda?",
+"p": [
+"precio",
+"presio",
+"cambiar precio",
+"aumentar",
+"subir precio",
+"bajar precio",
+"cuanto sale",
+"modificar precio",
+"actualizar precio"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos buscá la prenda y tocá el lápiz \"Editar\".",
+"Andá a \"Precio base (UYU)\", en Información.",
+"Escribí el precio en pesos, sin centavos.",
+"Fijate en \"Talles y precios\" si algún talle tiene su propio precio: ese manda sobre el base.",
+"Tocá \"Guardar cambios\"."
+],
+"ojo": "Si el precio es menor a $ 100 o cambia más de la mitad, te pide confirmar."
+},
+{
+"id": "cambiar-precio-varias",
+"q": "¿Cómo cambio el precio de varias prendas juntas?",
+"p": [
+"varios precios",
+"todos los precios",
+"aumento general",
+"subir todo",
+"porcentaje",
+"lote",
+"editar precios",
+"inflacion",
+"subir un 10",
+"precios juntos"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos tocá \"Editar precios\".",
+"Marcá las prendas que querés cambiar.",
+"Elegí la operación: \"Subir %\", \"Bajar %\", \"Sumar $\", \"Restar $\" o \"Fijar en $\".",
+"Escribí el número y tocá \"Aplicar a las marcadas\".",
+"Revisá los precios nuevos en la tabla.",
+"Tocá \"Guardar cambios (N)\". Si te arrepentís antes, \"Descartar\"."
+],
+"ojo": "Hasta que no guardás no cambia nada. Los porcentajes redondean a la decena. Las prendas solo a medida no aparecen."
+},
+{
+"id": "precio-por-talle",
+"q": "¿Cómo pongo un precio distinto por talle?",
+"p": [
+"precio por talle",
+"talle mas caro",
+"xl mas caro",
+"talla",
+"taye",
+"precio xl",
+"cada talle",
+"mismo precio talles"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos tocá \"Editar\" en la prenda.",
+"Arriba tocá \"Talles y precios\".",
+"Escribí el precio al lado de cada talle. Vacío usa el precio base.",
+"Si querés todos iguales, usá \"Mismo precio para todos los talles\" y \"Poner en todos\".",
+"Tocá \"Guardar cambios\"."
+],
+"ojo": "Cambiarle el nombre a un talle borra el viejo y crea otro."
+},
+{
+"id": "descuento-prenda",
+"q": "¿Cómo pongo o saco un descuento en una prenda?",
+"p": [
+"descuento",
+"oferta",
+"rebaja",
+"promo",
+"promocion",
+"desquento",
+"liquidar",
+"sacar descuento",
+"bajar una prenda",
+"sale"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos tocá \"Editar\" en la prenda.",
+"En Información escribí el \"Descuento (%)\".",
+"Tildá \"Descuento activo\".",
+"Tocá \"Guardar cambios\".",
+"Para sacarlo, destildá \"Descuento activo\" y guardá de nuevo."
+],
+"ojo": "Si además hay un descuento de toda la tienda o de la categoría, se aplica el más alto: no se suman."
+},
+{
+"id": "descuento-categoria",
+"q": "¿Cómo pongo un descuento a una categoría?",
+"p": [
+"descuento categoria",
+"rebaja cardigans",
+"oferta tops",
+"descuento accesorios",
+"una categoria",
+"descuento en todos los tops"
+],
+"link": "/admin/descuentos",
+"boton": "Abrir Descuentos",
+"pasos": [
+"En Descuentos completá el \"Nombre\" (es para vos).",
+"En \"Alcance\" elegí \"Una categoría\".",
+"Elegí la \"Categoría\".",
+"Escribí el \"Porcentaje (%)\".",
+"Tocá \"Crear descuento\"."
+],
+"ojo": "Queda activo apenas lo creás. No se puede editar: para cambiar el porcentaje, apagalo y creá otro."
+},
+{
+"id": "descuento-toda-la-tienda",
+"q": "¿Cómo pongo un descuento en toda la tienda?",
+"p": [
+"descuento general",
+"toda la tienda",
+"todo rebajado",
+"black friday",
+"ciber lunes",
+"liquidacion",
+"descuento a todo"
+],
+"link": "/admin/descuentos",
+"boton": "Abrir Descuentos",
+"pasos": [
+"En Descuentos completá el \"Nombre\" (es para vos).",
+"En \"Alcance\" elegí \"Toda la tienda\".",
+"Escribí el \"Porcentaje (%)\".",
+"Tocá \"Crear descuento\"."
+],
+"ojo": "Queda activo apenas lo creás y aparece \"Ofertas\" en el menú de la web."
+},
+{
+"id": "sacar-descuento-general",
+"q": "¿Cómo saco un descuento general?",
+"p": [
+"sacar descuento",
+"terminar oferta",
+"apagar descuento",
+"quitar promo",
+"se termino la liquidacion",
+"desactivar descuento"
+],
+"link": "/admin/descuentos",
+"boton": "Abrir Descuentos",
+"pasos": [
+"En Descuentos buscá el descuento en la lista.",
+"Tocá el botón \"Activo\": pasa a \"Inactivo\" y se guarda solo.",
+"Mirá abajo \"Productos con descuento propio\": esos se apagan desde cada prenda."
+],
+"ojo": "No se apagan solos en una fecha: hay que hacerlo a mano."
+},
+{
+"id": "cambiar-fotos",
+"q": "¿Cómo cambio las fotos de una prenda y su orden?",
+"p": [
+"fotos",
+"foto",
+"imagen",
+"cambiar foto",
+"ordenar fotos",
+"foto principal",
+"portada prenda",
+"sacar foto",
+"fotoss",
+"subir imagen",
+"orden de fotos"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos tocá \"Editar\" en la prenda.",
+"Arriba tocá \"Fotos\".",
+"Arrastrá las fotos nuevas al recuadro, o tocalo para elegirlas.",
+"Ordenalas con ◀ y ▶.",
+"En la que querés primera tocá \"Principal\".",
+"Para sacar una, \"Quitar\".",
+"Tocá \"Guardar cambios\"."
+],
+"ojo": "Mover una foto al primer lugar no la hace principal: la tarjeta y la ficha muestran la que dice \"Principal\"."
+},
+{
+"id": "marcar-agotada",
+"q": "¿Cómo marco una prenda como agotada?",
+"p": [
+"agotada",
+"agotado",
+"se vendio",
+"sin stock",
+"no hay mas",
+"agotar",
+"sold out",
+"ya no la tengo"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos tocá \"Editar\" en la prenda.",
+"En Información buscá \"Estado\".",
+"Elegí \"Agotado\".",
+"Tocá \"Guardar cambios\"."
+],
+"ojo": "Se sigue viendo en la web, pero no se puede comprar. Desde la lista de Productos no se puede poner Agotado. Si se terminó un solo talle, destildá \"Stock\" en ese talle."
+},
+{
+"id": "ocultar-prenda",
+"q": "¿Cómo oculto una prenda sin borrarla?",
+"p": [
+"ocultar",
+"esconder",
+"que no se vea",
+"sacar de la web",
+"desactivar",
+"borrador",
+"pausar prenda",
+"quitar prenda"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos buscá la prenda.",
+"Tocá el cartelito \"Activo\": pasa a \"Borrador\".",
+"Listo, se guarda solo y deja de verse en la tienda."
+],
+"ojo": "Es distinto de \"Eliminar\", que la borra."
+},
+{
+"id": "activar-borrador",
+"q": "¿Cómo publico una prenda que está en borrador?",
+"p": [
+"activar",
+"publicar borrador",
+"mostrar prenda",
+"hacer visible",
+"no aparece mi prenda",
+"borrador a activo",
+"poner online"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos filtrá por estado para ver los borradores.",
+"Entrá con \"Editar\" y fijate que tenga foto, precio y categoría.",
+"Volvé a la lista y tocá el cartelito \"Borrador\": pasa a \"Activo\" y se guarda solo."
+],
+"ojo": "El panel te deja activar una prenda sin foto o sin categoría: solo te avisa."
+},
+{
+"id": "poner-en-stock",
+"q": "¿Cómo digo que una prenda está en stock?",
+"p": [
+"stock",
+"en stock",
+"lista para enviar",
+"entrega inmediata",
+"ya la tengo hecha",
+"sin espera",
+"estok",
+"pronta"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos tocá \"Editar\" en la prenda.",
+"Arriba tocá \"Especificaciones\".",
+"Tildá \"En stock — se envía sin espera\".",
+"Tocá \"Guardar cambios\"."
+],
+"ojo": "No cuenta unidades. Cuando la vendas, destildalo (vuelve a 2 semanas de mínimo) o marcala como Agotado."
+},
+{
+"id": "cambiar-plazo",
+"q": "¿Cómo cambio cuánto demora una prenda?",
+"p": [
+"plazo",
+"demora",
+"cuanto tarda",
+"semanas",
+"tiempo de entrega",
+"tiempo minimo",
+"tiempo maximo",
+"demora en tejer"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos tocá \"Editar\" en la prenda.",
+"Arriba tocá \"Especificaciones\".",
+"Cambiá \"Tiempo mínimo (semanas)\" y \"Tiempo máximo (semanas)\".",
+"Tocá \"Guardar cambios\"."
+],
+"ojo": "Si está prendido el aviso de lista de espera en Configuración, la web muestra ese aviso en vez del plazo de cada prenda."
+},
+{
+"id": "textos-portada",
+"q": "¿Cómo cambio los textos y la foto de la portada?",
+"p": [
+"portada",
+"inicio",
+"titulo",
+"home",
+"texto principal",
+"foto de inicio",
+"hero",
+"pagina principal",
+"frase de la portada",
+"boton de la portada"
+],
+"link": "/admin/configuracion#config-sec-0",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Portada (Hero)\".",
+"Cambiá \"Antetítulo (eyebrow)\", \"Título principal\" o \"Texto del botón\".",
+"Para la foto tocá \"Cambiar foto\" y arrastrala para encuadrarla.",
+"Tocá \"Guardar cambios\" arriba de todo.",
+"Abrí la web y mirá cómo quedó."
+],
+"ojo": "Nada se guarda solo: si ves \"Tenés cambios sin guardar\", falta tocar el botón."
+},
+{
+"id": "barra-arriba",
+"q": "¿Cómo cambio la barra de arriba?",
+"p": [
+"barra",
+"barrita",
+"cinta de arriba",
+"anuncio",
+"banner de arriba",
+"texto de arriba",
+"color barra",
+"franja",
+"aviso arriba"
+],
+"link": "/admin/configuracion#config-sec-1",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Barra de promoción (arriba de todo)\".",
+"En \"¿Mostrar la barra?\" elegí que sí o que no.",
+"Escribí el \"Texto\" y, si querés, un \"Link (opcional)\".",
+"Elegí \"Color de fondo\" y \"Color del texto\" que se lean bien juntos.",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "Si borrás el texto la barra no desaparece: muestra una frase por defecto. Para sacarla, apagala."
+},
+{
+"id": "banner-home",
+"q": "¿Cómo pongo un banner en el inicio?",
+"p": [
+"banner",
+"cartel",
+"destacado",
+"promocion en el inicio",
+"anuncio grande",
+"publicidad"
+],
+"link": "/admin/configuracion#config-sec-3",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Banner del home (promoción / destacado)\".",
+"Prendé \"¿Mostrar el banner?\".",
+"Completá el \"Título\" y el \"Texto\".",
+"Si querés botón, poné \"Texto del botón\" y \"Link del botón\".",
+"Subí la \"Foto\".",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "Sin título no se muestra, aunque esté prendido."
+},
+{
+"id": "envio-gratis",
+"q": "¿Cómo pongo o saco el envío gratis?",
+"p": [
+"envio gratis",
+"envio gratuito",
+"envío",
+"embio",
+"gratis desde",
+"sacar envio gratis",
+"monto envio"
+],
+"link": "/admin/configuracion#config-sec-18",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Información (envíos, pagos, cuidados)\".",
+"Buscá \"Envío gratis desde (monto en $, vacío = apagado)\".",
+"Escribí desde qué monto, o borralo para apagarlo.",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "Si la barra de arriba habla del envío gratis, cambiá también ese texto: no se actualiza solo."
+},
+{
+"id": "costo-envio",
+"q": "¿Cómo cambio lo que cuesta el envío?",
+"p": [
+"costo envio",
+"precio envio",
+"envio montevideo",
+"envio interior",
+"retiro",
+"dac",
+"cuanto sale el envio"
+],
+"link": "/admin/configuracion#config-sec-18",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Información (envíos, pagos, cuidados)\".",
+"Completá \"Envío a Montevideo\" y \"Envío al interior\".",
+"Si se puede retirar, escribí dónde en \"Retiro\".",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "\"Envío — línea corta\" se usa solo si no hay ningún monto cargado. El retiro también necesita algún monto para verse."
+},
+{
+"id": "aviso-demora",
+"q": "¿Cómo aviso que hay demora?",
+"p": [
+"demora",
+"lista de espera",
+"mucho trabajo",
+"estoy atrasada",
+"aviso",
+"vacaciones",
+"tardo mas",
+"tiempo de espera",
+"no llego"
+],
+"link": "/admin/configuracion#config-sec-16",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Lista de espera (tiempo de entrega)\".",
+"Prendé \"¿Mostrar el aviso de lista de espera?\".",
+"Escribí el \"Texto del aviso\".",
+"Tocá \"Guardar cambios\" arriba de todo.",
+"Cuando te pongas al día, apagalo y guardá."
+],
+"ojo": "Mientras esté prendido tapa el plazo propio de cada prenda. Las que están en stock no cambian."
+},
+{
+"id": "cupos-encargos",
+"q": "¿Cómo muestro los cupos de encargos de la semana?",
+"p": [
+"cupos",
+"lugares",
+"cuantos encargos",
+"cerrar encargos",
+"no tomo mas encargos",
+"lugares por semana"
+],
+"link": "/admin/configuracion#config-sec-17",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Cupos de encargos semanales\".",
+"Prendé \"¿Mostrar cupos disponibles?\".",
+"Poné el \"Total de lugares por semana\" y los \"Lugares ya tomados esta semana\".",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "Los lugares tomados no se cuentan solos. Si llegan al total, la web dice que los encargos de la semana están cerrados."
+},
+{
+"id": "whatsapp-instagram",
+"q": "¿Cómo cambio el WhatsApp o el Instagram?",
+"p": [
+"whatsapp",
+"wasap",
+"wsp",
+"numero",
+"telefono",
+"instagram",
+"insta",
+"contacto",
+"cambiar numero",
+"celular"
+],
+"link": "/admin/configuracion#config-sec-14",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Contacto\".",
+"En \"WhatsApp (visible)\" va el número como se lee.",
+"En \"Link de WhatsApp\" va https://wa.me/598 y tu número, sin el 0.",
+"Tocá \"Probar link ↗\" y fijate que abra tu chat.",
+"Hacé lo mismo con \"Instagram (visible)\" e \"Instagram link\".",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "El número del pie de la web y el Instagram del menú y del pie están fijos en el código: esos los tiene que cambiar Mati."
+},
+{
+"id": "boton-flotante-whatsapp",
+"q": "¿Cómo prendo o apago el botón flotante de WhatsApp?",
+"p": [
+"boton flotante",
+"globito whatsapp",
+"boton verde",
+"burbuja",
+"sacar boton whatsapp"
+],
+"link": "/admin/configuracion#config-sec-15",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Botón de WhatsApp flotante\".",
+"Cambiá \"¿Mostrar el botón flotante?\".",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "Usa el link de WhatsApp de la sección Contacto."
+},
+{
+"id": "preguntas-frecuentes",
+"q": "¿Cómo cambio las preguntas frecuentes?",
+"p": [
+"preguntas",
+"preguntas frecuentes",
+"faq",
+"dudas",
+"respuestas",
+"preguntas del inicio"
+],
+"link": "/admin/configuracion#config-sec-13",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Preguntas frecuentes\".",
+"Cambiá \"Pregunta 1\" y \"Respuesta 1\", y así hasta la 5.",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "Son cinco como máximo."
+},
+{
+"id": "sobre-nosotros",
+"q": "¿Cómo cambio la parte de \"Sobre nosotros\"?",
+"p": [
+"sobre mi",
+"sobre nosotros",
+"quien soy",
+"historia",
+"atelier",
+"mi foto",
+"biografia",
+"la artesana"
+],
+"link": "/admin/configuracion#config-sec-7",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Sobre nosotros\".",
+"Cambiá el título, el texto o la foto.",
+"Más abajo están \"Sobre nosotros — Valores\", \"La artesana\" y las fotos de la página.",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "Los campos que dicen \"solo página\" no se ven en el inicio."
+},
+{
+"id": "nota-taller",
+"q": "¿Cómo cuento en qué estoy tejiendo esta semana?",
+"p": [
+"esta semana",
+"taller",
+"novedad",
+"nota del taller",
+"contar algo",
+"en que ando"
+],
+"link": "/admin/configuracion#config-sec-11",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Esta semana en el taller\".",
+"Prendé \"¿Mostrar esta sección?\".",
+"Escribí el \"Texto\", como si le hablaras a una clienta.",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "El botón sale solo si completás el texto y también el link."
+},
+{
+"id": "fechas-navidad",
+"q": "¿Cómo pongo las fechas límite de Navidad?",
+"p": [
+"navidad",
+"fiestas",
+"fecha limite",
+"ultimo dia",
+"reyes",
+"pedir para navidad"
+],
+"link": "/admin/configuracion#config-sec-5",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Navidad\".",
+"Prendé \"¿Mostrar las fechas de Navidad?\".",
+"Escribí las dos fechas como año-mes-día, por ejemplo 2027-12-10.",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "Si la fecha está mal escrita no se muestra y no te avisa. Cuando pasa, se esconde sola."
+},
+{
+"id": "coleccion-nueva",
+"q": "¿Cómo armo una colección?",
+"p": [
+"coleccion",
+"colecion",
+"nueva coleccion",
+"agrupar prendas",
+"temporada",
+"capsula"
+],
+"link": "/admin/colecciones",
+"boton": "Abrir Colecciones",
+"pasos": [
+"En Colecciones completá el \"Nombre\" y, si querés, el \"Relato (opcional)\".",
+"Subí la \"Portada (foto horizontal)\".",
+"En \"Estado\" elegí \"Borrador (oculta)\" mientras la armás.",
+"Tocá \"Crear colección\".",
+"Entrá a cada prenda con \"Editar\", elegila en \"Colección\" y guardá.",
+"Cuando esté, volvé y cambiá el Estado a \"Publicada\"."
+],
+"ojo": "En la lista, el Estado se guarda apenas lo elegís y cambia la visibilidad de todas sus prendas."
+},
+{
+"id": "drop",
+"q": "¿Cómo preparo un drop?",
+"p": [
+"drop",
+"lanzamiento",
+"lanzar",
+"cuenta regresiva",
+"proximo drop",
+"fecha de lanzamiento",
+"estreno"
+],
+"link": "/admin/configuracion#config-sec-4",
+"boton": "Abrir Configuración",
+"pasos": [
+"Primero armá la colección en Colecciones y dejala oculta.",
+"En el menú entrá a Configuración y buscá la sección \"Próximo drop\".",
+"Prendé \"¿Mostrar el bloque del próximo drop?\" y poné el \"Nombre del drop\".",
+"Elegí día y hora en \"Fecha y hora del lanzamiento\".",
+"En \"Slug de la colección (opcional)\" escribí el de tu colección, igual que en Colecciones.",
+"Tocá \"Guardar cambios\" arriba de todo.",
+"En Lista VIP revisá el mail y si el envío automático está activo."
+],
+"ojo": "Con el envío automático activo, a la hora del drop la colección se publica sola y sale un mail a toda la lista. Revisá la fecha dos veces."
+},
+{
+"id": "blog",
+"q": "¿Qué puedo cambiar del blog?",
+"p": [
+"blog",
+"notas",
+"articulo",
+"foto del blog",
+"escribir nota",
+"nota nueva",
+"entrada"
+],
+"link": "/admin/blog",
+"boton": "Abrir Blog",
+"pasos": [
+"En Blog buscá la nota.",
+"Tocá \"Cambiar foto\" y elegí la nueva.",
+"Escribí qué se ve en la foto: es obligatorio.",
+"Tocá \"Guardar\".",
+"Si no te gusta, \"Volver a la original\"."
+],
+"ojo": "Desde el panel solo se cambia la foto y su descripción. Los textos y las notas nuevas se los pedís a Mati."
+},
+{
+"id": "testimonios",
+"q": "¿Cómo agrego lo que dijo una clienta?",
+"p": [
+"testimonio",
+"opinion",
+"reseña",
+"comentario",
+"resena",
+"clienta contenta",
+"review",
+"lo que dicen"
+],
+"link": "/admin/testimonios",
+"boton": "Abrir Testimonios",
+"pasos": [
+"En Testimonios tocá \"+ Nuevo\".",
+"Escribí el \"Testimonio *\" y el \"Nombre *\".",
+"Si querés sumá \"Ubicación\", foto y \"Prenda que compró\".",
+"Tocá \"Guardar\"."
+],
+"ojo": "Puede demorar hasta una hora en verse en la web. Pedile permiso a la clienta antes de subir su foto."
+},
+{
+"id": "reels",
+"q": "¿Cómo muestro un reel en la web?",
+"p": [
+"reel",
+"reels",
+"video",
+"instagram video",
+"rils",
+"mostrar video"
+],
+"link": "/admin/reels",
+"boton": "Abrir Reels",
+"pasos": [
+"En Instagram copiá el link del reel.",
+"En Reels pegalo en \"Link del reel *\".",
+"Elegí la \"Prenda que aparece *\" y, si querés, una frase.",
+"Tocá \"+ Agregar a la lista\".",
+"Tocá \"Guardar cambios\", arriba."
+],
+"ojo": "Agregarlo a la lista no alcanza: falta guardar. Entran hasta 8 y la prenda tiene que estar activa."
+},
+{
+"id": "lanas",
+"q": "¿Cómo cargo una lana?",
+"p": [
+"lana",
+"lanas",
+"ovillo",
+"hilo",
+"algodon",
+"agregar lana",
+"madeja",
+"precio lana"
+],
+"link": "/admin/lanas",
+"boton": "Abrir Lanas",
+"pasos": [
+"En el menú, dentro de \"Más\", entrá a Lanas.",
+"Pegá el link de la tienda y tocá \"Leer la página\", o tocá \"Cargar a mano\".",
+"Revisá nombre, tipo, precio y colores.",
+"En \"¿Se muestra en el sitio?\" elegí que sí.",
+"Tocá \"Guardar\".",
+"Abajo, en \"Lanas de cada prenda\", poné \"Ovillos que lleva\", \"Lana base\" y las \"Lanas que ofrecés\"."
+],
+"ojo": "\"Revisar si cambiaron los precios\" cambia el precio de todas las que tienen link. Si no marcás ninguna lana en una prenda, se ofrecen todas."
+},
+{
+"id": "colores",
+"q": "¿Cómo agrego un color?",
+"p": [
+"color",
+"colores",
+"nuevo color",
+"tono",
+"cambiar color",
+"muestra de color"
+],
+"link": "/admin/colores",
+"boton": "Abrir Colores",
+"pasos": [
+"En Colores completá el nombre y elegí el color.",
+"Tocá \"Crear Color\".",
+"Si querés, subile una foto con \"Subir foto\".",
+"Entrá a la prenda con \"Editar\", marcalo en \"Colores disponibles\" y tocá \"Guardar cambios\"."
+],
+"ojo": "El color no se ve en la web hasta que alguna prenda lo tenga. El orden y la foto se guardan solos."
+},
+{
+"id": "categorias",
+"q": "¿Cómo creo o cambio una categoría?",
+"p": [
+"categoria",
+"categorias",
+"seccion",
+"tipo de prenda",
+"agregar categoria",
+"menu",
+"renombrar categoria"
+],
+"link": "/admin/categorias",
+"boton": "Abrir Categorías",
+"pasos": [
+"En Categorías completá los datos en \"Nueva categoría\".",
+"Tocá \"Crear Categoría\".",
+"Para cambiar una, tocá \"Editar\", corregí y tocá \"Guardar\".",
+"Ordenalas con ▲ y ▼: eso se guarda solo."
+],
+"ojo": "Ojo al cambiarle el nombre: cambia también la dirección de la página y se rompen los links que ya compartiste."
+},
+{
+"id": "ordenar-prendas",
+"q": "¿Cómo cambio el orden de las prendas?",
+"p": [
+"ordenar",
+"orden",
+"primero",
+"que salga primera",
+"acomodar",
+"mover prenda",
+"destacar"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos sacá los filtros y borrá la búsqueda.",
+"Movelas con ▲ y ▼, o arrastralas.",
+"Listo, el orden se guarda solo."
+],
+"ojo": "Vale para el orden \"Destacados\" de la tienda. Lo nuevo del inicio va por fecha de carga."
+},
+{
+"id": "fijar-bio",
+"q": "¿Cómo elijo la prenda que sale primera en el link de la bio?",
+"p": [
+"bio",
+"link de la bio",
+"instagram bio",
+"ig",
+"fijar",
+"prenda destacada"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos buscá la prenda. Tiene que estar en \"Activo\".",
+"Tocá el ícono \"Fijar en la bio (/ig)\".",
+"Se guarda solo. Miralo en dahila.uy/ig."
+],
+"ojo": "Se puede fijar una sola a la vez."
+},
+{
+"id": "ver-pedidos",
+"q": "¿Dónde veo los pedidos y cómo los marco?",
+"p": [
+"pedido",
+"pedidos",
+"ventas",
+"venta",
+"compraron",
+"vendido",
+"marcar vendido",
+"compra",
+"quien compro"
+],
+"link": "/admin/pedidos",
+"boton": "Abrir Pedidos",
+"pasos": [
+"En Pedidos cada fila es alguien que tocó \"Coordinar por WhatsApp\".",
+"Buscá el código PED en tu WhatsApp para saber quién es.",
+"Si compró, elegí \"Vendido\", revisá \"Monto de las prendas (sin envío)\" y tocá \"Confirmar venta\".",
+"Si no compró, elegí \"No se concretó\" y el motivo.",
+"Con \"Ver solo los sin marcar\" ves los que te faltan."
+],
+"ojo": "Un pedido no es una venta hasta que lo confirmás. El panel no guarda el nombre ni el teléfono de la clienta, ni si pagó. Al confirmar, la venta se avisa a Meta y eso no se deshace."
+},
+{
+"id": "etapa-pedido",
+"q": "¿Cómo cambio la etapa de un pedido?",
+"p": [
+"etapa",
+"estado pedido",
+"ya lo mande",
+"enviado",
+"tejiendo",
+"terminado",
+"seguimiento",
+"avisar clienta"
+],
+"link": "/admin/pedidos",
+"boton": "Abrir Pedidos",
+"pasos": [
+"En Pedidos buscá el pedido.",
+"En \"Etapa\" elegí Recibido, Confirmado, Tejiendo, Terminado o Enviado. Se guarda solo.",
+"Tocá \"Copiar mensaje de seguimiento\" y pegáselo a la clienta por WhatsApp."
+],
+"ojo": "Cambiar la etapa no le avisa a la clienta: lo ve solo si entra a su link. \"Confirmado\" le dice que el pago está confirmado, así que ponelo cuando pagó."
+},
+{
+"id": "encargos",
+"q": "¿Cómo respondo un encargo a medida?",
+"p": [
+"encargo",
+"encargos",
+"a medida",
+"pedido especial",
+"responder encargo",
+"personalizado",
+"pedido a medida"
+],
+"link": "/admin/encargos",
+"boton": "Abrir Encargos",
+"pasos": [
+"En Encargos abrí el que dice \"Nuevo\".",
+"Tocá \"Responder por WhatsApp\": se abre el chat con un mensaje armado.",
+"Cuando le escribiste, tocá \"Ya le respondí\".",
+"Cuando empieces, cambiá el Estado a \"En proceso\" y, al terminar, a \"Completado\".",
+"Usá \"Notas internas\" para anotar precio y seña: solo las ves vos."
+],
+"ojo": "Cada cambio de estado le manda un mail solo a la clienta, si dejó su mail. También si lo cancelás o volvés atrás por error."
+},
+{
+"id": "produccion",
+"q": "¿Cómo veo qué se está tejiendo?",
+"p": [
+"produccion",
+"que falta tejer",
+"en proceso",
+"tablero",
+"taller",
+"cuanto le debo",
+"pago tejedora"
+],
+"link": "/admin/produccion",
+"boton": "Abrir Producción",
+"pasos": [
+"En Producción ves los pedidos de los últimos 60 días por etapa.",
+"En rojo están los que llevan más de 14 días en la misma etapa.",
+"Abajo ves, por tejedora, qué está tejiendo y cuánto falta pagarle.",
+"Para cambiar algo andá a Pedidos: acá es solo para mirar."
+],
+"ojo": "Los encargos a medida no aparecen en Producción."
+},
+{
+"id": "tejedoras",
+"q": "¿Cómo le doy trabajo a una tejedora?",
+"p": [
+"tejedora",
+"tejedoras",
+"ayudante de tejido",
+"delegar",
+"postulacion",
+"contratar",
+"otra que teja",
+"muestra"
+],
+"link": "/admin/tejedoras",
+"boton": "Abrir Tejedoras",
+"pasos": [
+"En Tejedoras abrí la postulación y escribile por WhatsApp.",
+"Cambiá el estado a \"En charla\" o \"Muestra pagada\". Se guarda solo.",
+"Cuando entregue la muestra, cargá modelo, horas, calidad y tarifa, y tocá \"Guardar muestra\".",
+"Si te convence, pasala a \"Aprobada\".",
+"En Pedidos elegila en \"Tejedora\" y poné el \"Pago $\"."
+],
+"ojo": "Solo aparecen para asignar las que están en \"Muestra pagada\" o \"Aprobada\". \"Pagado\" es un registro tuyo: no mueve plata."
+},
+{
+"id": "lista-privada",
+"q": "¿Cómo uso la lista privada?",
+"p": [
+"lista privada",
+"lista vip",
+"suscriptores",
+"mails",
+"newsletter",
+"emails",
+"avisar drop",
+"correo"
+],
+"link": "/admin/suscriptores",
+"boton": "Abrir Lista VIP",
+"pasos": [
+"En Lista VIP ves quiénes se anotaron.",
+"Escribí el \"Asunto\", la \"Primera línea\" y el \"Texto\" del mail del drop.",
+"Tocá \"Guardar texto\".",
+"Mandate una prueba con \"Mandar prueba\".",
+"Si está todo bien, tocá \"Activar el envío automático\"."
+],
+"ojo": "Con el envío automático activo sale un mail a toda la lista 24 horas antes del drop. No borres {nombre}, {cuando} ni {adelanto} si querés que se completen solos."
+},
+{
+"id": "tarjeta-regalo",
+"q": "¿Cómo funciona la tarjeta de regalo?",
+"p": [
+"tarjeta de regalo",
+"gift card",
+"regalo",
+"giftcard",
+"vale",
+"regalar"
+],
+"link": "/admin/cupones",
+"boton": "Abrir Cupones",
+"pasos": [
+"La clienta entra a la página de regalo, elige el monto y te escribe por WhatsApp.",
+"Cuando te pagó, en Cupones tocá \"Nuevo cupón\".",
+"Elegí \"Monto fijo\" con lo que pagó y poné 1 en \"Usos máximos totales (opcional)\".",
+"Tocá \"Crear cupón\" y mandale el código."
+],
+"ojo": "Esto lo hacés vos: el ayudante no crea cupones. La página se prende o apaga en Configuración, \"Tarjeta de regalo\"."
+},
+{
+"id": "cupones",
+"q": "¿Cómo creo un cupón?",
+"p": [
+"cupon",
+"cupones",
+"codigo",
+"codigo de descuento",
+"qupon",
+"descuento con codigo"
+],
+"link": "/admin/cupones",
+"boton": "Abrir Cupones",
+"pasos": [
+"En Cupones tocá \"Nuevo cupón\".",
+"Escribí el \"Código\" (3 caracteres o más).",
+"Elegí el \"Tipo de descuento\" y cuánto.",
+"Si querés, poné vencimiento, compra mínima y límite de usos.",
+"Tocá \"Crear cupón\".",
+"Para frenarlo, tocá \"Pausar\"."
+],
+"ojo": "Esto lo hacés vos: el ayudante no crea ni cambia cupones."
+},
+{
+"id": "calculadora-precios",
+"q": "¿Cómo calculo a cuánto vender una prenda?",
+"p": [
+"calcular",
+"calculadora",
+"cuanto cobrar",
+"costo",
+"margen",
+"ganancia",
+"horas",
+"a cuanto lo vendo",
+"poner precio"
+],
+"link": "/admin/productos",
+"boton": "Abrir Productos",
+"pasos": [
+"En Productos tocá \"Editar\" en la prenda.",
+"Arriba tocá \"Calculadora y horas\".",
+"Poné \"Horas de tejido\", \"Materiales ($)\" y el \"Margen de ganancia\".",
+"Tocá el botón que usa ese precio como base.",
+"Tocá \"Guardar cambios\"."
+],
+"ojo": "La tarifa por hora y los otros supuestos no se guardan: revisalos cada vez. En Estrategia hay otra calculadora que es solo para probar."
+},
+{
+"id": "ver-como-queda",
+"q": "¿Cómo veo cómo quedó la web?",
+"p": [
+"ver la web",
+"ver como queda",
+"mirar la tienda",
+"vista previa",
+"como quedo",
+"ver la pagina"
+],
+"link": "/admin",
+"boton": "Abrir Inicio",
+"pasos": [
+"En Inicio tocá \"Ver la tienda\".",
+"Para una prenda activa, entrá con \"Editar\" y tocá \"Ver en la tienda ↗\".",
+"Miralo también desde el celular."
+],
+"ojo": "No hay vista previa de lo que todavía no guardaste. Un borrador no se puede ver en la tienda."
+},
+{
+"id": "no-se-ve-el-cambio",
+"q": "Guardé un cambio y no lo veo en la web",
+"p": [
+"no se ve",
+"no aparece",
+"no cambio nada",
+"no se actualiza",
+"sigue igual",
+"no me guardo",
+"no anda",
+"cambio no sale",
+"cache"
+],
+"link": "/admin",
+"boton": "Abrir Inicio",
+"pasos": [
+"Fijate que haya dicho \"Guardado\" y que no quede \"Tenés cambios sin guardar\".",
+"Recargá la web, o abrila en una ventana de incógnito.",
+"Si es una prenda, mirá que esté en \"Activo\" y no en \"Borrador\".",
+"Si es una sección de Configuración, mirá que esté prendida.",
+"Si sigue igual, esperá una hora y volvé a mirar."
+],
+"ojo": "Casi todo se ve enseguida. Si el aviso a la web falla, se actualiza solo en una hora. Los testimonios siempre pueden demorar eso."
+},
+{
+"id": "no-puedo-entrar",
+"q": "No puedo entrar al panel",
+"p": [
+"no puedo entrar",
+"contraseña",
+"clave",
+"contrasena",
+"me olvide la clave",
+"login",
+"usuario",
+"no me deja entrar",
+"password"
+],
+"link": "/admin/login",
+"boton": "Ir a la entrada",
+"pasos": [
+"En la entrada escribí tu Email y tu Contraseña, y tocá \"Ingresar\".",
+"Si dice que el servicio está en mantenimiento, no es tu contraseña: probá más tarde.",
+"Si dice que esa cuenta no tiene permiso, fijate que sea el mail del panel.",
+"Si te olvidaste la contraseña, pedile a Mati que te la cambie."
+],
+"ojo": "No hay botón para recuperar la contraseña."
+},
+{
+"id": "cerrar-sesion",
+"q": "¿Cómo cierro la sesión?",
+"p": [
+"cerrar sesion",
+"salir",
+"desloguear",
+"cerrar cuenta",
+"salir del panel"
+],
+"link": "/admin",
+"boton": "Abrir Inicio",
+"pasos": [
+"Guardá lo que tengas pendiente.",
+"En la compu, abajo de todo en el menú, tocá \"Cerrar sesión\".",
+"En el celular es el ícono de arriba."
+],
+"ojo": "Si te queda algo sin guardar, te pregunta antes de salir."
+},
+{
+"id": "tarjeta-qr",
+"q": "¿Cómo cambio la página de la tarjetita con QR?",
+"p": [
+"qr",
+"tarjeta qr",
+"gracias por tu compra",
+"tarjetita",
+"descuento qr"
+],
+"link": "/admin/configuracion#config-sec-19",
+"boton": "Abrir Configuración",
+"pasos": [
+"En el menú entrá a Configuración y buscá la sección \"Tarjeta QR (gracias por tu compra)\".",
+"Cambiá el título, la nota o prendé y apagá el descuento.",
+"Poné el \"Código del cupón\" igual que en Cupones, y el \"Porcentaje a mostrar\".",
+"Tocá \"Guardar cambios\" arriba de todo."
+],
+"ojo": "El porcentaje es solo lo que se lee: el descuento real es el del cupón. Si el cupón no existe, el código no le anda a la clienta."
+},
+{
+"id": "carritos",
+"q": "¿Qué son los carritos?",
+"p": [
+"carrito",
+"carritos",
+"abandonado",
+"dejaron el carrito",
+"no compraron"
+],
+"link": "/admin/carritos",
+"boton": "Abrir Carritos",
+"pasos": [
+"En Carritos ves qué agregan al carrito y cuánto termina en un pedido por WhatsApp.",
+"Mirá qué prendas se repiten: son las que más interesan.",
+"Es solo para mirar, no se cambia nada."
+]
+}
+]

@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { confirmLeaveWithUnsaved } from '@/lib/use-unsaved-warning'
+import Ayudante from './asistente/Ayudante'
 import './admin.css'
 
 // Ordenado por frecuencia de uso real de la dueña: lo diario arriba
@@ -80,6 +81,15 @@ const NAV_ITEMS = [
     icon: (
       <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+      </svg>
+    ),
+  },
+  {
+    href: '/admin/asistente',
+    label: 'Tu ayudante',
+    icon: (
+      <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 5.25h15v10.5h-8.25L6.75 19.5v-3.75H4.5V5.25zM8.25 9h7.5M8.25 12h4.5" />
       </svg>
     ),
   },
@@ -204,20 +214,25 @@ const SIN_RESPUESTA_MS = 48 * 3_600_000
 // lo que se toca una vez y no se vuelve a mirar. El orden de NAV_ITEMS de
 // arriba no se toca — esto solo decide en qué bloque cae cada uno.
 const NAV_GROUPS: Array<{ title: string | null; hrefs: string[] }> = [
-  { title: null, hrefs: ['/admin'] },
+  { title: null, hrefs: ['/admin', '/admin/asistente'] },
   { title: 'Día a día', hrefs: ['/admin/encargos', '/admin/pedidos', '/admin/produccion', '/admin/tejedoras', '/admin/carritos'] },
   { title: 'Catálogo', hrefs: ['/admin/productos', '/admin/colecciones', '/admin/categorias', '/admin/colores'] },
   { title: 'Vender más', hrefs: ['/admin/estrategia', '/admin/descuentos', '/admin/cupones', '/admin/suscriptores', '/admin/testimonios', '/admin/reels', '/admin/blog'] },
   { title: 'Ajustes', hrefs: ['/admin/configuracion'] },
 ]
 
-export default function AdminChrome({ children }: { children: React.ReactNode }) {
+export default function AdminChrome({ children, ayudante: prendido = false }: { children: React.ReactNode; ayudante?: boolean }) {
+  // Aparece solo si ya se corrió database/asistente-panel-2026-12.sql: sin eso no puede guardar ni volver atrás.
+  const [listo, setListo] = useState(false)
+  const ayudante = prendido && listo
   const pathname = usePathname()
   const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [userEmail, setUserEmail] = useState<string | null>(null)
   // Pendientes por sección (encargos nuevos, postulaciones nuevas) para los
   // badges del menú. Se carga una vez por sesión; el layout persiste entre rutas.
+  // El ayudante cambió algo de esta pantalla: volver a montarla la hace leer de nuevo.
+  const [vuelta, setVuelta] = useState(0)
   const [pending, setPending] = useState<Record<string, number>>({})
 
   // Don't render sidebar on login page
@@ -227,6 +242,7 @@ export default function AdminChrome({ children }: { children: React.ReactNode })
     if (isLoginPage) return
 
     const supabase = createClient()
+    if (prendido) supabase.from('asistente_cambios').select('id').limit(1).then(({ error }) => setListo(!error))
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
         setUserEmail(user.email ?? null)
@@ -255,7 +271,7 @@ export default function AdminChrome({ children }: { children: React.ReactNode })
     // diciendo "3 sin respuesta" hasta recargar, con los tres ya marcados.
     window.addEventListener('admin:pendientes', loadPending)
     return () => window.removeEventListener('admin:pendientes', loadPending)
-  }, [isLoginPage])
+  }, [isLoginPage, prendido])
 
   const handleLogout = async () => {
     if (!confirmLeaveWithUnsaved()) return
@@ -326,7 +342,7 @@ export default function AdminChrome({ children }: { children: React.ReactNode })
 
             const renderLink = (href: string) => {
               const item = byHref.get(href)
-              if (!item) return null
+              if (!item || (href === '/admin/asistente' && !ayudante)) return null
               const badge = pending[item.href] ?? 0
               const suffix = BADGE_SUFFIX[item.href]
               return (
@@ -372,8 +388,9 @@ export default function AdminChrome({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Main content */}
-      <div className="admin-content">
-        {children}
+      <div className={`admin-content${ayudante ? ' con-ayudante' : ''}`}>
+        <Fragment key={vuelta}>{children}</Fragment>
+        {ayudante && <Ayudante ruta={pathname} alActualizar={() => { if (confirmLeaveWithUnsaved()) setVuelta((n) => n + 1) }} />}
       </div>
     </div>
   )

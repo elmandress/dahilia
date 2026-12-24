@@ -1341,3 +1341,34 @@
   }
   .admin-quick-action { justify-content: center; text-align: center; }
 }
+
+/* ---------- Tu ayudante (asistente/Ayudante.tsx) ---------- */
+/* El espacio de abajo es para que el botón no tape la última fila ni un "Guardar". */
+.admin-content.con-ayudante { padding-bottom: 96px !important; }
+.ayudante-boton { position: fixed; right: 24px; bottom: 24px; z-index: 35; min-height: 46px; padding: 0 20px; border: 0; border-radius: 999px; background: #8F3B53; color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(31,26,27,.22); }
+.ayudante-boton:hover { background: #7a3046; }
+.ayudante-pagina { max-width: 760px; margin: 0 auto; background: #fff; border: 1px solid rgba(31,26,27,.10); border-radius: 14px; }
+.ayudante-costado { position: fixed; top: 0; right: 0; bottom: 0; width: 420px; z-index: 45; display: flex; flex-direction: column; background: #FFFBF2; border-left: 1px solid rgba(31,26,27,.14); }
+.ayudante-costado button, .ayudante-costado .admin-btn, .ayudante-pagina button { min-height: 44px; }
+.ayudante-cabeza { display: flex; gap: 8px; align-items: center; padding: 12px 14px 12px 16px; background: #fff; border-bottom: 1px solid rgba(31,26,27,.10); }
+.ayudante-cabeza h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.3rem; line-height: 1.15; }
+.ayudante-cabeza p { margin: 2px 0 0; font-size: 13px; color: #6b6265; }
+.ayudante-charla { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.ayudante-costado .ayudante-charla { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ayudante-pie textarea { font-size: 16px; }
+.ayudante-costado .admin-form-grid { grid-template-columns: 1fr; }
+.ayudante-pie { padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 14px); background: #fff; border-radius: 0 0 14px 14px; border-top: 1px solid rgba(31,26,27,.10); }
+.ayudante-marca { outline: 3px solid #8F3B53; outline-offset: 4px; }
+/* Con lugar, el costado no tapa la pantalla: la corre. */
+@media (min-width: 1101px) { .admin-content.con-ayudante:has(.ayudante-costado) { padding-right: 444px; } }
+@media (max-width: 768px) {
+  html:has(.ayudante-costado) { overflow: hidden; }
+  .ayudante-costado { left: 0; bottom: auto; width: auto; z-index: 60; border: 0; top: var(--vv-arriba, 0px); height: var(--vv-alto, 100dvh); }
+  .ayudante-pie { padding-inline: 12px; }
+  .ayudante-pie .admin-btn { padding-inline: 14px; }
+  html[data-teclado]   html[data-teclado] .ayudante-cabeza { padding-block: 4px; }
+  html[data-teclado] .ayudante-pie { padding-block: 8px; }
+  .ayudante-boton { right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+  .admin-layout:has(.admin-mobile-save-bar) .ayudante-boton { bottom: 84px; right: 16px; }
+  .admin-layout:has(.admin-mobile-save-bar) .admin-content.con-ayudante { padding-bottom: 150px !important; }
+}

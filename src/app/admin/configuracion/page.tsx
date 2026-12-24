@@ -85,6 +85,13 @@ const SECTIONS = [
     ],
   },
   {
+    title: 'Asistente de la tienda',
+    description: 'El ovillo que contesta en la tienda. Es una inteligencia artificial: recomienda prendas y lanas, busca parecidos con una foto y arma encargos. No cobra ni confirma nada, y lo que no sabe te lo pasa por WhatsApp. Si lo apagás, desaparece de la tienda.',
+    fields: [
+      { key: 'asistente_enabled', label: '¿Mostrar el asistente en la tienda?', type: 'toggle' },
+    ],
+  },
+  {
     title: 'Tarjeta de regalo',
     description: 'La página dahila.uy/regalo: quien regala elige monto y mensaje y te escribe por WhatsApp. Cuando cobrás, creá en /admin/cupones un cupón de monto fijo con ese valor y mandale el código. Los montos sugeridos salen de los precios reales de la tienda.',
     fields: [

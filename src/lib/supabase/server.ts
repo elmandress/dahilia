@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { fetchBase } from '@/lib/vista-previa'
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/env'
 
 export async function createClient() {
@@ -9,6 +10,7 @@ export async function createClient() {
     SUPABASE_URL,
     SUPABASE_ANON_KEY,
     {
+      global: { fetch: fetchBase },
       cookies: {
         getAll() {
           return cookieStore.getAll()
