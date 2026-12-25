@@ -25,7 +25,7 @@ export const ENCARGO_FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Cuánto demora?',
-    a: 'Depende de dos cosas: las horas que lleva la pieza (un accesorio son unas pocas, un cardigan pasa las veinte) y cuántos pedidos hay antes del tuyo. El plazo vigente de cada modelo está en su ficha de producto. Al elegir la prenda en el formulario ves la fecha aproximada si la encargás hoy. Si tenés una fecha límite, contámela: así se sabe de entrada si entra o si conviene otra pieza.',
+    a: 'Depende de dos cosas: las horas que lleva la pieza (un accesorio lleva pocas, un cardigan muchas más) y cuántos pedidos hay antes del tuyo. El plazo vigente de cada modelo está en su ficha de producto. Al elegir la prenda en el formulario ves la fecha aproximada si la encargás hoy. Si tenés una fecha límite, contámela: así se sabe de entrada si entra o si conviene otra pieza.',
   },
   {
     q: '¿Cuánto sale?',
@@ -45,6 +45,6 @@ export const ENCARGO_FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Hacen envíos al interior?',
-    a: 'Sí, a todo Uruguay. El costo y el plazo del envío se coordinan por WhatsApp según a dónde va, cuando la pieza está terminada.',
+    a: 'Sí, a todo Uruguay. Cuánto sale está en [Información](/info), y se manda cuando la pieza está terminada.',
   },
 ]

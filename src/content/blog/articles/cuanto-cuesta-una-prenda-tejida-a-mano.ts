@@ -100,7 +100,7 @@ export const article: Article = {
         },
         {
           q: '¿El precio incluye el envío?',
-          a: 'El envío se coordina aparte, por WhatsApp, según a dónde vaya. Los detalles están en [Información](/info).',
+          a: 'El envío va aparte y su costo está en la ficha de cada prenda. Los detalles están en [Información](/info).',
         },
         {
           q: '¿Sale más caro si lo pido a medida?',

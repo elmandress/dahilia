@@ -129,7 +129,7 @@ export function resolverTalle(
  * global manda. null si no hay nada cierto que decir.
  */
 export function plazoLinea(product: Product, queueNote: string): { text: string; ready: boolean } | null {
-  if (isReadyToShip(product)) return { text: 'En stock: sale sin la espera de los encargos', ready: true }
+  if (isReadyToShip(product)) return { text: 'Ya tejida: sale sin espera', ready: true }
   if (queueNote.trim()) return null
   const estimate = readyDateEstimate(product.lead_time_weeks_min, product.lead_time_weeks_max)
   return estimate ? { text: `Se teje al encargar: lista ${estimate}`, ready: false } : null

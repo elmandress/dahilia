@@ -1,6 +1,6 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { getAdminUser } from '@/lib/supabase/require-admin'
 import { leerLanaDeTienda, leerPrecio, copiarFoto, type LanaLeida } from '@/lib/lanas-import'
@@ -16,6 +16,8 @@ async function admin() {
 function refrescar() {
   revalidatePath('/lanas')
   revalidatePath('/encargo')
+  // El asistente de la tienda guarda las lanas una hora: que vea el cambio en el próximo mensaje.
+  revalidateTag('asistente-lanas', { expire: 0 })
 }
 
 /** Lee la página de la tienda y devuelve lo encontrado para revisar antes de guardar. */

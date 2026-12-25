@@ -1,3 +1,5 @@
+import { LugarAsistente } from '@/components/LugarAsistente'
+import { CabezalIg } from '@/components/CabezalIg'
 import type { Metadata } from 'next'
 import { LinkMedido } from '@/components/LinkMedido'
 import { waLink } from '@/lib/whatsapp'
@@ -14,6 +16,7 @@ import { PriceBlock } from '@/components/ui/PriceBlock'
 import { dropHasLaunched } from '@/lib/drop-date'
 import { elegirDestacada } from '@/lib/ig-destacada'
 import { dahila } from '@/components/ui/tokens'
+import { plazoCorto } from '@/lib/plazo'
 
 export const revalidate = 300
 
@@ -91,10 +94,14 @@ export default async function IgLandingPage() {
   })
   // Lo nuevo sin la destacada, y siempre 4 si hay: con la destacada adentro
   // quedaban 3 tarjetas en una grilla de 2.
-  const newest = active
-    .filter((p) => p.id !== destacada?.producto.id)
-    .sort((x, y) => (y.created_at ?? '').localeCompare(x.created_at ?? ''))
-    .slice(0, 4)
+  // Seis prendas apenas entra (24/12/2026), primero las que ya están tejidas:
+  // de 107 visitas de Uruguay por /ig (6 al 12/12) solo 44 llegaron a ver una.
+  // La grande de arriba queda solo si Anush la fijó; si no, va primera acá.
+  const fijada = destacada?.motivo === 'fijada' ? destacada : null
+  const porFecha = [...active].sort((x, y) => (y.created_at ?? '').localeCompare(x.created_at ?? ''))
+  const primeras = [...(destacada && !fijada ? [destacada.producto] : []), ...porFecha.filter(isReadyToShip), ...porFecha]
+    .filter((p, i, l) => p.id !== fijada?.producto.id && l.findIndex((x) => x.id === p.id) === i)
+    .slice(0, 6)
 
   const bigLink: React.CSSProperties = {
     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
@@ -106,28 +113,15 @@ export default async function IgLandingPage() {
   return (
     // Abajo 32 y no 72: sumado al margen y al relleno del pie quedaban
     // ~260 px en blanco antes de la lista (QA 13/12/2026).
+    <>
+    <CabezalIg />
     <div style={{ maxWidth: 480, margin: '0 auto', padding: '32px 20px 32px' }}>
-      {/* Marca compacta — quien llega ya viene del perfil, no hace falta hero */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginBottom: 26, textAlign: 'center' }}>
-        <Image src="/isotype-color.png" alt="" width={52} height={52} loading="eager" style={{ objectFit: 'contain' }} />
-        {/* h1 y no span (VIS-15): la página no tenía título principal. Mismo
-            aspecto que antes: la regla global de h1 (globals.css) trae otro
-            interlineado y el corte óptico de los títulos grandes. */}
-        <h1 style={{
-          fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 24, letterSpacing: '0.18em', color: dahila.ink900,
-          lineHeight: 1.5, margin: 0, fontVariationSettings: 'normal',
-        }}>
-          DAHILA
-        </h1>
-        <p style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, color: dahila.ink700, margin: 0, lineHeight: 1.5 }}>
-          Tejido a mano en Uruguay, a tu medida.
-        </p>
-      </div>
+      <h1 className="ig-titulo">Lo tejo yo, a mano, en Montevideo</h1>
 
-      {destacada && (
+      {fijada && (
         <Link
           // utm_campaign según de dónde sale: "reel" solo para la fijada a mano.
-          href={`/tienda/${destacada.producto.slug}?utm_source=instagram&utm_medium=bio&utm_campaign=${destacada.motivo === 'fijada' ? 'reel' : 'drop'}`}
+          href={`/tienda/${fijada.producto.slug}?utm_source=instagram&utm_medium=bio&utm_campaign=reel`}
           style={{ display: 'block', textDecoration: 'none', marginBottom: 14, borderRadius: 16, overflow: 'hidden', border: `1px solid ${dahila.border}`, background: '#fff' }}
         >
           {/* Cuadrada y no 4:5 (10/11/2026): en el celular la foto alta dejaba
@@ -135,8 +129,8 @@ export default async function IgLandingPage() {
               donde más entra la gente desde Instagram. */}
           <span style={{ position: 'relative', display: 'block', aspectRatio: '1 / 1', background: dahila.cream50 }}>
             <Image
-              src={getPrimaryPhoto(destacada.producto)}
-              alt={getPrimaryPhotoAlt(destacada.producto)}
+              src={getPrimaryPhoto(fijada.producto)}
+              alt={getPrimaryPhotoAlt(fijada.producto)}
               fill
               quality={82}
               sizes="(max-width: 480px) 100vw, 440px"
@@ -150,12 +144,12 @@ export default async function IgLandingPage() {
               position: 'absolute', top: 12, left: 12, padding: '6px 11px', borderRadius: 999,
               background: 'rgba(255,255,255,0.94)', fontFamily: dahila.fontSans, fontSize: 11,
               letterSpacing: '0.16em', textTransform: 'uppercase', color: dahila.ink900,
-            }}>{destacada.rotulo}</span>
+            }}>{fijada.rotulo}</span>
           </span>
           <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '14px 16px' }}>
             <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 20, color: dahila.ink900 }}>{destacada.producto.name}</span>
-              <Precio p={destacada.producto} discounts={discounts} />
+              <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 20, color: dahila.ink900 }}>{fijada.producto.name}</span>
+              <Precio p={fijada.producto} discounts={discounts} />
             </span>
             <span style={{
               display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 16px', borderRadius: 10,
@@ -165,6 +159,25 @@ export default async function IgLandingPage() {
           </span>
         </Link>
       )}
+
+      {primeras.length > 0 && (
+        <section aria-label="Prendas" className="ig-prendas">
+          {primeras.map((p) => (
+            <Link key={p.id} href={`/tienda/${p.slug}?utm_source=instagram&utm_medium=bio&utm_campaign=grilla`}>
+              <span className="ig-foto">
+                <Image src={getPrimaryPhoto(p)} alt={getPrimaryPhotoAlt(p)} fill quality={82} sizes="(max-width: 480px) 50vw, 220px" placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover' }} />
+              </span>
+              <span className="ig-nombre">{p.name}</span>
+              <span className="card-pie">
+                <Precio p={p} discounts={discounts} />
+                <span className={isReadyToShip(p) ? 'plazo plazo--ya' : 'plazo'}>{plazoCorto(p)}</span>
+              </span>
+            </Link>
+          ))}
+        </section>
+      )}
+      <Link href="/tienda?utm_source=instagram&utm_medium=bio&utm_campaign=tienda" className="ig-tienda">Ver toda la tienda</Link>
+      <LugarAsistente donde="ig" />
 
       {/* A medida, arriba (08/12/2026). Lo que más se pide por Instagram y
           WhatsApp es encargar, y el anuncio que mejor anduvo ("te tejemos un
@@ -180,7 +193,6 @@ export default async function IgLandingPage() {
         }}
       >
         <span style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <span style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.2em', textTransform: 'uppercase', color: dahila.wine600 }}>A tu medida</span>
           <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 19, color: dahila.ink900, lineHeight: 1.25 }}>Pedí la tuya a medida: elegí prenda, talle y colores</span>
           <span style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, color: dahila.ink700 }}>Y si tenés una foto de lo que querés, sumala.</span>
         </span>
@@ -209,101 +221,22 @@ export default async function IgLandingPage() {
         </Link>
       )}
 
-      {/* Lo nuevo — el último reel casi siempre muestra la última pieza:
-          la conexión reel → producto tiene que ser de UN toque. */}
-      {newest.length > 0 && (
-        <section style={{ margin: '18px 0 22px' }}>
-          <h2 style={{
-            fontFamily: dahila.fontSans, fontSize: 11, fontWeight: 400,
-            letterSpacing: '0.2em', textTransform: 'uppercase', color: dahila.ink500,
-            margin: '0 0 12px',
-          }}>
-            Lo nuevo
-          </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 12 }}>
-            {newest.map((p) => {
-              const photo = getPrimaryPhoto(p)
-              return (
-                <Link key={p.id} href={`/tienda/${p.slug}`} style={{ textDecoration: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <span style={{ position: 'relative', aspectRatio: '3/4', borderRadius: 12, overflow: 'hidden', background: dahila.cream50, display: 'block' }}>
-                    <Image
-                      src={photo}
-                      alt={getPrimaryPhotoAlt(p)}
-                      fill
-                      quality={82}
-                      sizes="(max-width: 480px) 50vw, 220px"
-                      placeholder="blur"
-                      blurDataURL={BLUR_DATA_URL}
-                      style={{ objectFit: 'cover' }}
-                    />
-                  </span>
-                  <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 14, color: dahila.ink900, lineHeight: 1.25 }}>{p.name}</span>
-                  {/* Mismo precio que la tarjeta de la tienda y la ficha (antes
-                      esta página mostraba el precio base: el Granny's salía
-                      3.300 acá y 3.800 en la tienda), con su tachado. */}
-                  <Precio p={p} discounts={discounts} />
-                </Link>
-              )
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Enlaces principales — tap targets grandes, un propósito por fila */}
-      <nav aria-label="Enlaces" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <Link href="/tienda" style={bigLink}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <Icon name="shopping-bag" size={18} color={dahila.wine600} /> Ver toda la tienda
-          </span>
-          <Icon name="caret-right" size={15} color={dahila.ink300} />
-        </Link>
-        {readyCount > 0 && (
-          <Link href="/tienda?ya=1" style={bigLink}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              <Icon name="package" size={18} color={dahila.wine600} /> Ya tejido, sale sin espera
-            </span>
-            <Icon name="caret-right" size={15} color={dahila.ink300} />
-          </Link>
-        )}
-        {giftOn && (
-          <Link href="/regalo" style={bigLink}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-              <Icon name="gift" size={18} color={dahila.wine600} /> Tarjeta de regalo
-            </span>
-            <Icon name="caret-right" size={15} color={dahila.ink300} />
-          </Link>
-        )}
-        <Link href="/encargo#armar" style={bigLink}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <Icon name="ruler" size={18} color={dahila.wine600} /> Pedir una prenda a medida
-          </span>
-          <Icon name="caret-right" size={15} color={dahila.ink300} />
-        </Link>
-        <Link href="/vip" style={{ ...bigLink, background: dahila.ink900, color: '#F5EDE6', border: 'none' }}>
-          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontSize: 11, letterSpacing: '0.22em', textTransform: 'uppercase', color: '#E9B8C4' }}>Lista privada</span>
-            <span>Ver cada tanda 24 h antes</span>
-          </span>
-          <Icon name="caret-right" size={15} color="#F5EDE6" />
-        </Link>
+      {/* El resto, en una sola lista: mismos lugares de siempre. */}
+      <nav aria-label="Enlaces" className="ig-enlaces">
+        {readyCount > 0 && <Link href="/tienda?ya=1"><Icon name="package" size={20} color={dahila.wine600} /><span>Ya tejido, sale sin espera</span><Icon name="caret-right" size={15} color={dahila.ink300} /></Link>}
+        {giftOn && <Link href="/regalo"><Icon name="gift" size={20} color={dahila.wine600} /><span>Tarjeta de regalo</span><Icon name="caret-right" size={15} color={dahila.ink300} /></Link>}
+        <Link href="/vip"><Icon name="envelope-simple" size={20} color={dahila.wine600} /><span>Lista privada: ver cada tanda 24 h antes</span><Icon name="caret-right" size={15} color={dahila.ink300} /></Link>
+        <Link href="/tejedoras"><Icon name="hand-heart" size={20} color={dahila.wine600} /><span>Tejé con Dahila</span><Icon name="caret-right" size={15} color={dahila.ink300} /></Link>
         <LinkMedido
           href={waLink(waUrl, 'Hola Anush! Te escribo desde Instagram 🧶 ') ?? waUrl}
           evento="whatsapp_click" props={{ source: 'ig' }}
-          target="_blank" rel="noopener noreferrer" style={{ ...bigLink, background: dahila.whatsapp, color: '#fff', border: 'none' }}
+          target="_blank" rel="noopener noreferrer"
         >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <Icon name="whatsapp-logo" weight="fill" size={18} color="#fff" /> Escribime por WhatsApp
-          </span>
-          <Icon name="caret-right" size={15} color="#fff" />
+          <Icon name="whatsapp-logo" weight="fill" size={20} color={dahila.whatsapp} /><span>Escribime por WhatsApp</span><Icon name="caret-right" size={15} color={dahila.ink300} />
         </LinkMedido>
-        <Link href="/tejedoras" style={bigLink}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-            <Icon name="hand-heart" size={18} color={dahila.wine600} /> Tejé con Dahila
-          </span>
-          <Icon name="caret-right" size={15} color={dahila.ink300} />
-        </Link>
       </nav>
 
     </div>
+    </>
   )
 }

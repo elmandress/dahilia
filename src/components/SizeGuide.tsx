@@ -10,7 +10,7 @@ import { dahila, Icon } from './ui/Primitives'
 // Default measurement chart (cm) for the Uruguayan market. Editable from the
 // admin via the `size_guide_note` setting (the rows stay code-defined since they
 // rarely change; the note lets the owner add fit guidance per season).
-const ROWS: Array<{ size: string; busto: string; cintura: string; cadera: string }> = [
+export const ROWS: Array<{ size: string; busto: string; cintura: string; cadera: string }> = [
   { size: 'XS', busto: '78–82', cintura: '60–64', cadera: '84–88' },
   { size: 'S',  busto: '83–87', cintura: '65–69', cadera: '89–93' },
   { size: 'M',  busto: '88–92', cintura: '70–74', cadera: '94–98' },
@@ -164,8 +164,8 @@ export function SizeGuide({ note, productSizes, onPick, encargoHref = '/encargo'
         style={{
           display: 'inline-flex', alignItems: 'center', gap: 6,
           background: 'transparent', border: 'none', cursor: 'pointer', padding: 0,
-          fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700,
-          textDecoration: 'underline',
+          fontFamily: dahila.fontSans, fontSize: 15, minHeight: 44, color: dahila.ink700,
+          textDecoration: 'underline', textUnderlineOffset: 3, whiteSpace: 'nowrap',
         }}
       >
         <Icon name="ruler" size={14} color={dahila.ink500} /> ¿Qué talle soy?

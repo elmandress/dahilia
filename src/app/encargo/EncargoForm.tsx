@@ -6,7 +6,9 @@ import { dahila, Eyebrow, Button } from '@/components/ui/Primitives'
 import { EncargosDisponibles, type EncargosCuposState } from '@/components/EncargosDisponibles'
 import { ProcessStepper, type ProcessStep } from '@/components/ProcessStepper'
 import type { Yarn } from '@/lib/lanas'
+import type { Opinion } from '@/lib/testimonios'
 import { track } from '@/lib/analytics'
+import { useCart } from '@/components/CartProvider'
 import { ENCARGO_FAQ } from './faq'
 import { ArmaTuEncargo, type EncargoEnviado, type PrendaArmador } from './ArmaTuEncargo'
 
@@ -19,7 +21,7 @@ import { ArmaTuEncargo, type EncargoEnviado, type PrendaArmador } from './ArmaTu
 const encargoAtajo: React.CSSProperties = { color: dahila.wine600, fontWeight: 400, textDecoration: 'underline', textUnderlineOffset: 3 }
 
 export default function EncargoForm({
-  whatsappUrl, encargosCupos, processEnabled = false, processSteps = [], porWhatsApp = false, prendas, yarns,
+  whatsappUrl, encargosCupos, processEnabled = false, processSteps = [], porWhatsApp = false, prendas, yarns, opinion = null,
 }: {
   whatsappUrl: string
   encargosCupos: EncargosCuposState
@@ -29,7 +31,9 @@ export default function EncargoForm({
   porWhatsApp?: boolean
   prendas: PrendaArmador[]
   yarns: Yarn[]
+  opinion?: Opinion | null
 }) {
+  const { shippingEstimate } = useCart()
   const [enviado, setEnviado] = useState<EncargoEnviado | null>(null)
   // El formulario se reemplaza entero por la confirmación (sin navegar): el
   // foco va al título para que lector de pantalla y teclado se enteren.
@@ -131,17 +135,16 @@ export default function EncargoForm({
   }
 
   return (
-    <div style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px 0' }}>
+    <div className="encargo-pagina" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 20px 0' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 28 }}>
-        <Eyebrow>Encargos a medida</Eyebrow>
         <h1 style={{
           fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 'clamp(32px, 5vw, 48px)',
           lineHeight: 1.05, letterSpacing: '-0.02em', color: dahila.ink900, margin: 0,
         }}>Encargá tu prenda a medida</h1>
-        <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.7, color: dahila.ink700, margin: 0 }}>
-          Elegí la prenda, la lana, los colores y tu talle, y sumá fotos de lo que te gusta. Te paso el presupuesto sin compromiso.
+        <p style={{ fontFamily: dahila.fontSans, fontSize: 17, fontWeight: 300, lineHeight: 1.6, color: dahila.ink700, margin: 0 }}>
+          Mostrame qué querés, tu talle y el color. Te paso precio y plazo por WhatsApp, sin compromiso.
         </p>
-        <p style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, lineHeight: 1.6, color: dahila.ink700, margin: 0 }}>
+        <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.6, color: dahila.ink700, margin: 0 }}>
           <span style={{ whiteSpace: 'nowrap' }}>
             ¿Preferís contarme directo?{' '}
             <a
@@ -163,19 +166,20 @@ export default function EncargoForm({
         <EncargosDisponibles state={encargosCupos} />
       </div>
 
-      {processEnabled && (
-        <div className="encargo-como-funciona" style={{ marginBottom: 28 }}>
-          <ProcessStepper steps={processSteps} compact />
-        </div>
-      )}
-
       <ArmaTuEncargo
         whatsappUrl={whatsappUrl}
         prendas={prendas}
         yarns={yarns}
         soloWhatsApp={porWhatsApp}
         onEnviado={setEnviado}
+        opinion={opinion}
       />
+
+      {processEnabled && (
+        <div className="encargo-como-funciona" style={{ marginTop: 40 }}>
+          <ProcessStepper steps={processSteps} compact />
+        </div>
+      )}
 
       {/* Contenido propio debajo del formulario (auditoría SEO 04/09/2026):
           "tejidos a medida montevideo" casi no tiene competencia real, y las
@@ -188,7 +192,7 @@ export default function EncargoForm({
           {ENCARGO_FAQ.map((f) => (
             <div key={f.q}>
               <h3 style={{ fontFamily: dahila.fontSans, fontSize: 15.5, fontWeight: 500, color: dahila.ink900, margin: '0 0 6px', lineHeight: 1.45 }}>{f.q}</h3>
-              <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.75, color: dahila.ink700, margin: 0 }}>{f.a}</p>
+              <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.75, color: dahila.ink700, margin: 0 }}>{/interior/.test(f.q) ? `Sí. ${/\d/.test(shippingEstimate) ? shippingEstimate : 'El costo a todo Uruguay te lo paso por WhatsApp'}. Se manda cuando la pieza está terminada.` : f.a}</p>
             </div>
           ))}
         </div>

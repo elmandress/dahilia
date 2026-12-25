@@ -7,6 +7,8 @@ import Link from 'next/link'
 import { ImagenConRespaldo } from '@/components/ui/ImagenConRespaldo'
 import type { Product, Category, Color, Discount } from '@/lib/types'
 import { ProductCard } from '@/components/ProductCard'
+import { LugarAsistente } from '@/components/LugarAsistente'
+import { CATEGORIA_SEO } from '@/lib/seo-copy'
 import { FOTOS_RESPALDO } from '@/lib/fotos-respaldo'
 import { getListingPrice, resolveDiscountPercent, BLUR_DATA_URL, isReadyToShip, normalizeText, productPhotoAlt } from '@/lib/types'
 import { productSearchScore } from '@/lib/vocabulario'
@@ -29,7 +31,7 @@ function RecentlyViewedStrip() {
   if (items.length < 2) return null
 
   return (
-    <section className="tienda-recent" style={{ marginBottom: 40 }}>
+    <section className="tienda-recent">
       <div style={{
         fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.18em',
         textTransform: 'uppercase', color: dahila.ink500, marginBottom: 16,
@@ -118,7 +120,7 @@ function matchesFilters(p: Product, opts: {
 }
 
 export function TiendaClient({
-  initialProducts,
+  initialProducts, conRegalo = false,
   categories,
   colors,
   discounts,
@@ -135,6 +137,8 @@ export function TiendaClient({
   conFotoPrimero = false,
 }: {
   initialProducts: Product[]
+  /** La tarjeta de regalo está prendida (Configuración). */
+  conRegalo?: boolean
   /** Base caída: las prendas con copia local de foto van primero, para que la
    *  tienda no abra con una grilla de marcadores (20/09/2026). */
   conFotoPrimero?: boolean
@@ -379,6 +383,19 @@ export function TiendaClient({
     return withFinal.map((x) => x.p)
   }, [initialProducts, filter, search, appliedColorIds, appliedSizes, appliedEffectiveMax, appliedOnlyDiscount, appliedHideOutOfStock, appliedOnlyReadyToShip, sort, discounts, conFotoPrimero])
 
+  // Dos grupos en vez de una sola lista de 44 (24/12/2026): primero lo que ya
+  // está tejido, después lo que se teje. Adentro de cada uno manda el orden de
+  // Anush. Con una búsqueda, un filtro u otro orden, la lista va corrida.
+  const grupos = useMemo((): { titulo?: string; sub?: string; prendas: Product[] }[] => {
+    const ya = filtered.filter(isReadyToShip), resto = filtered.filter((p) => !isReadyToShip(p))
+    const corrida = sort !== 'destacados' || search.trim() !== '' || appliedOnlyReadyToShip || appliedOnlyDiscount || appliedColorIds.length > 0 || appliedSizes.length > 0
+    if (corrida || ya.length < 2 || resto.length < 2) return [{ prendas: filtered }]
+    return [
+      { titulo: 'Ya tejidas', sub: 'Salen sin la espera de los encargos.', prendas: ya },
+      { titulo: 'Se tejen para vos', sub: 'Elegís tu talle y Anush la empieza.', prendas: resto },
+    ]
+  }, [filtered, sort, search, appliedOnlyReadyToShip, appliedOnlyDiscount, appliedColorIds, appliedSizes])
+
   // Vista previa del borrador en mobile: cuántas prendas van a quedar si se
   // toca "Ver resultados" — así el botón no es una caja negra.
   const draftCount = useMemo(() => {
@@ -452,6 +469,10 @@ export function TiendaClient({
     if (!isMobile) setAppliedOnlyReadyToShip(v)
   }
 
+  // El chip aplica al toque también en el celular (no pasa por el borrador).
+  const alternarYa = (v: boolean) => { setOnlyReadyToShipFilter(v); setAppliedOnlyReadyToShip(v) }
+  const cuantasYa = useMemo(() => initialProducts.filter((p) => isReadyToShip(p) && (filter === 'todo' || p.category?.slug === filter)).length, [initialProducts, filter])
+
   // Abrir el panel en mobile trae el borrador de vuelta a lo aplicado (si se
   // cerró sin tocar "Ver resultados" la vez anterior, no arrastra cambios a
   // medio hacer). En desktop no hace falta: borrador y aplicado ya son lo mismo.
@@ -482,9 +503,9 @@ export function TiendaClient({
   // "En stock, sin espera" cuando se llega desde el enlace del mega-menú
   // (/tienda?ya=1): que la página diga lo mismo que el enlace que la abrió.
   const heading = activeCategory
-    ? `${activeCategory.name} de crochet tejido a mano`
-    : appliedOnlyReadyToShip ? 'En stock, sin espera'
-    : appliedOnlyDiscount ? 'Ofertas' : 'Colección'
+    ? CATEGORIA_SEO[activeCategory.slug]?.h1 ?? `${activeCategory.name} de crochet tejido a mano`
+    : appliedOnlyReadyToShip ? 'Ya tejidas'
+    : appliedOnlyDiscount ? 'Ofertas' : 'Tienda'
 
   return (
     <div className="tienda-page" style={{ maxWidth: 1280, margin: '0 auto', padding: '40px 24px 0' }}>
@@ -496,7 +517,6 @@ export function TiendaClient({
         ]} />
       )}
       <div className="tienda-head" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 28 }}>
-        <Eyebrow>Tienda</Eyebrow>
         <h1 style={{
           fontFamily: dahila.fontDisplay, fontWeight: 300,
           fontSize: 'clamp(32px, 5vw, 48px)', lineHeight: 1.05, letterSpacing: '-0.02em',
@@ -553,7 +573,10 @@ export function TiendaClient({
                 y nunca hay nada que desbordar: el riel jamás detectaría que
                 hace falta scroll. Con max-content mide su contenido real. */}
             <div ref={catsInnerRef} style={{ display: 'flex', gap: 10, width: 'max-content' }}>
-              <Chip on={filter === 'todo'} onClick={() => setFilter('todo')}>Todo</Chip>
+              <Chip on={filter === 'todo' && !appliedOnlyReadyToShip} onClick={() => { setFilter('todo'); alternarYa(false) }}>Todo</Chip>
+              {/* Lo que no hay que esperar, a un toque: antes estaba en el menú o
+                  adentro de "Filtrar". Se combina con la categoría. */}
+              {cuantasYa > 0 && <Chip on={appliedOnlyReadyToShip} onClick={() => alternarYa(!appliedOnlyReadyToShip)}>{`Ya tejidas (${cuantasYa})`}</Chip>}
               {categories.map((c) => (
                 <Chip key={c.id} on={filter === c.slug} onClick={() => setFilter(c.slug)}>
                   {c.name}
@@ -760,7 +783,7 @@ export function TiendaClient({
                   onChange={(e) => setReadyToShipOnly(e.target.checked)}
                   style={{ accentColor: dahila.ink900, width: 18, height: 18 }}
                 />
-                En stock — sin espera
+                Solo ya tejidas
               </label>
             </div>
           </div>
@@ -809,7 +832,10 @@ export function TiendaClient({
         )}
       </div>
 
-      <RecentlyViewedStrip />
+      {/* Quien busca "regalo" no siempre sabe el talle (25/12/2026). */}
+      {conRegalo && /\bregal/i.test(search) && (
+        <p className="tienda-regalo">¿Es un regalo y no sabés el talle? <Link href="/regalo">Con la tarjeta de regalo elige ella</Link>.</p>
+      )}
 
       {filtered.length === 0 ? (
         <div style={{
@@ -854,28 +880,40 @@ export function TiendaClient({
           )}
         </div>
       ) : (
-        <div className="tienda-grid" style={{
-          display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 22, rowGap: 44,
-        }}>
-          {filtered.map((p, i) => (
-            <Fragment key={p.id}>
-              <ProductCard
-                product={p}
-                discounts={discounts}
-                // Las primeras 4 fotos son el LCP real de esta página (no tiene
-                // hero). La sección "En stock" que antes iba arriba se mudó al
-                // mega-menú (04/09/2026), así que ya no compite por ese lugar.
-                priority={i < 4}
-                onQuickView={() => { track('quickview_open', { product: p.slug }); setQuickView(p) }}
-              />
-              {/* "A medida" dentro de la grilla, en el lugar 6 (auditoría
-                  13/12/2026): el bloque de abajo quedaba a 8.400 px en el
-                  celular. Una sola tarjeta, del tamaño de una prenda. */}
-              {i === 4 && filtered.length > 8 && <TarjetaAMedida />}
-            </Fragment>
-          ))}
-        </div>
+        grupos.map((g, n) => (
+          <Fragment key={g.titulo ?? 'todas'}>
+          {n === grupos.length - 1 && n > 0 && <LugarAsistente donde="entre" />}
+          <section aria-label={g.titulo} style={{ marginTop: n > 0 ? 64 : 0 }}>
+            {g.titulo && (
+              <div className="fila-titulo">
+                <div><h2>{g.titulo}</h2><p>{g.sub}</p></div>
+              </div>
+            )}
+            <div className="tienda-grid" style={{
+              display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 22, rowGap: 44,
+            }}>
+              {g.prendas.map((p, i) => (
+                <Fragment key={p.id}>
+                  <ProductCard
+                    product={p}
+                    discounts={discounts}
+                    // Las primeras 4 fotos son el LCP real de esta página (no tiene hero).
+                    priority={n === 0 && i < 4}
+                    onQuickView={() => { track('quickview_open', { product: p.slug }); setQuickView(p) }}
+                  />
+                  {/* "A medida" dentro de la grilla: entre las que se tejen. */}
+                  {i === 4 && g.prendas.length > 8 && (n === grupos.length - 1) && <TarjetaAMedida />}
+                </Fragment>
+              ))}
+            </div>
+          </section>
+          </Fragment>
+        ))
       )}
+
+      {/* Al final (24/12/2026): arriba empujaba la primera prenda justo a quien
+          ya había estado y volvía. */}
+      <div style={{ marginTop: 56 }}><RecentlyViewedStrip /></div>
 
       {/* Notas del blog de esta categoría. Las notas ya enlazaban a su
           categoría, pero la categoría no enlazaba a ninguna nota: para Google
@@ -953,19 +991,13 @@ export function TiendaClient({
  *  para que se lea como una opción más y no como un aviso. */
 function TarjetaAMedida() {
   return (
-    <Link
-      href="/encargo#armar"
-      onClick={() => track('encargo_click', { source: 'tienda_grilla' })}
-      style={{
-        display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 10, minHeight: 240,
-        padding: '22px 18px', borderRadius: 12, textDecoration: 'none',
-        background: dahila.cream100, border: `1px solid ${dahila.border}`,
-      }}
-    >
-      <span style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: dahila.wine600 }}>A tu medida</span>
-      <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 20, lineHeight: 1.2, color: dahila.ink900 }}>¿No está en tu talle o en tu color?</span>
-      <span style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, lineHeight: 1.5, color: dahila.ink700 }}>Elegí la prenda, la lana y tus colores, y te la tejo.</span>
-      <span style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink900, textDecoration: 'underline', textDecorationColor: dahila.wine600, textUnderlineOffset: 3 }}>Armala a medida →</span>
+    <Link href="/encargo#armar" className="tarjeta-medida" onClick={() => track('encargo_click', { source: 'tienda_grilla' })}>
+      <span className="tarjeta-medida-foto"><ImagenConRespaldo src="/photos/detalle-tejido.jpg" alt="" fill quality={82} sizes="(max-width: 720px) 50vw, 280px" style={{ objectFit: 'cover' }} /></span>
+      <span className="card-nombre">¿No está en tu talle o en tu color?</span>
+      <span className="card-pie">
+        <span className="tarjeta-medida-texto">Armala con la lana y los colores que quieras.</span>
+        <span className="talles-tarjeta"><span className="talle-ancho">Armar la mía</span></span>
+      </span>
     </Link>
   )
 }

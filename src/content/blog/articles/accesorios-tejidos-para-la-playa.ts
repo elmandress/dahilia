@@ -15,10 +15,10 @@ export const article: Article = {
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-13',
-  updatedAt: '2026-12-01',
+  updatedAt: '2026-12-25',
   hero: { src: '/photos/blog/tote-de-playa-arena.jpg', alt: 'Tote de playa tejida a crochet sobre la arena, con protector solar y lentes de sol', position: '50% 55%' },
   relatedCategorySlug: 'accesorios',
-  relatedProductSlugs: ['tote-bag-de-playa', 'beach-set', 'set-brisa', 'bandana'],
+  relatedProductSlugs: ['tote-bag-de-playa', 'beach-set', 'poncho-ete', 'bandana'],
   relatedArticleSlugs: ['tops-de-crochet-para-verano', 'bolsos-de-crochet-por-que-duran', 'como-lavar-crochet-a-mano'],
   body: [
     {
@@ -52,7 +52,7 @@ export const article: Article = {
     { type: 'h2', text: 'El set' },
     {
       type: 'p',
-      text: 'Un set de playa tejido son piezas pensadas juntas, del mismo hilado y el mismo punto. El [BEACH set](/tienda/beach-set) funciona junto o por separado, del balneario al chiringuito sin pasar por casa. El [set BRISA](/tienda/set-brisa) trae gargantilla, bikini y salida de playa en algodón mercerizado.',
+      text: 'Un set de playa tejido son piezas pensadas juntas, del mismo hilado y el mismo punto. El [BEACH set](/tienda/beach-set) funciona junto o por separado, del balneario al chiringuito sin pasar por casa. Si buscás algo para ponerte arriba de la malla, en [salida de playa tejida](/blog/salida-de-playa-tejida-cual-elegir) están comparados el poncho, la falda y el vestido.',
     },
     {
       type: 'image',
@@ -125,8 +125,8 @@ export const article: Article = {
           a: 'El algodón, que respira y se lava fácil. Los bolsos del catálogo en trapillo reciclado son más firmes y aguantan más peso.',
         },
         {
-          q: '¿Llega antes del verano?',
-          a: 'Si lo pedís con tiempo, sí. La mayoría de las piezas se teje cuando la pedís, y el aviso de plazos de la tienda dice cuándo están saliendo los pedidos.',
+          q: '¿Llega para estas vacaciones?',
+          a: 'Lo que ya está tejido sale enseguida: está junto en [ya tejidas](/tienda?ya=1). Lo demás se teje cuando lo pedís y la ficha muestra entre qué fechas estaría.',
         },
       ],
     },

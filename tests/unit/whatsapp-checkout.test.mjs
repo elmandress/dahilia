@@ -47,8 +47,8 @@ const sum = (items) => items.reduce((s, i) => s + getFinalPrice(i.product, i.siz
 const VIEJO = {
   completo: [
     'Hola Anush! Quiero coordinar este pedido:', '',
-    '1. Poncho Eté', '   • Talle: M/L', '   • Cantidad: 1', '   • En stock', '   • Precio unitario: UYU 1.607 (antes UYU 1.890)', '   • Subtotal: UYU 1.607', '   https://dahila.uy/tienda/poncho-ete', '',
-    '2. Mini bufandas', '   • Cantidad: 2', '   • En stock', '   • Precio unitario: UYU 360 (antes UYU 450)', '   • Subtotal: UYU 720', '   https://dahila.uy/tienda/mini-bufandas', '',
+    '1. Poncho Eté', '   • Talle: M/L', '   • Cantidad: 1', '   • Ya tejida', '   • Precio unitario: UYU 1.607 (antes UYU 1.890)', '   • Subtotal: UYU 1.607', '   https://dahila.uy/tienda/poncho-ete', '',
+    '2. Mini bufandas', '   • Cantidad: 2', '   • Ya tejida', '   • Precio unitario: UYU 360 (antes UYU 450)', '   • Subtotal: UYU 720', '   https://dahila.uy/tienda/mini-bufandas', '',
     '3. Spring cardigan', '   • Talle: M', '   • Cantidad: 1', '   • Subtotal: UYU 3.150', '   https://dahila.uy/tienda/spring-cardigan', '',
     'Cupón GRACIAS15: −UYU 300', 'Envío gratis (pedido arriba de UYU 4.500)', 'Total: UYU 5.177', '',
     '🎁 Nota de regalo: "Feliz cumple, Lu"', '',
@@ -58,8 +58,8 @@ const VIEJO = {
   ].join('\n'),
   enStockSinNada: [
     'Hola Anush! Quiero coordinar este pedido:', '',
-    '1. Poncho Eté', '   • Talle: M/L', '   • Cantidad: 1', '   • En stock', '   • Precio unitario: UYU 1.607 (antes UYU 1.890)', '   • Subtotal: UYU 1.607', '   https://dahila.uy/tienda/poncho-ete', '',
-    '2. Manguitas Tramonto', '   • Cantidad: 1', '   • En stock', '   • Subtotal: UYU 990', '   https://dahila.uy/tienda/manguitas-tramonto', '',
+    '1. Poncho Eté', '   • Talle: M/L', '   • Cantidad: 1', '   • Ya tejida', '   • Precio unitario: UYU 1.607 (antes UYU 1.890)', '   • Subtotal: UYU 1.607', '   https://dahila.uy/tienda/poncho-ete', '',
+    '2. Manguitas Tramonto', '   • Cantidad: 1', '   • Ya tejida', '   • Subtotal: UYU 990', '   https://dahila.uy/tienda/manguitas-tramonto', '',
     'Total de las prendas: UYU 2.597 (+ envío según zona)', '',
     'Mi zona / barrio: ',
     '¿Me pasás el costo de envío a mi zona y cómo te pago? ¡Gracias!', '',
@@ -67,8 +67,8 @@ const VIEJO = {
   ].join('\n'),
   cuponEnvio: [
     'Hola Anush! Quiero coordinar este pedido:', '',
-    '1. Poncho Eté', '   • Talle: M/L', '   • Cantidad: 1', '   • En stock', '   • Precio unitario: UYU 1.607 (antes UYU 1.890)', '   • Subtotal: UYU 1.607', '   https://dahila.uy/tienda/poncho-ete', '',
-    '2. Manguitas Tramonto', '   • Cantidad: 1', '   • En stock', '   • Subtotal: UYU 990', '   https://dahila.uy/tienda/manguitas-tramonto', '',
+    '1. Poncho Eté', '   • Talle: M/L', '   • Cantidad: 1', '   • Ya tejida', '   • Precio unitario: UYU 1.607 (antes UYU 1.890)', '   • Subtotal: UYU 1.607', '   https://dahila.uy/tienda/poncho-ete', '',
+    '2. Manguitas Tramonto', '   • Cantidad: 1', '   • Ya tejida', '   • Subtotal: UYU 990', '   https://dahila.uy/tienda/manguitas-tramonto', '',
     'Cupón ENVIOGRATIS: envío gratis', 'Total: UYU 2.597', '',
     'Mi zona / barrio: ',
     '¿Me decís cómo coordinamos el envío y cómo te pago? ¡Gracias!',

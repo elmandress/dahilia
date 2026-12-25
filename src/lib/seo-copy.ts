@@ -121,4 +121,44 @@ export const TITULOS_FICHA: Record<string, string> = {
   'tote-bag-de-playa': 'Tote bag de playa — bolso de playa tejido a crochet',
   'poncho-ete': 'Poncho Été — poncho de playa tejido a mano',
   bandana: 'Bandana tejida a crochet en Uruguay',
+  // 26/12/2026, mismo criterio. En la tote y los chockers el cambio coincidió
+  // con más clics (1 y 1 en noviembre; 15 y 10 después). El título automático
+  // además decía "Mini BUFANDAS — tejido a mano". Medir a las cuatro semanas.
+  'mini-bufandas': 'Mini bufanda tejida a crochet en algodón',
+  'bufanda-sophie': 'Bufanda finita tejida a crochet en Uruguay',
+  'beach-set': 'Conjunto de playa tejido a crochet en algodón',
+  'manguitas-tramonto': 'Manguitas tejidas a crochet en algodón',
+  calentadores: 'Calentadores de piernas tejidos a crochet',
+}
+
+/**
+ * Título visible (H1) y descripción para Google de cada categoría (26/12/2026).
+ *   - El H1 decía "Sweaters de crochet tejido a mano": sin la palabra "buzo",
+ *     que es como se busca acá, y el Sweater net es de dos agujas.
+ *   - La descripción terminaba en "Se teje en tu talle y tus colores" también
+ *     en Accesorios (bolsos, chockers) y decía que los buzos son "en lana y
+ *     mezclas con lana": uno solo lleva lana.
+ * El precio "Desde UYU…" lo sigue poniendo la página adelante.
+ */
+export const CATEGORIA_SEO: Record<string, { h1: string; descripcion: string }> = {
+  tops: {
+    h1: 'Tops de crochet y de hilo',
+    descripcion: 'Tops de crochet y de hilo para el verano, casi todos en algodón. Elegís talle y color, y se tejen a mano en Montevideo. Envío a todo Uruguay.',
+  },
+  sweaters: {
+    h1: 'Sweaters y buzos tejidos a mano',
+    descripcion: 'Buzos tejidos a mano en Montevideo: con lana, en lana acrílica o en algodón. Elegís talle y color antes de que se empiece. Envío a todo Uruguay.',
+  },
+  cardigans: {
+    h1: 'Cardigans y sacos tejidos a crochet',
+    descripcion: 'Sacos y cardigans tejidos a crochet en algodón o acrílico antipilling. Elegís talle y color, y se tejen en Montevideo. Envío a todo Uruguay.',
+  },
+  sets: {
+    h1: 'Sets y conjuntos de crochet',
+    descripcion: 'Conjuntos de crochet para la playa, para salir o para el frío, con las piezas pensadas juntas. Se tejen a mano en Montevideo. Envío a todo Uruguay.',
+  },
+  accesorios: {
+    h1: 'Bolsos y accesorios tejidos a crochet',
+    descripcion: 'Bolsos de playa, chokers, bandanas, cinturones y bufandas tejidos a mano en Montevideo. No dependen del talle. Envío a todo Uruguay.',
+  },
 }

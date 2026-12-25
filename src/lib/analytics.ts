@@ -9,6 +9,7 @@
 // - No se mide nada en /admin ni en un navegador que alguna vez entró al admin
 //   (Anush, Mati): "Admin | Dahila Crochet" tenía 66 vistas en GA4.
 import { trackMeta } from './meta-pixel'
+import { VISTA_PREVIA } from './vista-previa'
 
 const WEBSITE_ID = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID
 const SCRIPT_URL = process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL
@@ -34,6 +35,7 @@ declare global {
 const INTERNAL_KEY = 'dahila_interno'
 
 export function isInternalVisitor(): boolean {
+  if (VISTA_PREVIA) return true
   try { return localStorage.getItem(INTERNAL_KEY) === '1' } catch { return false }
 }
 

@@ -1,0 +1,552 @@
+{
+ "_que_es": "Lo que se sabe de cada tipo de hilado, en general. NO sale de la ficha de ninguna lana. Cada una dice de dónde sale (f): nota = una nota del blog de Dahila; el resto, la página leída el 24-dic-2026.",
+ "algodon": {
+  "n": "algodón",
+  "abriga": "poco",
+  "cae": "firme, marca la forma",
+  "pica": "no",
+  "estira": "cede con el peso y no vuelve solo",
+  "si": [
+   "top",
+   "set",
+   "vestido",
+   "entretiempo",
+   "bebe",
+   "bolso",
+   "accesorio",
+   "poncho"
+  ],
+  "no": [
+   "abrigo",
+   "gorro"
+  ],
+  "epoca": "verano",
+  "lavar": "a mano, agua fría, secar en plano",
+  "ojo": "Mojado pesa y se estira: para playa va bien, para nadar no.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida",
+   "nota:la-lana-pica-fibras-piel-sensible",
+   "cornell",
+   "creativefolk"
+  ],
+  "sirve": {
+   "top": "fresca, no pica",
+   "set": "fresca, para andar por la playa",
+   "vestido": "fresca, marca la forma",
+   "entretiempo": "sirve casi todo el año, no pica",
+   "bebe": "fresca, no pica, aguanta lavados",
+   "bolso": "resistente, pero cargada cede un poco",
+   "accesorio": "firme, no pica",
+   "poncho": "fresca",
+   "fiesta": "fresca",
+   "deco": "firme"
+  }
+ },
+ "mercerizado": {
+  "n": "algodón mercerizado, con brillo suave",
+  "abriga": "poco",
+  "cae": "firme y lisa",
+  "pica": "no",
+  "estira": "casi nada",
+  "si": [
+   "top",
+   "set",
+   "vestido",
+   "fiesta",
+   "bolso",
+   "accesorio",
+   "bebe"
+  ],
+  "no": [
+   "abrigo",
+   "gorro"
+  ],
+  "epoca": "verano",
+  "lavar": "a mano, agua fría, secar en plano",
+  "ojo": "El color se mantiene más vivo que en el algodón común.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida"
+  ],
+  "sirve": {
+   "top": "fresca, con brillo suave",
+   "set": "fresca, el color aguanta",
+   "vestido": "fresca, lisa, con brillo suave",
+   "fiesta": "brillo suave, fresca",
+   "bebe": "lisa, no pica",
+   "bolso": "firme, casi no estira",
+   "accesorio": "prolija, con brillo suave"
+  }
+ },
+ "reciclado": {
+  "n": "algodón reciclado con un poco de otras fibras",
+  "abriga": "poco",
+  "cae": "firme, mate y rústica",
+  "pica": "no",
+  "estira": "casi nada",
+  "si": [
+   "bolso",
+   "deco",
+   "entretiempo",
+   "accesorio",
+   "top",
+   "poncho"
+  ],
+  "no": [
+   "abrigo",
+   "gorro"
+  ],
+  "epoca": "verano",
+  "lavar": "a mano, agua fría, secar en plano",
+  "ojo": "No es algodón puro: decirlo si preguntan. La marca la piensa para accesorios y casa.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida",
+   "euroroma"
+  ],
+  "sirve": {
+   "bolso": "firme, casi no estira",
+   "deco": "firme y rústica",
+   "entretiempo": "fresca, con aire rústico",
+   "accesorio": "firme",
+   "top": "fresca, mate",
+   "poncho": "fresca, con cuerpo"
+  }
+ },
+ "viscosa": {
+  "n": "viscosa o bambú",
+  "abriga": "muy poco, da frescura",
+  "cae": "mucha, se mueve y tiene brillo de seda",
+  "pica": "no",
+  "estira": "se puede ir alargando",
+  "si": [
+   "vestido",
+   "top",
+   "fiesta",
+   "poncho"
+  ],
+  "no": [
+   "abrigo",
+   "bolso",
+   "agua",
+   "gorro"
+  ],
+  "epoca": "verano",
+  "lavar": "a mano, agua fría, sin retorcer, secar en plano: mojada es débil",
+  "ojo": "No es seda, aunque se diga seda viscosa. Mojada pierde fuerza y forma: si es para nadar, que lo vea con Anush.",
+  "f": [
+   "cornell",
+   "yarn"
+  ],
+  "sirve": {
+   "vestido": "mucha caída, brillo de seda, fresca",
+   "top": "muy fresca y fluida",
+   "fiesta": "brillo suave y mucha caída, fresca",
+   "poncho": "liviana, con caída",
+   "bebe": "suave y fresca"
+  }
+ },
+ "algodon_viscosa": {
+  "n": "algodón con viscosa",
+  "abriga": "poco",
+  "cae": "algo más que el algodón solo",
+  "pica": "no",
+  "estira": "algo",
+  "si": [
+   "top",
+   "vestido",
+   "entretiempo",
+   "poncho"
+  ],
+  "no": [
+   "abrigo",
+   "agua"
+  ],
+  "epoca": "verano",
+  "lavar": "a mano, agua fría, sin retorcer, secar en plano",
+  "ojo": "Punto medio entre firme y fluido.",
+  "f": [
+   "cornell",
+   "yarn"
+  ],
+  "sirve": {
+   "top": "fresca, con algo de caída",
+   "vestido": "fresca, con algo de caída",
+   "entretiempo": "liviana, con algo de caída",
+   "poncho": "liviana, con algo de caída"
+  }
+ },
+ "algodon_acrilico": {
+  "n": "algodón con acrílico",
+  "abriga": "algo",
+  "cae": "liviana, suave",
+  "pica": "no",
+  "estira": "poco",
+  "si": [
+   "entretiempo",
+   "top",
+   "bebe",
+   "accesorio",
+   "set"
+  ],
+  "no": [
+   "bolso"
+  ],
+  "epoca": "entretiempo",
+  "lavar": "fácil: agua fría, secar en plano",
+  "ojo": "Más liviano que el algodón solo, respira menos.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida",
+   "cornell"
+  ],
+  "sirve": {
+   "entretiempo": "liviana, no pica, abriga algo",
+   "top": "suave, no pica",
+   "bebe": "suave, no pica, fácil de lavar",
+   "accesorio": "liviana",
+   "set": "liviana"
+  }
+ },
+ "acrilico": {
+  "n": "acrílico",
+  "abriga": "medio; con punto cerrado, bastante",
+  "cae": "liviana, mullida",
+  "pica": "no",
+  "estira": "vuelve bien",
+  "si": [
+   "abrigo",
+   "entretiempo",
+   "gorro",
+   "bufanda",
+   "manta",
+   "bebe",
+   "accesorio"
+  ],
+  "no": [
+   "bolso"
+  ],
+  "epoca": "invierno y entretiempo",
+  "lavar": "el más fácil: agua fría, nunca plancha",
+  "ojo": "Respira menos que el algodón y con el roce puede hacer pelotitas.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida",
+   "cornell",
+   "creativefolk"
+  ],
+  "sirve": {
+   "abrigo": "abriga sin picar, liviana; menos que la lana",
+   "entretiempo": "liviana, no pica",
+   "gorro": "abriga sin picar",
+   "bufanda": "abriga sin picar en el cuello",
+   "manta": "liviana, aguanta el uso y los lavados",
+   "bebe": "no pica, la más fácil de lavar",
+   "accesorio": "muchos colores",
+   "top": "no pica, respira menos que el algodón",
+   "set": "seca rápido",
+   "agua": "mojada pesa poco y seca antes que el algodón",
+   "fiesta": "no pica"
+  }
+ },
+ "acrilico_suave": {
+  "n": "acrílico con poliamida, bien suave",
+  "abriga": "medio a bastante",
+  "cae": "liviana, mullida",
+  "pica": "no",
+  "estira": "vuelve bien",
+  "si": [
+   "abrigo",
+   "entretiempo",
+   "gorro",
+   "bufanda",
+   "manta",
+   "bebe"
+  ],
+  "no": [
+   "bolso",
+   "top"
+  ],
+  "epoca": "invierno",
+  "lavar": "agua fría, nunca plancha ni secarropas",
+  "ojo": "Respira menos que el algodón.",
+  "f": [
+   "cornell",
+   "nota:materiales-de-una-prenda-tejida"
+  ],
+  "sirve": {
+   "abrigo": "muy suave, abriga sin picar",
+   "entretiempo": "muy suave",
+   "gorro": "suave, no pica",
+   "bufanda": "suave en el cuello, no pica",
+   "manta": "muy suave",
+   "bebe": "muy suave, no pica"
+  }
+ },
+ "poca_lana": {
+  "n": "mezcla con mucho acrílico y un poco de lana",
+  "abriga": "bastante",
+  "cae": "mullida",
+  "pica": "puede, si la piel es muy sensible",
+  "estira": "vuelve bien",
+  "si": [
+   "abrigo",
+   "bufanda",
+   "gorro",
+   "manta",
+   "entretiempo"
+  ],
+  "no": [
+   "top",
+   "agua",
+   "bolso",
+   "bebe"
+  ],
+  "epoca": "invierno",
+  "lavar": "a mano, agua fría, secar en plano, nunca plancha",
+  "ojo": "No es lana pura: decirlo si preguntan. Abriga menos que la lana y se cuida más fácil.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida",
+   "woolwise"
+  ],
+  "sirve": {
+   "abrigo": "abriga bastante, fácil de cuidar",
+   "bufanda": "abriga bastante",
+   "gorro": "abriga bastante",
+   "manta": "abrigada",
+   "entretiempo": "abrigo liviano"
+  }
+ },
+ "mitad_lana": {
+  "n": "mezcla con mitad o más de lana",
+  "abriga": "mucho",
+  "cae": "mullida, con cuerpo",
+  "pica": "puede",
+  "estira": "vuelve bien",
+  "si": [
+   "abrigo",
+   "bufanda",
+   "gorro"
+  ],
+  "no": [
+   "top",
+   "agua",
+   "bolso",
+   "bebe"
+  ],
+  "epoca": "invierno",
+  "lavar": "a mano, agua fría, sin frotar, secar en plano",
+  "ojo": "No es lana pura: decirlo si preguntan.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida",
+   "woolwise"
+  ],
+  "sirve": {
+   "abrigo": "abriga mucho y se cuida mejor que la lana pura",
+   "bufanda": "abriga mucho",
+   "gorro": "abriga mucho"
+  }
+ },
+ "lana": {
+  "n": "lana",
+  "abriga": "mucho, la que más",
+  "cae": "con cuerpo",
+  "pica": "puede; mejor sobre otra prenda",
+  "estira": "vuelve sola a la forma",
+  "si": [
+   "abrigo",
+   "bufanda",
+   "gorro"
+  ],
+  "no": [
+   "top",
+   "agua",
+   "bolso",
+   "bebe"
+  ],
+  "epoca": "invierno",
+  "lavar": "a mano, agua fría, sin frotar: con calor o roce se achica",
+  "ojo": "A piel sensible no se le ofrece para cuello ni directo sobre la piel.",
+  "f": [
+   "nota:la-lana-pica-fibras-piel-sensible",
+   "woolwise"
+  ],
+  "sirve": {
+   "abrigo": "la que más abriga",
+   "bufanda": "la que más abriga",
+   "gorro": "la que más abriga",
+   "entretiempo": "abriga aun siendo fina"
+  }
+ },
+ "merino": {
+  "n": "lana merino",
+  "abriga": "mucho",
+  "cae": "suave, con cuerpo",
+  "pica": "en general no; depende de lo fina que sea",
+  "estira": "vuelve sola a la forma",
+  "si": [
+   "abrigo",
+   "bufanda",
+   "gorro",
+   "entretiempo"
+  ],
+  "no": [
+   "agua",
+   "bolso"
+  ],
+  "epoca": "invierno",
+  "lavar": "a mano, agua fría, sin frotar: con calor o roce se achica",
+  "ojo": "Es la lana para quien no aguanta la lana, pero que la toque antes si es muy sensible.",
+  "f": [
+   "nota:la-lana-pica-fibras-piel-sensible",
+   "woolwise"
+  ],
+  "sirve": {
+   "abrigo": "abriga mucho y es la lana más suave",
+   "bufanda": "abriga mucho y es la lana más suave",
+   "gorro": "abriga mucho y es la lana más suave",
+   "entretiempo": "abriga sin pesar"
+  }
+ },
+ "alpaca": {
+  "n": "alpaca",
+  "abriga": "mucho",
+  "cae": "mucha, pesa",
+  "pica": "depende",
+  "estira": "se alarga con el tiempo",
+  "si": [
+   "abrigo",
+   "bufanda"
+  ],
+  "no": [
+   "top",
+   "agua",
+   "bolso",
+   "bebe"
+  ],
+  "epoca": "invierno",
+  "lavar": "a mano, agua fría, sin frotar, secar en plano",
+  "ojo": "Para prendas sueltas, no ajustadas.",
+  "f": [
+   "nota:la-lana-pica-fibras-piel-sensible",
+   "tlyc"
+  ],
+  "sirve": {
+   "abrigo": "abriga mucho, para prendas sueltas",
+   "bufanda": "abriga mucho"
+  }
+ },
+ "felpa": {
+  "n": "hilado tipo felpa o chenille",
+  "abriga": "bastante",
+  "cae": "pesada, blandita",
+  "pica": "no",
+  "estira": "poco",
+  "si": [
+   "bufanda",
+   "manta",
+   "gorro",
+   "abrigo"
+  ],
+  "no": [
+   "top",
+   "bolso",
+   "agua",
+   "bebe"
+  ],
+  "epoca": "invierno",
+  "lavar": "lo menos posible, sin frotar, secar en plano",
+  "ojo": "El roce de todos los días la gasta, puede soltar pelusa y no se ve el dibujo del punto.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida",
+   "mypoppet"
+  ],
+  "sirve": {
+   "bufanda": "suavecita y abrigada",
+   "manta": "tipo peluche, pero el uso diario la gasta",
+   "gorro": "suavecita",
+   "abrigo": "suavecita y abrigada, el roce la gasta"
+  }
+ },
+ "trapillo": {
+  "n": "trapillo o cordón",
+  "abriga": "no se usa para eso",
+  "cae": "rígida",
+  "pica": "no",
+  "estira": "nada",
+  "si": [
+   "bolso",
+   "deco"
+  ],
+  "no": [
+   "top",
+   "set",
+   "vestido",
+   "entretiempo",
+   "abrigo",
+   "gorro",
+   "bufanda",
+   "bebe",
+   "manta",
+   "fiesta",
+   "poncho",
+   "agua"
+  ],
+  "epoca": "todo el año",
+  "lavar": "a mano; secar relleno para que no pierda la forma",
+  "ojo": "Para ropa no: pesa y queda duro.",
+  "f": [
+   "nota:materiales-de-una-prenda-tejida"
+  ],
+  "sirve": {
+   "bolso": "rígida, aguanta peso y se para sola",
+   "deco": "rígida, mantiene la forma"
+  }
+ },
+ "vellon": {
+  "n": "vellón, lana sin hilar",
+  "abriga": "mucho",
+  "cae": "no aplica",
+  "pica": "puede",
+  "estira": "no aplica",
+  "si": [
+   "deco"
+  ],
+  "no": [
+   "top",
+   "set",
+   "vestido",
+   "entretiempo",
+   "abrigo",
+   "gorro",
+   "bufanda",
+   "bebe",
+   "manta",
+   "fiesta",
+   "poncho",
+   "bolso",
+   "agua",
+   "accesorio"
+  ],
+  "epoca": "invierno",
+  "lavar": "no aplica",
+  "ojo": "Es materia prima para afieltrar o hilar, no un ovillo para tejer ropa. No ofrecerla: si la piden, Anush.",
+  "f": [
+   "general"
+  ]
+ },
+ "nosabe": {
+  "n": "sin fibra informada",
+  "abriga": "no se sabe",
+  "cae": "no se sabe",
+  "pica": "no se sabe",
+  "estira": "no se sabe",
+  "si": [],
+  "no": [
+   "bebe",
+   "agua"
+  ],
+  "epoca": "la que diga la ficha",
+  "lavar": "lo confirma Anush",
+  "ojo": "Nunca decir de qué es, si pica ni cómo se lava: lo confirma Anush.",
+  "f": [
+   "sin dato"
+  ]
+ }
+}

@@ -17,14 +17,13 @@ function FooterCol({ title, items }: { title: string; items: NavItem[] }) {
   return (
     <div>
       <div style={{
-        fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.22em',
-        textTransform: 'uppercase', color: dahila.ink500, marginBottom: 14,
+        fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500, color: dahila.ink900, marginBottom: 14,
       }}>{title}</div>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 9 }}>
         {items.map((it) => {
           const external = it.href.startsWith('http') || it.href.startsWith('mailto:')
           return (
-            <li key={it.label} style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, color: dahila.ink700 }}>
+            <li key={it.label} style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, color: dahila.ink700 }}>
               {external ? (
                 <a
                   href={it.href}
@@ -82,18 +81,17 @@ function VipSignup() {
       marginTop: 52, paddingTop: 32, borderTop: `1px solid ${dahila.border}`,
       display: 'flex', flexWrap: 'wrap', gap: 20, alignItems: 'flex-end', justifyContent: 'space-between',
     }}>
-      <div style={{ maxWidth: 420 }}>
+      <div style={{ width: '100%', maxWidth: 420 }}>
         <div style={{
-          fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.22em',
-          textTransform: 'uppercase', color: dahila.ink500, marginBottom: 8,
+          fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500, color: dahila.ink900, marginBottom: 8,
         }}>Lista privada</div>
-        <p style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, lineHeight: 1.6, color: dahila.ink700, margin: 0 }}>
+        <p style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, lineHeight: 1.6, color: dahila.ink700, margin: 0 }}>
           Cada colección sale en cantidades chicas: es tejido a mano.
           Anotate y comprá 24 horas antes que el resto.
         </p>
       </div>
       {done ? (
-        <p role="status" style={{ fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 400, color: dahila.wine600, margin: 0 }}>
+        <p role="status" style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 400, color: dahila.wine600, margin: 0 }}>
           {done}
         </p>
       ) : (
@@ -120,8 +118,7 @@ function VipSignup() {
               type="submit"
               disabled={isPending}
               style={{
-                fontFamily: dahila.fontSans, fontSize: 11, fontWeight: 500,
-                letterSpacing: '0.08em', textTransform: 'uppercase',
+                fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500,
                 background: dahila.ink900, color: '#fff', border: 'none',
                 borderRadius: 8, padding: '12px 18px', cursor: isPending ? 'wait' : 'pointer',
                 opacity: isPending ? 0.7 : 1,
@@ -173,7 +170,7 @@ export function Footer({
   ]
 
   return (
-    <footer style={{
+    <footer className="site-footer" style={{
       background: '#fff',
       borderTop: `1px solid ${dahila.border}`,
       padding: '64px 24px 28px',
@@ -235,7 +232,7 @@ export function Footer({
           marginTop: 40, paddingTop: 22,
           borderTop: `1px solid ${dahila.border}`,
           display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12,
-          fontFamily: dahila.fontSans, fontSize: 11, fontWeight: 400, color: dahila.ink500,
+          fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 400, color: dahila.ink700,
           letterSpacing: '0.06em',
         }}>
           <span>© {new Date().getFullYear()} Dahila Crochet — hecho a mano en Uruguay</span>
@@ -246,8 +243,8 @@ export function Footer({
         <div style={{
           marginTop: 18,
           display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 8,
-          fontFamily: dahila.fontSans, fontSize: 11, fontWeight: 300,
-          color: dahila.ink500, letterSpacing: '0.06em',
+          fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300,
+          color: dahila.ink700, letterSpacing: '0.06em',
         }}>
           <span>Desarrollado por</span>
           <a
@@ -273,7 +270,7 @@ export function Footer({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="SIAR en Instagram"
-            style={{ color: dahila.ink500, textDecoration: 'none' }}
+            style={{ color: dahila.ink700, textDecoration: 'none' }}
           >
             @siar.uy
           </a>

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { fetchBase } from '@/lib/vista-previa'
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from '@/lib/env'
 
 // Redirección que conserva las cookies de sesión que Supabase acaba de
@@ -22,6 +23,7 @@ export async function updateSession(request: NextRequest) {
     SUPABASE_URL,
     SUPABASE_ANON_KEY,
     {
+      global: { fetch: fetchBase },
       cookies: {
         getAll() {
           return request.cookies.getAll()

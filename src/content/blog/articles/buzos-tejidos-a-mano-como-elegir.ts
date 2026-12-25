@@ -6,8 +6,11 @@ import type { Article } from '../types'
 // comprar. Lo que se dice de cada buzo sale de su ficha; sin precios.
 export const article: Article = {
   slug: 'buzos-tejidos-a-mano-como-elegir',
-  title: 'Buzos tejidos a mano: cómo elegir uno que abrigue y te dure',
-  metaTitle: 'Buzos tejidos a mano en Uruguay: cómo elegir el tuyo',
+  title: 'Cómo elegir un buzo tejido que abrigue y te dure',
+  // 25/12/2026: el título era casi igual al de /tienda/sweaters y, desde que
+  // salió la nota, "buzos tejidos" pasó de la posición 8,7 a la 30. La búsqueda
+  // de compra queda para la tienda; la nota contesta cuál elegir.
+  metaTitle: 'Cómo elegir un buzo tejido: lana, algodón o acrílico',
   description:
     'Cómo elegir un buzo tejido a mano: lana, mezcla o algodón, punto cerrado o calado, crochet o dos agujas, y qué talle pedir. Con ejemplos de buzos reales.',
   excerpt:
@@ -16,6 +19,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'BOFU',
   publishedAt: '2026-12-01',
+  updatedAt: '2026-12-25',
   hero: {
     src: '/photos/blog/sweater-senda-puesto.jpg',
     alt: 'Sweater Senda tejido a crochet en bloques de rojo, bordó y negro, puesto',
@@ -32,7 +36,7 @@ export const article: Article = {
     {
       type: 'callout',
       title: 'La versión corta',
-      text: 'Para el invierno de verdad, buscá lana o una mezcla con lana y un punto cerrado. Si la lana te pica, una mezcla con acrílico o el algodón son más suaves. El punto calado abriga menos y se lleva con algo abajo. Si estás entre dos talles, mandá tus medidas antes de pedirlo: se teje después del pedido, así que se ajusta.',
+      text: 'Para el invierno de verdad, buscá lana o una mezcla con lana y un punto cerrado. Si la lana te pica, una mezcla con acrílico o el algodón son más suaves. El punto calado abriga menos y se lleva con algo abajo. Si estás entre dos talles, mandá tus medidas antes de pedirlo: se teje después del pedido, así que se ajusta. Los que hay hoy están en [buzos tejidos a mano](/tienda/sweaters).',
     },
 
     { type: 'h2', text: 'Qué hilado elegir' },

@@ -12,6 +12,8 @@ import { cambiosPendientes, conflictos } from '@/lib/settings-diff'
 import { formatPrice } from '@/lib/types'
 import { SITE_URL } from '@/lib/env'
 import { MONTO_ILEGIBLE } from '@/components/admin/MoneyInput'
+import EnsenarAsistente from '@/components/admin/EnsenarAsistente'
+import { guardarPares, leerPares } from '@/lib/asistente/ensenar.mjs'
 
 // All keys the CMS surfaces. The DB may contain extras (e.g. legacy)
 // — we preserve them on save by passing through whatever loaded.
@@ -22,9 +24,8 @@ const SECTIONS = [
     fields: [
       { key: 'hero_subtitle', label: 'Antetítulo (eyebrow)', type: 'text' },
       { key: 'hero_title',    label: 'Título principal',     type: 'text' },
-      { key: 'hero_cta',      label: 'Texto del botón',      type: 'text' },
-      { key: 'hero_cta_href', label: 'A dónde lleva el botón (ej. /colecciones/sunset-26; vacío = /tienda)', type: 'ruta' },
       { key: 'hero_image_url', label: 'Foto del hero',       type: 'hero' },
+      { key: 'portada_prenda', label: 'Qué prenda se ve en la foto: el final de su link (por ejemplo top-flower). Si no la tenés en la tienda, poné un guion', type: 'text', placeholder: 'top-flower' },
     ],
   },
   {
@@ -39,18 +40,6 @@ const SECTIONS = [
     ],
   },
   {
-    title: 'Tira de proceso',
-    description: 'Las 3 columnas que aparecen abajo de "New in".',
-    fields: [
-      { key: 'process_1_title', label: 'Col 1 — Título', type: 'text' },
-      { key: 'process_1_body',  label: 'Col 1 — Texto',  type: 'textarea' },
-      { key: 'process_2_title', label: 'Col 2 — Título', type: 'text' },
-      { key: 'process_2_body',  label: 'Col 2 — Texto',  type: 'textarea' },
-      { key: 'process_3_title', label: 'Col 3 — Título', type: 'text' },
-      { key: 'process_3_body',  label: 'Col 3 — Texto',  type: 'textarea' },
-    ],
-  },
-  {
     title: 'Banner del home (promoción / destacado)',
     description: 'Una sección con foto, texto y botón que aparece en la página principal. Prendela cuando quieras destacar algo (una colección, una promo, un anuncio). Si la apagás, no se muestra.',
     fields: [
@@ -59,7 +48,7 @@ const SECTIONS = [
       { key: 'home_banner_title',     label: 'Título', type: 'text', placeholder: 'Invierno 2026' },
       { key: 'home_banner_body',      label: 'Texto', type: 'textarea' },
       { key: 'home_banner_cta_label', label: 'Texto del botón', type: 'text', placeholder: 'Ver la colección' },
-      { key: 'home_banner_cta_link',  label: 'Link del botón', type: 'text', placeholder: '/tienda' },
+      { key: 'home_banner_cta_link',  label: 'Link del botón', type: 'ruta', placeholder: '/tienda' },
       { key: 'home_banner_image_url', label: 'Foto', type: 'image' },
     ],
   },
@@ -82,6 +71,14 @@ const SECTIONS = [
       { key: 'navidad_enabled', label: '¿Mostrar las fechas de Navidad?', type: 'toggle' },
       { key: 'navidad_encargo_hasta', label: 'Último día para encargar a medida (año-mes-día)', type: 'text', placeholder: '2026-12-01' },
       { key: 'navidad_stock_hasta', label: 'Último día para pedir piezas ya tejidas (año-mes-día)', type: 'text', placeholder: '2026-12-18' },
+    ],
+  },
+  {
+    title: 'Asistente de la tienda',
+    description: 'El ovillo que contesta en la tienda. Es una inteligencia artificial: recomienda prendas y lanas, busca parecidos con una foto y arma encargos. No cobra ni confirma nada, y lo que no sabe te lo pasa por WhatsApp. Si lo apagás, desaparece de la tienda.',
+    fields: [
+      { key: 'asistente_enabled', label: '¿Mostrar el asistente en la tienda?', type: 'toggle' },
+      { key: 'asistente_saber', label: 'Enseñale a contestar', type: 'ensenar' },
     ],
   },
   {
@@ -222,6 +219,7 @@ const SECTIONS = [
     description: 'Se muestra en la página "Información" (link en el footer) y donde corresponda.',
     fields: [
       { key: 'size_guide_note',  label: 'Nota de la tabla de talles', type: 'textarea' },
+      { key: 'envio_departamentos', label: 'Envío por departamento (uno por renglón, por ejemplo: Canelones 240). Si no lo tocás, valen los precios que se ven en la página Información. Con esto cargado, los dos montos de abajo no se usan.', type: 'textarea', placeholder: 'Montevideo 210\nCanelones, San José, Florida 240\nMaldonado, Lavalleja, Colonia, Flores, Durazno, Rocha 280\nSoriano, Treinta y Tres, Río Negro 320\nPaysandú, Tacuarembó, Cerro Largo, Salto, Rivera, Artigas 360' },
       { key: 'envio_montevideo', label: 'Envío a Montevideo (monto en $, vacío = a coordinar)', type: 'money', placeholder: '200' },
       { key: 'envio_interior', label: 'Envío al interior (monto en $, vacío = a coordinar)', type: 'money', placeholder: '300' },
       { key: 'envio_retiro', label: 'Retiro (dónde se puede retirar, vacío = no hay)', type: 'text', placeholder: 'Pocitos, coordinando por WhatsApp' },
@@ -250,7 +248,7 @@ const SECTIONS = [
   },
 ] as const
 
-type FieldType = 'text' | 'textarea' | 'image' | 'hero' | 'toggle' | 'color' | 'datetime' | 'money' | 'count' | 'whatsapp' | 'ruta'
+type FieldType = 'text' | 'textarea' | 'image' | 'hero' | 'toggle' | 'color' | 'datetime' | 'money' | 'count' | 'whatsapp' | 'ruta' | 'ensenar'
 
 // Tipo y etiqueta de cada clave, para validar al guardar y para nombrar la
 // clave si otra pantalla la cambió mientras tanto.
@@ -311,6 +309,9 @@ function valorParaGuardar(key: string, raw: string): { value: string } | { error
     }
     case 'ruta':
       return { value: rutaDelSitio(raw) }
+    case 'ensenar':
+      // Sin renglones vacíos; sin ninguno, queda vacío y el asistente contesta como siempre.
+      return { value: guardarPares(raw) }
     default:
       return { value: raw }
   }
@@ -838,10 +839,10 @@ export default function ConfiguracionAdminPage() {
       // Si la otra pantalla dejó justo lo mismo que se va a guardar, no hay nada que preguntar.
       const stepped = conflictos(before, fresh, keys).filter((k) => fresh[k] !== values[k])
       if (stepped.length > 0) {
-        const show = (v: string) => (v.length > 80 ? `${v.slice(0, 80)}…` : v || '(vacío)')
+        const show = (v: string, k = '') => (FIELD_TYPE[k] === 'ensenar' ? `${leerPares(v).length} respuestas` : v.length > 80 ? `${v.slice(0, 80)}…` : v || '(vacío)')
         const lines = stepped.map((k) => fresh[k] === undefined
           ? `Otra pantalla borró «${FIELD_LABEL[k] ?? k}».`
-          : `Otra pantalla cambió «${FIELD_LABEL[k] ?? k}» a «${show(fresh[k])}».`)
+          : `Otra pantalla cambió «${FIELD_LABEL[k] ?? k}» a «${show(fresh[k], k)}».`)
         if (!confirm(`${lines.join('\n')}\n\n¿Guardamos ${stepped.length === 1 ? 'el tuyo' : 'los tuyos'} igual?`)) {
           // Queda lo de la otra pantalla en esos campos; lo demás sigue sin
           // guardar, para que se pueda guardar sin recargar y sin perderlo.
@@ -1036,6 +1037,9 @@ export default function ConfiguracionAdminPage() {
                         placeholder={'placeholder' in field ? field.placeholder : ''}
                         onChange={(v) => update(field.key, v)}
                       />
+                    )}
+                    {fieldType === 'ensenar' && (
+                      <EnsenarAsistente id={field.key} value={value} onChange={(v) => update(field.key, v)} />
                     )}
                     {fieldType === 'image' && (
                       <ImageUploader value={value} onChange={(v) => update(field.key, v)} hint={field.key.replace(/_(image_)?url$/, '')} />

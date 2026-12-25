@@ -81,7 +81,7 @@ export function NavidadHome({ encargoHasta, stockHasta, hasReadyToShip, giftEnab
           <span><strong style={{ fontWeight: 500 }}>Para que llegue en Navidad:</strong> {parts.join(' · ')}.</span>
         </span>
         <span style={{ display: 'inline-flex', gap: 16, flexWrap: 'wrap' }}>
-          {hasReadyToShip && <Link href="/tienda?ya=1" style={linkStyle}>Ver lo que está en stock</Link>}
+          {hasReadyToShip && <Link href="/tienda?ya=1" style={linkStyle}>Ver las ya tejidas</Link>}
           {giftEnabled && <Link href="/regalo" style={linkStyle}>¿No sabés el talle? Regalá una tarjeta</Link>}
         </span>
       </div>

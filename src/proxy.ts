@@ -3,6 +3,7 @@ import { updateSession } from '@/lib/supabase/middleware'
 import { isDbDown } from '@/lib/db-health'
 import { snapshotIsEmpty } from '@/lib/catalog'
 import { MAINTENANCE_HTML } from '@/lib/maintenance-page'
+import { AVISO_VISTA_PREVIA, VISTA_PREVIA } from '@/lib/vista-previa'
 
 // Ciclo de facturación de Supabase que resetea la cuota (el sitio vuelve solo).
 // Sirve para el Retry-After: le dice a Google cuándo reintentar sin desindexar.
@@ -32,6 +33,12 @@ function maintenanceResponse(): NextResponse {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  // La vista previa no manda pedidos, mails ni avisos. Contestan el asistente, que no guarda nada, y el
+  // carrito, que al no poder escribir en la base queda en una cookie del navegador.
+  if (VISTA_PREVIA && !['GET', 'HEAD'].includes(request.method) && !['/api/asistente', '/api/cart'].includes(pathname)) {
+    return NextResponse.json({ ok: false, error: AVISO_VISTA_PREVIA }, { status: 403 })
+  }
 
   if (!isExempt(pathname)) {
     // Override manual de respaldo: prender MAINTENANCE_MODE=1 fuerza el cartel

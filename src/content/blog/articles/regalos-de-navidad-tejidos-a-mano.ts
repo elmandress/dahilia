@@ -78,12 +78,12 @@ export const article: Article = {
     { type: 'h2', text: 'Cuándo pedirlo para que llegue' },
     {
       type: 'p',
-      text: 'En fin de año los talleres chicos se llenan de pedidos. La mayoría de las piezas se teje cuando la pedís (las que ya están hechas dicen "En stock" y salen sin espera), así que para Navidad conviene escribir en noviembre. El aviso de plazos de la tienda dice cuándo están saliendo los pedidos.',
+      text: 'En fin de año los talleres chicos se llenan de pedidos. La mayoría de las piezas se teje cuando la pedís (las que ya están hechas dicen "Ya tejida" y salen sin espera), así que para Navidad conviene escribir en noviembre. El aviso de plazos de la tienda dice cuándo están saliendo los pedidos.',
     },
     {
       type: 'callout',
       title: 'Envíos',
-      text: 'Hacemos envíos a todo Uruguay. El costo y el plazo se coordinan por WhatsApp según tu zona.',
+      text: 'Hacemos envíos a todo Uruguay. El costo está en la ficha de cada prenda y en el carrito.',
     },
 
     { type: 'h2', text: 'Preguntas frecuentes' },

@@ -79,8 +79,8 @@ export function FavoriteButton({
           // Mismo molde que Compartir y Pinterest: antes era texto suelto
           // al lado de dos píldoras con borde y la fila se leía desprolija.
           background: 'transparent', border: `1px solid ${dahila.borderStrong}`, borderRadius: 999,
-          cursor: 'pointer', padding: '7px 14px',
-          fontFamily: dahila.fontSans, fontSize: 12, fontWeight: 400,
+          cursor: 'pointer', padding: '7px 16px', minHeight: 44, whiteSpace: 'nowrap',
+          fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 400,
           color: active ? '#B6314A' : dahila.ink900,
           transition: `color 140ms ${dahila.ease}`,
         }}

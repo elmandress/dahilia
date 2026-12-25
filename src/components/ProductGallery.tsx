@@ -45,8 +45,8 @@ export function ProductGallery({ images, productName, slug }: { images: GalleryI
   )
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ position: 'relative' }}>
+    <div className="galeria" data-varias={count > 1 || undefined} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div className="galeria-grande" style={{ position: 'relative' }}>
         <div
           ref={trackRef}
           className="pdp-gallery-track"
@@ -90,6 +90,7 @@ export function ProductGallery({ images, productName, slug }: { images: GalleryI
 
         <span
           aria-hidden
+          className="fotos-lupa"
           style={{
             position: 'absolute', bottom: 12, right: 12, pointerEvents: 'none',
             width: 36, height: 36, borderRadius: 999,
@@ -106,6 +107,7 @@ export function ProductGallery({ images, productName, slug }: { images: GalleryI
         {count > 1 && (
           <span
             aria-hidden
+            className="fotos-cuenta"
             style={{
               position: 'absolute', bottom: 12, left: 12, pointerEvents: 'none',
               background: 'rgba(255,255,255,0.92)', borderRadius: 999, padding: '5px 11px',

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { getCatalog } from '@/lib/catalog'
+import { getCatalog, getTestimonials } from '@/lib/catalog'
+import { opinionPara } from '@/lib/testimonios'
 import { getListingPrice, isReadyToShip, isTalleUnico } from '@/lib/types'
 import { ProductCard } from '@/components/ProductCard'
 import { dahila } from '@/components/ui/tokens'
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
  * quien regala. Se apaga desde Configuración → "Tarjeta de regalo".
  */
 export default async function RegaloPage() {
-  const { settings, products, discounts } = await getCatalog()
+  const [{ settings, products, discounts }, testimonios] = await Promise.all([getCatalog(), getTestimonials()])
   if (settings.regalo_enabled === 'false') notFound()
 
   const whatsappUrl = settings.contact_whatsapp_url?.trim() || 'https://wa.me/59899850073'
@@ -70,6 +71,7 @@ export default async function RegaloPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }} />
       <RegaloClient
         whatsappUrl={whatsappUrl}
+        opinion={opinionPara(testimonios, 'regalo')}
         suggestions={suggestions}
         sinTalle={sinTalle.length > 0 && (
           <section aria-labelledby="regalo-sin-talle" style={{ marginTop: 64 }}>

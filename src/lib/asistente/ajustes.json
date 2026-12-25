@@ -1,0 +1,485 @@
+{
+"hero_cta_href": [
+"Portada: a dónde lleva el botón",
+"ruta",
+0
+],
+"hero_image_url": [
+"Portada: foto del hero",
+"foto",
+0
+],
+"promo_bar_link": [
+"Barra de arriba: link",
+"ruta",
+0
+],
+"home_banner_enabled": [
+"Banner del inicio: mostrar el banner",
+"si_no",
+"true"
+],
+"home_banner_eyebrow": [
+"Banner del inicio: antetítulo",
+"texto",
+90
+],
+"home_banner_title": [
+"Banner del inicio: título",
+"texto",
+90
+],
+"home_banner_body": [
+"Banner del inicio: texto",
+"texto",
+900
+],
+"home_banner_cta_label": [
+"Banner del inicio: texto del botón",
+"texto",
+30
+],
+"home_banner_cta_link": [
+"Banner del inicio: link del botón",
+"ruta",
+0
+],
+"home_banner_image_url": [
+"Banner del inicio: foto",
+"foto",
+0
+],
+"drop_enabled": [
+"Próximo drop: mostrar el bloque del próximo drop",
+"si_no",
+"no-false"
+],
+"drop_name": [
+"Próximo drop: nombre del drop",
+"texto",
+30
+],
+"drop_date": [
+"Próximo drop: fecha y hora del lanzamiento",
+"momento",
+0,
+"Si tenés prendido el envío automático de la lista privada, esta fecha puede disparar mails. Fijate en Lista VIP antes de aceptar."
+],
+"drop_teaser": [
+"Próximo drop: texto de expectativa",
+"texto",
+900
+],
+"drop_image_url": [
+"Próximo drop: foto del adelanto",
+"foto",
+0
+],
+"drop_collection_slug": [
+"Próximo drop: slug de la colección",
+"coleccion",
+0,
+"Si tenés prendido el envío automático de la lista privada, esta colección se publica sola a la hora del drop."
+],
+"navidad_enabled": [
+"Navidad: mostrar las fechas de Navidad",
+"si_no",
+"no-false"
+],
+"navidad_encargo_hasta": [
+"Navidad: último día para encargar a medida",
+"fecha",
+0
+],
+"navidad_stock_hasta": [
+"Navidad: último día para pedir piezas ya tejidas",
+"fecha",
+0
+],
+"regalo_enabled": [
+"Tarjeta de regalo: ofrecer tarjetas de regalo",
+"si_no",
+"no-false",
+"Apagado, la página de tarjetas de regalo deja de existir."
+],
+"about_eyebrow": [
+"Sobre nosotros: antetítulo",
+"texto",
+90
+],
+"about_title_em": [
+"Sobre nosotros: título — 2ª línea en cursiva (solo home)",
+"texto",
+90
+],
+"about_body_2": [
+"Sobre nosotros: texto adicional",
+"texto",
+900
+],
+"about_quote": [
+"Sobre nosotros: frase destacada",
+"texto",
+160
+],
+"about_image_url": [
+"Sobre nosotros: foto",
+"foto",
+0
+],
+"about_cta": [
+"Sobre nosotros: texto del botón",
+"texto",
+30
+],
+"about_value_1_title": [
+"Sobre nosotros: valor 1 — Título",
+"texto",
+90
+],
+"about_value_1_body": [
+"Sobre nosotros: valor 1 — Texto",
+"texto",
+900
+],
+"about_value_2_title": [
+"Sobre nosotros: valor 2 — Título",
+"texto",
+90
+],
+"about_value_2_body": [
+"Sobre nosotros: valor 2 — Texto",
+"texto",
+900
+],
+"about_value_3_title": [
+"Sobre nosotros: valor 3 — Título",
+"texto",
+90
+],
+"about_value_3_body": [
+"Sobre nosotros: valor 3 — Texto",
+"texto",
+900
+],
+"maker_name": [
+"La artesana: nombre",
+"texto",
+30
+],
+"maker_bio": [
+"La artesana: descripción",
+"texto",
+900
+],
+"maker_photo_url": [
+"La artesana: foto",
+"foto",
+0
+],
+"atelier_photo_1": [
+"Fotos de «Sobre nosotros»: foto 1",
+"foto",
+0
+],
+"atelier_photo_2": [
+"Fotos de «Sobre nosotros»: foto 2",
+"foto",
+0
+],
+"atelier_photo_3": [
+"Fotos de «Sobre nosotros»: foto 3",
+"foto",
+0
+],
+"atelier_note_cta_label": [
+"Esta semana en el taller: texto del botón",
+"texto",
+30
+],
+"atelier_note_cta_link": [
+"Esta semana en el taller: link del botón",
+"ruta",
+0
+],
+"pdp_process_enabled": [
+"Pasos en la ficha: mostrar el proceso en fichas a medida",
+"si_no",
+"true"
+],
+"pdp_process_step_1_label": [
+"Pasos en la ficha: paso 1 — Título",
+"texto",
+30
+],
+"pdp_process_step_1_body": [
+"Pasos en la ficha: paso 1 — Texto",
+"texto",
+900
+],
+"pdp_process_step_2_label": [
+"Pasos en la ficha: paso 2 — Título",
+"texto",
+30
+],
+"pdp_process_step_2_body": [
+"Pasos en la ficha: paso 2 — Texto",
+"texto",
+900
+],
+"pdp_process_step_3_label": [
+"Pasos en la ficha: paso 3 — Título",
+"texto",
+30
+],
+"pdp_process_step_3_body": [
+"Pasos en la ficha: paso 3 — Texto",
+"texto",
+900
+],
+"faq_1_q": [
+"Preguntas frecuentes: pregunta 1",
+"texto",
+90
+],
+"faq_1_a": [
+"Preguntas frecuentes: respuesta 1",
+"texto",
+900
+],
+"faq_2_q": [
+"Preguntas frecuentes: pregunta 2",
+"texto",
+90
+],
+"faq_2_a": [
+"Preguntas frecuentes: respuesta 2",
+"texto",
+900
+],
+"faq_3_q": [
+"Preguntas frecuentes: pregunta 3",
+"texto",
+90
+],
+"faq_3_a": [
+"Preguntas frecuentes: respuesta 3",
+"texto",
+900
+],
+"faq_4_q": [
+"Preguntas frecuentes: pregunta 4",
+"texto",
+90
+],
+"faq_4_a": [
+"Preguntas frecuentes: respuesta 4",
+"texto",
+900
+],
+"faq_5_q": [
+"Preguntas frecuentes: pregunta 5",
+"texto",
+90
+],
+"faq_5_a": [
+"Preguntas frecuentes: respuesta 5",
+"texto",
+900
+],
+"contact_whatsapp": [
+"Contacto: whatsApp",
+"texto",
+90,
+"Cambia solo el texto que se lee. El número del pie de la web está fijo en el código: eso lo toca SIAR."
+],
+"contact_whatsapp_url": [
+"Contacto: link de WhatsApp",
+"whatsapp",
+0,
+"Por este número te escriben las clientas: miralo cifra por cifra. El del pie de la web está fijo en el código y no cambia con esto: eso lo toca SIAR."
+],
+"contact_instagram": [
+"Contacto: instagram",
+"texto",
+90,
+"El Instagram del menú y del pie está fijo en el código: eso lo toca SIAR."
+],
+"contact_instagram_url": [
+"Contacto: instagram link",
+"link",
+0,
+"El Instagram del menú y del pie está fijo en el código: eso lo toca SIAR."
+],
+"contact_location": [
+"Contacto: ubicación",
+"texto",
+90,
+"El pie dice Montevideo y está fijo en el código: eso lo toca SIAR."
+],
+"google_business_url": [
+"Contacto: perfil de Google",
+"link",
+0,
+"Esto lo leen los buscadores: en la web no se ve en ningún lado."
+],
+"google_review_url": [
+"Contacto: link para dejar reseña en Google",
+"link",
+0
+],
+"youtube_url": [
+"Contacto: youTube",
+"link",
+0,
+"Esto lo leen los buscadores: en la web no se ve en ningún lado."
+],
+"tiktok_url": [
+"Contacto: tikTok",
+"link",
+0,
+"Esto lo leen los buscadores: en la web no se ve en ningún lado."
+],
+"facebook_url": [
+"Contacto: facebook",
+"link",
+0,
+"Esto lo leen los buscadores: en la web no se ve en ningún lado."
+],
+"pinterest_url": [
+"Contacto: pinterest",
+"link",
+0,
+"Esto lo leen los buscadores: en la web no se ve en ningún lado."
+],
+"brand_short_intro": [
+"Contacto: frase corta de marca",
+"texto",
+160
+],
+"whatsapp_float_enabled": [
+"Botón de WhatsApp: mostrar el botón flotante",
+"si_no",
+"true"
+],
+"encargos_cupos_enabled": [
+"Cupos de encargos: mostrar cupos disponibles",
+"si_no",
+"true"
+],
+"encargos_cupos_total": [
+"Cupos de encargos: total de lugares por semana",
+"numero",
+9999
+],
+"encargos_cupos_taken": [
+"Cupos de encargos: lugares ya tomados esta semana",
+"numero",
+9999,
+"Este número no se actualiza solo."
+],
+"encargos_cupos_label": [
+"Cupos de encargos: texto personalizado",
+"texto",
+30
+],
+"size_guide_note": [
+"Información: nota de la tabla de talles",
+"texto",
+900
+],
+"envio_montevideo": [
+"Información: envío a Montevideo",
+"numero",
+20000,
+"Si está cargada la tabla por departamento, este monto no se usa: los precios se cambian en Configuración, Información, Envío por departamento."
+],
+"envio_interior": [
+"Información: envío al interior",
+"numero",
+20000,
+"Si está cargada la tabla por departamento, este monto no se usa: los precios se cambian en Configuración, Información, Envío por departamento."
+],
+"envio_retiro": [
+"Información: retiro",
+"texto",
+160,
+"Se ve solo si hay algún costo de envío cargado."
+],
+"shipping_estimate": [
+"Información: envío — línea corta",
+"texto",
+160,
+"No se ve si hay un costo de envío cargado."
+],
+"pdp_trust_1": [
+"Información: garantía 1",
+"texto",
+90
+],
+"pdp_trust_2": [
+"Información: garantía 2",
+"texto",
+90
+],
+"pdp_trust_3": [
+"Información: garantía 3",
+"texto",
+90
+],
+"info_shipping": [
+"Información: envíos",
+"texto",
+900
+],
+"info_care": [
+"Información: cuidados de las prendas",
+"texto",
+900
+],
+"info_custom": [
+"Información: cómo encargar a medida",
+"texto",
+900
+],
+"info_payment": [
+"Información: formas de pago",
+"texto",
+900
+],
+"qr_thanks_eyebrow": [
+"Tarjeta de gracias: antetítulo",
+"texto",
+90
+],
+"qr_thanks_title": [
+"Tarjeta de gracias: título",
+"texto",
+90
+],
+"qr_thanks_body": [
+"Tarjeta de gracias: nota firmada",
+"texto",
+900
+],
+"ig_destacado_slug": [
+"Lista de productos: fijar en la bio: sale arriba de todo",
+"prenda",
+0
+],
+"lista_drop_asunto": [
+"Mail del drop: asunto",
+"texto",
+150
+],
+"lista_drop_titulo": [
+"Mail del drop: primera línea",
+"texto",
+150
+],
+"lista_drop_texto": [
+"Mail del drop: texto",
+"texto",
+3000
+]
+}

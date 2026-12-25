@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { sortSizes } from './types'
 import type { Product, ProductSize } from './types'
 import { waLink, WHATSAPP_DEFAULT } from './whatsapp'
+import { talleQueLeVa, useMiTalle } from './mi-talle'
 
 // El último talle que eligió la clienta: la próxima prenda arranca en ese talle
 // si lo tiene disponible, en vez de volver a pedírselo en cada ficha
@@ -79,7 +80,10 @@ export function useSizeSelection(product: Product) {
   // HTML sale sin talle elegido y el recordado aparece recién en el cliente,
   // sin error de hidratación (leerlo en el valor inicial de un useState sí la
   // rompería).
-  const remembered = useSyncExternalStore(noSubscribe, readRememberedSize, () => null)
+  const exacto = useSyncExternalStore(noSubscribe, readRememberedSize, () => null)
+  // El que eligió una vez para toda la web: "M" vale en "S/M" o en "M/L".
+  const mio = useMiTalle()
+  const remembered = (exacto && sizes.some((x) => x.available && x.size === exacto) ? exacto : null) ?? (mio ? talleQueLeVa(product, mio) : null)
   const fromUrl = useSyncExternalStore(noSubscribe, readUrlSize, () => null)
   const [chosen, setChosen] = useState<string | null>(null)
   const { talle, talleConfirmed, disponibles, elegido, necesitaElegir } = resolverSeleccion({

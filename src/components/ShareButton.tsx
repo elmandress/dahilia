@@ -71,8 +71,8 @@ export function ShareButton({ title, text, itemId }: { title: string; text?: str
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 6,
         background: 'transparent', border: `1px solid ${dahila.borderStrong}`,
-        borderRadius: 999, padding: '7px 14px', cursor: 'pointer',
-        fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink900,
+        borderRadius: 999, padding: '7px 16px', minHeight: 44, whiteSpace: 'nowrap', cursor: 'pointer',
+        fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink900,
         transition: `background 140ms ${dahila.ease}`,
       }}
     >

@@ -66,7 +66,8 @@ export default async function TiendaPage({
 
   // Catálogo con fallback al snapshot estático si la DB está caída (402 de
   // cuota) — el sitio sigue navegable en modo lectura en vez de quedar vacío.
-  const { products, categories, colors, discounts, source } = await getCatalog()
+  const catalogo = await getCatalog()
+  const { products, categories, colors, discounts, source } = catalogo
 
   // DB caída y sin snapshot que mostrar → cartel de mantenimiento a pantalla
   // completa (no una tienda vacía). Corre en el render del servidor, así que
@@ -137,6 +138,7 @@ export default async function TiendaPage({
       conFotoPrimero={source === 'snapshot'}
       key={`${categoryFilter}|${searchQuery}|${colorParam}|${sizeParam}|${maxParam}|${sortParam}|${onlyOffers}|${hideOutOfStock}|${onlyReadyToShip}`}
       initialProducts={products}
+      conRegalo={catalogo.settings.regalo_enabled !== 'false'}
       categories={categories}
       colors={colors}
       discounts={discounts}

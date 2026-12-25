@@ -130,8 +130,7 @@ export function CartDrawer() {
           padding: '18px 20px', borderBottom: `1px solid ${dahila.border}`,
         }}>
           <span style={{
-            fontFamily: dahila.fontSans, fontSize: 12, letterSpacing: '0.16em',
-            textTransform: 'uppercase', color: dahila.ink900,
+            fontFamily: dahila.fontSans, fontSize: 17, fontWeight: 500, color: dahila.ink900,
           }}>
             Tu carrito{cartCount > 0 ? ` (${cartCount})` : ''}
           </span>
@@ -152,14 +151,13 @@ export function CartDrawer() {
             flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center',
             justifyContent: 'center', gap: 14, padding: 24, textAlign: 'center',
           }}>
-            <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0 }}>
+            <p style={{ fontFamily: dahila.fontSans, fontSize: 16, color: dahila.ink700, margin: 0 }}>
               No pudimos mostrar tu carrito acá.
             </p>
             <Link href="/carrito" onClick={closeDrawer} style={{
               background: dahila.ink900, color: '#fff', borderRadius: 10, padding: '0 22px', minHeight: 44,
               display: 'inline-flex', alignItems: 'center',
-              fontFamily: dahila.fontSans, fontSize: 12, letterSpacing: '0.06em',
-              textTransform: 'uppercase', textDecoration: 'none',
+              fontFamily: dahila.fontSans, fontSize: 14, textDecoration: 'none',
             }}>
               Ver el carrito
             </Link>

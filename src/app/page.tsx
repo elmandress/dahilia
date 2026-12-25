@@ -2,15 +2,22 @@ import { jsonLdScript } from '@/lib/json-ld'
 import { createClient } from '@/lib/supabase/public'
 import { brandProfileUrls, googleBusinessUrl } from '@/lib/profiles'
 import { getCatalog, getTestimonials } from '@/lib/catalog'
-import { HomeClient } from './HomeClient'
 import { MaintenanceScreen } from '@/components/MaintenanceScreen'
 import { SITE_URL } from '@/lib/env'
 import { getHomeArticles } from '@/content/blog'
-import { withHeroOverride } from '@/content/blog/hero'
 import { resolveReels } from '@/lib/reels'
 import { isReadyToShip } from '@/lib/types'
 import { dropHasLaunched } from '@/lib/drop-date'
-import { armarSeccionesHome, destinoPortada, varianteDropArriba } from '@/lib/home-sections'
+import { armarSeccionesHome } from '@/lib/home-sections'
+import { DropTeaser } from '@/components/DropTeaser'
+import { NavidadHome } from '@/components/NavidadAviso'
+import { ReelsSection } from '@/components/ReelsSection'
+import { GoogleReviews } from '@/components/GoogleReviews'
+import { ClientasGallery } from '@/components/ClientasGallery'
+import { resolverVidriera } from '@/lib/vidriera'
+import { formatPrice, getListingPrice, getPrimaryPhoto, hasPriceRange } from '@/lib/types'
+import { PortadaSimple } from '@/components/simple/Simple'
+import { DelPanel } from '@/components/simple/DelPanel'
 
 export const revalidate = 3600
 
@@ -63,10 +70,14 @@ export default async function Home() {
   const dropLive = dropHasLaunched(settings.drop_date)
   // Con el drop abierto, la primera sección son sus piezas (lib/home-sections).
   const secciones = armarSeccionesHome(activeProducts, { dropColeccionId: dropLive ? dropCollectionId : null })
-  // Si la portada ya lleva a la colección del drop, el bloque del drop no la
-  // repite en el celular (VIS-02). Los textos de la portada no se tocan.
-  const dropArriba = varianteDropArriba({ dropLive, heroHref: destinoPortada(settings.hero_cta_href), dropCollectionHref })
-
+  // Cada sección con su foto: la que eligió Anush o la de su primera prenda.
+  const elegidas = new Map((settings.secciones_fotos ?? '').split(',').map((x) => x.trim().split('=')).filter((x) => x.length === 2) as [string, string][])
+  const fotosSecciones = catalog.categories.flatMap((c) => {
+    const suyas = activeProducts.filter((x) => x.category_id === c.id)
+    const [pieza] = resolverVidriera(elegidas.get(c.slug), activeProducts)
+    const p = pieza?.product ?? suyas[0]
+    return p ? [{ nombre: c.name, href: `/tienda/${c.slug}`, foto: pieza?.foto ?? getPrimaryPhoto(p), slug: p.slug, cuantas: suyas.length }] : []
+  })
   // FAQPage schema — Google can render FAQ dropdowns in search results.
   const faqItems = [1, 2, 3, 4, 5]
     .map((n) => ({ q: settings[`faq_${n}_q`], a: settings[`faq_${n}_a`] }))
@@ -122,6 +133,48 @@ export default async function Home() {
     openingHours: 'Mo-Fr 09:00-18:00',
   }
 
+  // La portada nueva: fotos, secciones y prendas elegidas en Configuración, con
+  // lo de siempre como respaldo si no hay nada elegido.
+  const portadaSimple = () => {
+    const pasan = resolverVidriera(settings.portada_fotos, activeProducts).slice(0, 4)
+    // La foto de siempre va primera y lleva a la prenda que se ve en ella.
+    const deLaFoto = activeProducts.find((p) => p.slug === settings.portada_prenda?.trim())
+    const conPrecio = (p: (typeof activeProducts)[number]) => ({ slug: p.slug, nombre: p.name, precio: `${hasPriceRange(p) ? 'desde ' : ''}${formatPrice(getListingPrice(p, discounts))}` })
+    const lista = (settings.destacadas ?? '').split(',').map((x) => activeProducts.find((p) => p.slug === x.trim())).filter((p) => p != null)
+    const listas = activeProducts.filter(isReadyToShip)
+    // La foto de hoy ya tiene su encuadre en globals.css; si Anush la cambia o la vuelve a arrastrar, manda el suyo.
+    const encuadre = settings.hero_image_position?.trim() && settings.hero_image_position.trim() !== '54% 59%' ? settings.hero_image_position.trim() : undefined
+    // Primero las que hablan de medida, calidad y cómo quedó; las demás, abajo.
+    const opiniones = [...(settings.opiniones ?? '').split(',').map((x) => testimonials.find((t) => t.id === x.trim() || t.author?.trim() === x.trim())).filter((t) => t != null), ...testimonials].filter((t, i, l) => l.indexOf(t) === i)
+    const [fotoYa] = resolverVidriera(elegidas.get('ya'), activeProducts)
+    return <PortadaSimple
+      textos={settings}
+      fotos={[
+        ...(settings.hero_image_url?.trim() ? [{ ...(deLaFoto ? conPrecio(deLaFoto) : { slug: '', nombre: '', precio: '' }), foto: settings.hero_image_url.trim(), respaldo: '/fotos-respaldo/hero.jpg', posicion: encuadre }] : []),
+        ...pasan.map(({ product: p, foto }) => ({ ...conPrecio(p), foto })),
+      ]}
+      secciones={[
+        ...(listas.length ? [{ nombre: 'Ya tejidas', href: '/tienda?ya=1', foto: fotoYa?.foto ?? getPrimaryPhoto(listas[0]), slug: fotoYa?.product.slug ?? listas[0].slug }] : []),
+        ...fotosSecciones,
+      ]}
+      // Siempre ocho: si una de las elegidas ya no está, entra la que sigue.
+      destacadas={[...lista, ...secciones.nuevo, ...secciones.enStock, ...activeProducts].filter((p, i, l) => l.findIndex((x) => x.id === p.id) === i).slice(0, 8)}
+      yaTejidas={listas.slice(0, 8)} totalYa={listas.length}
+      discounts={discounts}
+      opiniones={opiniones.slice(0, 3)} masOpiniones={opiniones.slice(3)}
+      // Lo que Anush prende desde el panel. Apagado o sin datos no se dibuja nada.
+      aviso={<>
+        {settings.drop_enabled !== 'false' && !dropLive && settings.drop_name?.trim() && <DropTeaser name={settings.drop_name} dateIso={settings.drop_date ?? ''} teaser={settings.drop_teaser ?? ''} imageUrl={settings.drop_image_url ?? ''} collectionHref={dropCollectionHref} hasReadyToShip={hayEnStock} placement="top" initialLive={dropLive} />}
+        {settings.navidad_enabled !== 'false' && <NavidadHome encargoHasta={settings.navidad_encargo_hasta} stockHasta={settings.navidad_stock_hasta} hasReadyToShip={hayEnStock} giftEnabled={settings.regalo_enabled !== 'false'} />}
+      </>}
+      reels={<><DelPanel s={settings} /><ReelsSection reels={resolveReels(settings.reels, activeProducts)} /></>}
+      resenas={<><GoogleReviews /><ClientasGallery items={testimonials} productLinks={Object.fromEntries(activeProducts.map((p) => [p.id, { name: p.name, slug: p.slug }]))} /></>}
+      // La portada es la página que Google mira más seguido: desde acá encuentra las notas nuevas.
+      notas={getHomeArticles().slice(0, 3).map(({ slug, title }) => ({ slug, title }))}
+      faq={faqItems.map(({ q, a }) => ({ q: q!, a: a! }))}
+    />
+  }
+
   return (
     <>
       <script
@@ -134,24 +187,7 @@ export default async function Home() {
           dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }}
         />
       )}
-      <HomeClient
-        secciones={secciones}
-        hayEnStock={hayEnStock}
-        dropLive={dropLive}
-        dropArriba={dropArriba}
-        settings={settings}
-        discounts={discounts}
-        testimonials={testimonials}
-        dropCollectionHref={dropCollectionHref}
-        // Reels cargados en el admin, cada uno con su prenda (lib/reels.ts).
-        reels={resolveReels(settings.reels, activeProducts)}
-        // Para que cada foto de "Clientas con su Dahila" linkee a su prenda.
-        productLinks={Object.fromEntries(activeProducts.map((p) => [p.id, { name: p.name, slug: p.slug }]))}
-        // Solo lo que dibuja la tira: nombre y slug.
-        categorias={catalog.categories.map(({ name, slug }) => ({ name, slug }))}
-        // Solo lo que muestra la tarjeta: el cuerpo de las notas no viaja al cliente.
-        notes={getHomeArticles().map((a) => withHeroOverride(a, settings)).map(({ slug, title, excerpt, hero }) => ({ slug, title, excerpt, hero }))}
-      />
+      {portadaSimple()}
     </>
   )
 }
