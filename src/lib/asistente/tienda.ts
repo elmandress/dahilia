@@ -7,6 +7,7 @@ import { FIBER_INFO, esFavorita, grosorDe, puntajeLana, temporadaDe, type Yarn }
 import { getAllArticles } from '@/content/blog'
 import { ENCARGO_FAQ } from '@/app/encargo/faq'
 import { COLORES_SIN_LANA } from './encargos.mjs'
+import { leerPares } from './ensenar.mjs'
 import vistas from './vistas.json'
 import vistasDeFotos from './fotos.json'
 
@@ -83,6 +84,8 @@ export function tiendaPara(c: Pick<Catalog, 'products' | 'categories' | 'discoun
     textos: { queue_note_text: (s.queue_note_text ?? '').trim() },
     mostrar: { queue_note_enabled: s.queue_note_enabled !== 'false' && !!(s.queue_note_text ?? '').trim() },
     saber: [...[1, 2, 3, 4, 5].map((i) => ({ q: s[`faq_${i}_q`] ?? '', a: s[`faq_${i}_a`] ?? '', n: '' })).filter((x) => x.q && x.a), ...ENCARGOS, ...NOTAS].filter((x) => !envios || !/env[ií]o/i.test(x.q)),
+    /** Lo que Anush le enseñó en Configuración. Qué se usa y qué no lo decide noSeUsa(), el mismo control que ve ella. */
+    ensenado: leerPares(s.asistente_saber),
     envios,
     /** La web nueva: en A medida se elige la lana, el tejido y hasta tres colores, y se puede guardar. */
     medidaNueva: true,

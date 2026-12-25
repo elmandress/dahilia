@@ -8,6 +8,7 @@ import { ImagenConRespaldo } from '@/components/ui/ImagenConRespaldo'
 import type { Product, Category, Color, Discount } from '@/lib/types'
 import { ProductCard } from '@/components/ProductCard'
 import { LugarAsistente } from '@/components/LugarAsistente'
+import { CATEGORIA_SEO } from '@/lib/seo-copy'
 import { FOTOS_RESPALDO } from '@/lib/fotos-respaldo'
 import { getListingPrice, resolveDiscountPercent, BLUR_DATA_URL, isReadyToShip, normalizeText, productPhotoAlt } from '@/lib/types'
 import { productSearchScore } from '@/lib/vocabulario'
@@ -502,7 +503,7 @@ export function TiendaClient({
   // "En stock, sin espera" cuando se llega desde el enlace del mega-menú
   // (/tienda?ya=1): que la página diga lo mismo que el enlace que la abrió.
   const heading = activeCategory
-    ? `${activeCategory.name} de crochet tejido a mano`
+    ? CATEGORIA_SEO[activeCategory.slug]?.h1 ?? `${activeCategory.name} de crochet tejido a mano`
     : appliedOnlyReadyToShip ? 'Ya tejidas'
     : appliedOnlyDiscount ? 'Ofertas' : 'Tienda'
 

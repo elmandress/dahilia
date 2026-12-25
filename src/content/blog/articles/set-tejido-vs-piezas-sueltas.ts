@@ -76,8 +76,7 @@ export const article: Article = {
       alt: 'Set BRISA tejido a crochet en algodón crudo: bikini y salida de playa, puestos',
       width: 1017,
       height: 1033,
-      caption: 'El [set BRISA](/tienda/set-brisa): gargantilla, bikini y salida de playa, las tres en algodón mercerizado.',
-      href: '/tienda/set-brisa',
+      caption: 'El set BRISA: gargantilla, bikini y salida de playa, las tres en algodón mercerizado.',
     },
 
     { type: 'h2', text: 'El talle, que en un set tiene una vuelta extra' },

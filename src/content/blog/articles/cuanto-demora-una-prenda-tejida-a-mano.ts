@@ -14,7 +14,7 @@ export const article: Article = {
   publishedAt: '2026-09-04',
   // 12/10/2026: primera medición cronometrada (Spring cardigan, 16 h) y bloque
   // measuredHours, que suma solo cada prenda que se mida en el admin.
-  updatedAt: '2026-10-12',
+  updatedAt: '2026-12-25',
   hero: { src: '/photos/blog/top-maresia-flor-tejida.jpg', alt: 'Top MARESIA tejido a crochet en blanco, con una flor lila tejida en el frente', position: '50% 50%' },
   relatedCategorySlug: 'cardigans',
   relatedProductSlugs: ['cardigan-3-4', 'bolso-lola', 'top-summer'],
@@ -27,7 +27,7 @@ export const article: Article = {
     {
       type: 'callout',
       title: 'La versión corta',
-      text: 'Las horas de tejido de una pieza van de unas 3 para un accesorio chico a entre 16 y más de 20 para un cardigan. El plazo de entrega es otra cosa: depende de cuántos pedidos hay antes del tuyo. El plazo actualizado de cada pieza está siempre en su ficha de producto.',
+      text: 'Las horas de tejido de una pieza van de unas 3 para un accesorio chico a entre 16 y más de 20 para un cardigan. El plazo de entrega es otra cosa: depende de cuántos pedidos hay antes del tuyo. El plazo actualizado de cada pieza está siempre en su ficha de producto. Si no podés esperar, mirá [lo que ya está tejido](/tienda?ya=1).',
     },
 
     { type: 'h2', text: 'Las horas de tejido, por tipo de pieza' },
@@ -138,7 +138,7 @@ export const article: Article = {
         },
         {
           q: '¿Tienen algo listo para llevar ya?',
-          a: 'A veces sí. Las piezas que ya están tejidas aparecen marcadas "En stock" en la tienda: son las que salen más rápido porque no hay que tejerlas.',
+          a: 'A veces sí. Las piezas que ya están tejidas aparecen juntas en [Ya tejidas](/tienda?ya=1): son las que salen más rápido porque no hay que tejerlas.',
         },
       ],
     },

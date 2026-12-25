@@ -65,12 +65,12 @@ export const article: Article = {
     { type: 'h3', text: 'Entretiempo (marzo a mayo y septiembre a noviembre)' },
     {
       type: 'p',
-      text: 'La época del cardigan, el chaleco y el poncho. Sobre una remera o una camisa a la mañana, en la mano al mediodía, otra vez puesto a la tarde. Es donde el tejido a mano rinde más usos por prenda.',
+      text: 'La época del cardigan, el chaleco y el poncho ([cómo usarlo](/blog/como-usar-un-poncho-tejido-en-otono)). Sobre una remera o una camisa a la mañana, en la mano al mediodía, otra vez puesto a la tarde. Es donde el tejido a mano rinde más usos por prenda.',
     },
     { type: 'h3', text: 'Invierno (junio a agosto)' },
     {
       type: 'p',
-      text: 'Sweaters de lana o mezclas con lana, bufandas y calentadores. Acá sí importa el espesor y la fibra: la lana abriga mucho más que el algodón para el mismo grosor.',
+      text: 'Sweaters de lana o mezclas con lana, bufandas y [calentadores](/blog/calentadores-de-piernas-como-usarlos). Acá sí importa el espesor y la fibra: la lana abriga mucho más que el algodón para el mismo grosor.',
     },
 
     {

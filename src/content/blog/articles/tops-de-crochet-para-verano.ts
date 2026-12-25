@@ -2,20 +2,22 @@ import type { Article } from '../types'
 
 export const article: Article = {
   slug: 'tops-de-crochet-para-verano',
-  title: 'Tops de crochet para verano: qué mirar antes de elegir',
-  metaTitle: 'Tops de crochet para verano: guía para elegir',
+  title: '¿Un top tejido da calor? Cómo elegir uno para el verano',
+  // 25/12/2026: "top de verano", "top tejido" y "top de hilo" aparecen ~250
+  // veces y casi sin clics. Esa búsqueda es de compra: la gana /tienda/tops.
+  metaTitle: '¿Un top tejido da calor? Cómo elegir uno para el verano',
   description:
-    'Qué fibra, qué punto y qué forma conviene en un top de crochet para el verano uruguayo, cómo evitar que transparente y con qué combinarlo en la playa y en la ciudad.',
+    'Depende de la fibra y del punto. Qué mirar en la foto antes de comprar un top de crochet o de hilo, cuánto transparenta y cuál sirve para la playa.',
   excerpt:
     'El crochet es tejido, pero no todos los tejidos dan calor. Qué hace que un top sea fresco de verdad y qué mirar para que no termine guardado en el cajón.',
   cluster: 'comprar',
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-04',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-25',
   hero: { src: '/photos/blog/top-summer-rosa.jpg', alt: 'Top SUMMER tejido a crochet en rosa, puesto junto a una ventana', position: '50% 35%' },
   relatedCategorySlug: 'tops',
-  relatedProductSlugs: ['top-summer', 'top-maresia', 'top-cherry', 'beach-set'],
+  relatedProductSlugs: ['top-roma', 'top-summer', 'top-duna', 'beach-set'],
   relatedArticleSlugs: [
     'que-talle-de-prenda-tejida-me-queda',
     'la-lana-pica-fibras-piel-sensible',
@@ -71,12 +73,12 @@ export const article: Article = {
 
     {
       type: 'image',
-      src: '/photos/blog/top-higgie-turquesa.jpg',
-      alt: 'Top HIGGIE tejido a crochet en algodón turquesa, con la parte de abajo calada',
-      width: 926,
-      height: 946,
-      caption: 'El [top HIGGIE](/tienda/top-higgie), en algodón: calado abajo y más cerrado arriba.',
-      href: '/tienda/top-higgie',
+      src: '/photos/blog/top-duna-calado.jpg',
+      alt: 'Top DUNA tejido a crochet en algodón, con el punto calado a la vista',
+      width: 900,
+      height: 1600,
+      caption: 'El [Top DUNA](/tienda/top-duna), en algodón y calado.',
+      href: '/tienda/top-duna',
     },
 
     { type: 'h2', text: 'Los tres usos típicos, y qué conviene en cada uno' },
@@ -96,7 +98,7 @@ export const article: Article = {
     },
     {
       type: 'p',
-      text: 'Y como la temporada fuerte va de noviembre a febrero, conviene pensarlo con tiempo: una prenda tejida a mano se teje después del pedido, así que pedirla en diciembre para usarla en diciembre suele no llegar. Los plazos reales están en [cuánto demora una prenda tejida a mano](/blog/cuanto-demora-una-prenda-tejida-a-mano).',
+      text: 'Si lo querés para estas vacaciones, mirá primero [lo que ya está tejido](/tienda?ya=1), que sale enseguida. Los demás se tejen después del pedido y cada ficha dice cuándo estaría. De qué depende ese plazo está en [cuánto demora una prenda tejida a mano](/blog/cuanto-demora-una-prenda-tejida-a-mano).',
     },
 
     { type: 'h2', text: 'Cómo cuidarlo para que aguante la temporada' },
@@ -115,12 +117,16 @@ export const article: Article = {
       type: 'faq',
       items: [
         {
+          q: '¿Es lo mismo un top de hilo que un top de crochet?',
+          a: 'No son opuestos: crochet es la técnica e hilo es el material. Un top puede ser de crochet y estar tejido en hilo de algodón o en hilo acrílico. El material está en cada ficha.',
+        },
+        {
           q: '¿Un top de crochet transparenta?',
           a: 'Los de punto calado sí dejan pasar luz, es parte del diseño. Si querés uno para usar sin nada debajo, buscá punto cerrado o preguntá antes de comprar: es un dato que se sabe con mirar la prenda.',
         },
         {
           q: '¿Se puede usar de malla o sobre la malla?',
-          a: 'Sobre la malla, sí, es uno de los usos más comunes. Como prenda de baño en sí no: el tejido absorbe agua, pesa y se deforma mientras está mojado.',
+          a: 'Sobre la malla, sí, es uno de los usos más comunes. Para nadar no conviene: el algodón absorbe agua, pesa más y cede mientras está mojado.',
         },
         {
           q: '¿El algodón se achica?',
@@ -131,8 +137,8 @@ export const article: Article = {
           a: 'Los de tirante ancho y punto más cerrado sostienen mejor que los de tirante fino y calado grande. Y como se tejen a pedido, se puede ajustar el largo y el ancho del escote a tus medidas.',
         },
         {
-          q: '¿Cuándo conviene pedirlo para tenerlo en verano?',
-          a: 'Con varias semanas de anticipación: el plazo depende de la cola de pedidos, y noviembre y diciembre son los meses de más demanda del año.',
+          q: '¿Llega para este verano?',
+          a: 'Los que ya están tejidos, sí. Para los que se tejen por encargo, la ficha muestra entre qué fechas estaría si lo pedís hoy.',
         },
       ],
     },

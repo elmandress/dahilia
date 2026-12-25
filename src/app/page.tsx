@@ -145,7 +145,7 @@ export default async function Home() {
     // La foto de hoy ya tiene su encuadre en globals.css; si Anush la cambia o la vuelve a arrastrar, manda el suyo.
     const encuadre = settings.hero_image_position?.trim() && settings.hero_image_position.trim() !== '54% 59%' ? settings.hero_image_position.trim() : undefined
     // Primero las que hablan de medida, calidad y cómo quedó; las demás, abajo.
-    const opiniones = [...(settings.opiniones ?? '').split(',').map((x) => testimonials.find((t) => t.id === x.trim() || t.author === x.trim())).filter((t) => t != null), ...testimonials].filter((t, i, l) => l.indexOf(t) === i)
+    const opiniones = [...(settings.opiniones ?? '').split(',').map((x) => testimonials.find((t) => t.id === x.trim() || t.author?.trim() === x.trim())).filter((t) => t != null), ...testimonials].filter((t, i, l) => l.indexOf(t) === i)
     const [fotoYa] = resolverVidriera(elegidas.get('ya'), activeProducts)
     return <PortadaSimple
       textos={settings}

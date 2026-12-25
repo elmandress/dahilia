@@ -87,7 +87,7 @@ export const article: Article = {
     { type: 'h2', text: 'Cuándo pedirlo' },
     {
       type: 'p',
-      text: 'Los accesorios son las piezas de plazo más corto del taller. Igual, la mayoría se teje cuando la pedís (las que ya están hechas dicen "En stock" y salen sin espera), y en fin de año los talleres chicos se llenan. Conviene escribir apenas sepas a quién te tocó. El aviso de plazos de la tienda dice cuándo están saliendo los pedidos.',
+      text: 'Los accesorios son las piezas de plazo más corto del taller. Igual, la mayoría se teje cuando la pedís (las que ya están hechas dicen "Ya tejida" y salen sin espera), y en fin de año los talleres chicos se llenan. Conviene escribir apenas sepas a quién te tocó. El aviso de plazos de la tienda dice cuándo están saliendo los pedidos.',
     },
     {
       type: 'callout',
@@ -109,7 +109,7 @@ export const article: Article = {
         },
         {
           q: '¿Llega a tiempo para fin de año?',
-          a: 'Depende de cuándo lo pidas. Los accesorios son lo que menos demora en el taller, y las piezas marcadas "En stock" salen sin la espera de los encargos. Escribí apenas sepas a quién te tocó y te confirmamos la fecha por WhatsApp.',
+          a: 'Depende de cuándo lo pidas. Los accesorios son lo que menos demora en el taller, y las piezas marcadas "Ya tejida" salen sin la espera de los encargos. Escribí apenas sepas a quién te tocó y te confirmamos la fecha por WhatsApp.',
         },
         {
           q: '¿Se puede elegir el color?',

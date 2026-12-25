@@ -41,6 +41,9 @@ import { article as bolsosTrapillo } from './articles/bolsos-de-trapillo-como-el
 import { article as vestidoAMedida } from './articles/vestido-de-crochet-a-medida'
 import { article as tallesGrandes } from './articles/ropa-de-crochet-talles-grandes'
 import { article as cinturonTejido } from './articles/cinturon-tejido-a-crochet-como-usarlo'
+import { article as salidaDePlaya } from './articles/salida-de-playa-tejida-cual-elegir'
+import { article as ponchoOtono } from './articles/como-usar-un-poncho-tejido-en-otono'
+import { article as calentadoresUsos } from './articles/calentadores-de-piernas-como-usarlos'
 
 /**
  * Registro de artículos. Agregar una nota = crear el archivo en `articles/` e
@@ -52,7 +55,9 @@ import { article as cinturonTejido } from './articles/cinturon-tejido-a-crochet-
  * criterio editorial (qué nota queremos arriba) se decide acá, no por fecha.
  */
 const ARTICLES: Article[] = [
-  // Temporada de regalos (oct-dic 2026): arriba lo que vende en Navidad.
+  // 26/12/2026: verano primero. En marzo, poner arriba poncho, calentadores y buzos.
+  salidaDePlaya,
+  // Temporada de regalos (oct-dic 2026).
   regalarSinTalle,
   regalosMamaAbuela,
   looksFiestas,
@@ -97,6 +102,8 @@ const ARTICLES: Article[] = [
   guardarTejidas,
   chokerCrochet,
   buzosTejidos,
+  ponchoOtono,
+  calentadoresUsos,
 ]
 
 export function getAllArticles(): Article[] {
@@ -123,9 +130,11 @@ export function getArticle(slug: string): Article | undefined {
 // y abuela también la nombraba). Entran las notas del drop de verano. Las
 // sacadas siguen en /blog y en su grupo de notas.
 const HOME_ARTICLE_SLUGS = [
-  'regalar-ropa-sin-saber-el-talle',
+  // 26/12/2026: pasó la temporada de regalos (regalar sin talle: 303
+  // apariciones y 0 clics en 3 meses). Entran las que llevan a prendas de verano.
+  'salida-de-playa-tejida-cual-elegir',
+  'tops-de-crochet-para-verano',
   'poncho-de-crochet-verano-playa-y-ciudad',
-  'manguitas-tejidas-como-combinarlas',
 ]
 
 export function getHomeArticles(limit = 3): Article[] {

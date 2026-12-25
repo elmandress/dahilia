@@ -17,7 +17,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-11-04',
-  updatedAt: '2026-12-09',
+  updatedAt: '2026-12-25',
   relatedCategorySlug: 'tops',
   relatedProductSlugs: ['poncho-ete', 'manguitas-tramonto', 'bolso-margot-butter', 'poncho'],
   relatedArticleSlugs: [
@@ -98,7 +98,7 @@ export const article: Article = {
       items: [
         '**La fibra:** para verano, algodón. Una mezcla con lana o acrílico se siente más caliente y te va a pesar en una tarde de calor.',
         '**La caída:** un buen poncho cae solo y no se queda tieso. Si podés, levantalo y soltalo: el tejido tiene que moverse.',
-        '**El largo:** más corto queda mejor sobre el traje de baño y sobre un top; más largo funciona como vestido de salida de playa.',
+        '**El largo:** más corto queda mejor sobre el traje de baño y sobre un top; más largo funciona como vestido. Si dudás entre poncho, falda o vestido, están comparados en [salida de playa tejida](/blog/salida-de-playa-tejida-cual-elegir).',
         '**El color:** uno claro o cálido combina con casi todo lo que ya tenés y se lee bien con el sol bajo del atardecer.',
       ],
     },
@@ -138,7 +138,7 @@ export const article: Article = {
         },
         {
           q: '¿Se puede usar en otra época del año?',
-          a: 'Sí, en el entretiempo, sobre una remera de manga larga. La nota sobre [prendas tejidas en el entretiempo uruguayo](/blog/entretiempo-uruguay-prendas-tejidas) tiene más ideas.',
+          a: 'Sí, en el entretiempo, sobre una remera de manga larga. Hay más ideas en [cómo usar un poncho tejido cuando refresca](/blog/como-usar-un-poncho-tejido-en-otono).',
         },
         {
           q: '¿Se puede encargar en otro color o medida?',

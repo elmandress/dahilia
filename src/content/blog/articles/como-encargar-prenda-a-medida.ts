@@ -2,17 +2,19 @@ import type { Article } from '../types'
 
 export const article: Article = {
   slug: 'como-encargar-prenda-a-medida',
-  title: 'Cómo encargar una prenda de crochet a medida',
-  metaTitle: 'Cómo encargar una prenda de crochet a medida',
+  title: 'Mandar a tejer una prenda: cómo se encarga',
+  // 25/12/2026: "tejedoras en uruguay", "tejedoras por encargo" y "tejidos
+  // uruguay" no tenían una página que lo dijera con esas palabras.
+  metaTitle: 'Mandar a tejer una prenda en Uruguay: cómo se encarga',
   description:
-    'Qué información hace falta, cómo se eligen modelo y colores, cuánto puede demorar y qué preguntar antes de confirmar un encargo de crochet a medida.',
+    'Qué llevar pensado, cómo se eligen la lana y el talle, y qué preguntar antes de confirmar. Se teje a mano en Montevideo y se envía a todo Uruguay.',
   excerpt:
     'Encargar una prenda tejida para vos es más simple de lo que parece. Lo que sí conviene es llegar con la información ordenada.',
   cluster: 'a-medida',
   role: 'pillar',
   funnel: 'BOFU',
   publishedAt: '2026-08-31',
-  updatedAt: '2026-12-13',
+  updatedAt: '2026-12-25',
   hero: {
     src: '/photos/blog/anush-dahila-crochet.jpg',
     alt: 'Anush, la tejedora detrás de Dahila',

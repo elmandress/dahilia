@@ -8,8 +8,8 @@ import { tiendaPara } from '@/lib/asistente/tienda'
 import { contestar, type Mensaje } from '@/lib/asistente/cerebro'
 import { anotarGasto, chatPrendido, hayTope, modeloDelSitio } from '@/lib/asistente/modelos'
 
-// Las lanas cambian poco y son muchas: una lectura por hora alcanza.
-const lanas = unstable_cache(() => getYarns(), ['asistente-lanas'], { revalidate: 3600 })
+// Las lanas cambian poco y son muchas: una lectura por hora, o antes si Anush guarda una (admin/lanas/actions.ts).
+const lanas = unstable_cache(() => getYarns(), ['asistente-lanas'], { revalidate: 3600, tags: ['asistente-lanas'] })
 
 // POST /api/asistente { charla: [{ de: 'ella' | 'ia', t }] }
 // Los interruptores están en lib/asistente/modelos.ts.

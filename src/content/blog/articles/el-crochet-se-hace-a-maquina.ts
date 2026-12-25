@@ -13,10 +13,10 @@ export const article: Article = {
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-04',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-25',
   hero: { src: '/photos/blog/chaleco-crochet-etiqueta.jpg', alt: 'Borde de un chaleco tejido a crochet a mano, con la etiqueta de Dahila', position: '50% 60%' },
   relatedCategorySlug: 'tops',
-  relatedProductSlugs: ['cardigan-amour', 'top-summer', 'bolso-lola'],
+  relatedProductSlugs: ['chaleco-grannys', 'top-duna', 'cardigan-amour', 'bolso-a-cuadros'],
   relatedArticleSlugs: [
     'cuanto-cuesta-una-prenda-tejida-a-mano',
     'crochet-o-dos-agujas-diferencias',
@@ -31,6 +31,10 @@ export const article: Article = {
       type: 'callout',
       title: 'La versión corta',
       text: 'El tejido de punto se mecanizó hace siglos. El crochet no: exige meter un ganchillo dentro de un punto ya formado y sacar el hilo en tres dimensiones, y eso no se reproduce industrialmente a escala. Lo que se vende barato con aspecto de crochet suele ser tela raschel, hecha en telar.',
+    },
+    {
+      type: 'p',
+      text: 'Para comparar con crochet de verdad, mirá de cerca las fotos del [Chaleco grannys](/tienda/chaleco-grannys) o del [Top DUNA](/tienda/top-duna): los puntos no son todos idénticos, y esa es la pista.',
     },
 
     { type: 'h2', text: 'Por qué el crochet no se mecanizó' },

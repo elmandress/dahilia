@@ -12,7 +12,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-04',
-  updatedAt: '2026-09-13',
+  updatedAt: '2026-12-25',
   hero: { src: '/photos/blog/spring-cardigan-flores.jpg', alt: 'Spring cardigan tejido a crochet en crudo, con flores tejidas de colores', position: '50% 40%' },
   relatedCategorySlug: 'cardigans',
   relatedProductSlugs: ['cardigan-3-4', 'cardigan-cruzado', 'spring-cardigan'],
@@ -29,7 +29,7 @@ export const article: Article = {
     {
       type: 'callout',
       title: 'La versión corta',
-      text: 'Mirá tres cosas antes de elegir: que el punto sea parejo (sobre todo en hombros y sisas), qué fibra es (define el peso y la temporada), y que el talle corresponda a tus medidas en centímetros, no a la etiqueta.',
+      text: 'Mirá tres cosas antes de elegir: que el punto sea parejo (sobre todo en hombros y sisas), qué fibra es (define el peso y la temporada), y que el talle corresponda a tus medidas en centímetros, no a la etiqueta. Los que tejemos están en [cardigans y sacos tejidos](/tienda/cardigans).',
     },
 
     { type: 'h2', text: 'Los tres tipos de cardigan tejido' },

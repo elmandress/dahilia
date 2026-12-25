@@ -8,7 +8,7 @@ import {
   hasPriceRange as productHasPriceRange, sortSizes, isUnicoLabel, variantLabel,
 } from '@/lib/types'
 import { getCatalog, getProductBySlug, getSnapshotData, getTestimonials } from '@/lib/catalog'
-import { promesaFicha, TITULOS_FICHA } from '@/lib/seo-copy'
+import { CATEGORIA_SEO, promesaFicha, TITULOS_FICHA } from '@/lib/seo-copy'
 import { tieneVariantes, variantUrl } from '@/lib/catalog-ids'
 import { ProductDetailsClient } from './ProductDetailsClient'
 import { MaintenanceScreen } from '@/components/MaintenanceScreen'
@@ -167,11 +167,11 @@ export async function generateMetadata({
     // Tops tienen ~290 caracteres y Google las cortaba a la mitad, perdiendo
     // el final. El texto completo sigue en la página; esto es solo el snippet.
     const primeraOracion = (cat.description ?? '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0] ?? ''
-    const desc = fromBit + (
+    const desc = fromBit + (CATEGORIA_SEO[slug]?.descripcion ?? (
       primeraOracion
         ? `${primeraOracion}${/[.!?]$/.test(primeraOracion) ? '' : '.'} Se teje en tu talle y tus colores. Envío a todo Uruguay.`
         : `${cat.name} hechos a mano en Montevideo, en tu talle y tus colores. Precios claros, envío a todo Uruguay — y si querés algo distinto, se teje a medida para vos.`
-    )
+    ))
     return {
       title,
       description: desc,

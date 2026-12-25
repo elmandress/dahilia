@@ -7,17 +7,18 @@ export const article: Article = {
   // lana merino pica", "lana que no pique"): 2.449 impresiones y 1,3 % de CTR.
   metaTitle: '¿La lana pica? Qué lana no pica (merino, alpaca, algodón)',
   description:
-    'La lana pica cuando la fibra es gruesa, más de unas 30 micras. La merino no pica y el algodón tampoco. Qué elegir si tenés piel sensible, explicado simple.',
+    // 25/12/2026: la anterior contestaba todo y no dejaba motivo para entrar.
+    'Merino, alpaca, lana común, algodón y acrílico en una tabla: cuál pica, por qué, y una prueba de 30 segundos para hacer antes de comprar.',
   excerpt:
     'No es la lana: es el grosor del pelo. La misma fibra puede picar o no según cuántas micras mida, y eso cambia por completo qué prenda te conviene.',
   cluster: 'comprar',
   role: 'support',
   funnel: 'TOFU',
   publishedAt: '2026-09-04',
-  updatedAt: '2026-12-01',
+  updatedAt: '2026-12-25',
   hero: { src: '/photos/blog/bufanda-lana-cruda-puesta.jpg', alt: 'Bufanda de lana tejida a crochet en crudo, puesta al cuello', position: '50% 40%' },
   relatedCategorySlug: 'tops',
-  relatedProductSlugs: ['top-summer', 'top-duna', 'cardigan-3-4', 'bufanda-sophie'],
+  relatedProductSlugs: ['top-summer', 'mini-bufandas', 'cardigan-3-4', 'granny-s-cardigan'],
   relatedArticleSlugs: [
     'comprar-crochet-en-uruguay',
     'como-cuidar-prendas-de-crochet',
@@ -32,6 +33,10 @@ export const article: Article = {
       type: 'callout',
       title: 'La versión corta',
       text: 'Lo que pica no es el tipo de animal ni la calidad: es el grosor de cada pelo. Las fibras finas se doblan al tocar la piel; las gruesas no se doblan y empujan las terminaciones nerviosas. Por eso una lana merino no pica y una lana gruesa sí, aunque las dos sean lana.',
+    },
+    {
+      type: 'p',
+      text: 'Si ya sabés que la lana te molesta, andá directo a lo que no pica: [tops de algodón](/tienda/tops), el [Cardigan 3/4](/tienda/cardigan-3-4) o las [mini bufandas](/tienda/mini-bufandas), que también son de algodón.',
     },
 
     { type: 'h2', text: 'Por qué pica: el grosor de la fibra' },
@@ -108,8 +113,8 @@ export const article: Article = {
     {
       type: 'ul',
       items: [
-        '**Algodón (no pica, va directo sobre la piel):** los tops [SUMMER](/tienda/top-summer), [DUNA](/tienda/top-duna), [FLOWER](/tienda/top-flower) y [HIGGIE](/tienda/top-higgie); el [Granny’s cardigan](/tienda/granny-s-cardigan), el [Cardigan 3/4](/tienda/cardigan-3-4), el [Poncho](/tienda/poncho) y el [BEACH set](/tienda/beach-set).',
-        '**Acrílico (no pica):** el [Spring cardigan](/tienda/spring-cardigan) y el [Cardigan amour](/tienda/cardigan-amour) en acrílico antipilling, los tops [LAGOM](/tienda/top-lagom) y [RACE](/tienda/top-race) en hilo acrílico, y el [Sweater Senda](/tienda/sweater-senda) en lana acrílica.',
+        '**Algodón (no pica, va directo sobre la piel):** los tops [SUMMER](/tienda/top-summer), [DUNA](/tienda/top-duna), [ROMA](/tienda/top-roma) y [FLOWER](/tienda/top-flower); el [Granny’s cardigan](/tienda/granny-s-cardigan), el [Cardigan 3/4](/tienda/cardigan-3-4), el [Poncho](/tienda/poncho) y el [BEACH set](/tienda/beach-set).',
+        '**Acrílico (no pica):** el [Spring cardigan](/tienda/spring-cardigan) y el [Cardigan amour](/tienda/cardigan-amour) en acrílico antipilling, y el [Sweater Senda](/tienda/sweater-senda) en lana acrílica.',
         '**Con lana natural (si sos sensible, mejor sobre otra prenda):** el [Sweater cherry](/tienda/sweater-cherry), mitad lana natural y mitad acrílico; la [Bufanda SOPHIE](/tienda/bufanda-sophie) y el [Set de bufanda y guantes](/tienda/set-de-bufanda-y-guantes), en lana.',
         '**Chenille (suave al tacto):** los [Calentadores](/tienda/calentadores).',
       ],

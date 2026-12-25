@@ -34,8 +34,9 @@ function maintenanceResponse(): NextResponse {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // La vista previa no manda pedidos, mails ni avisos. Solo contesta el asistente, que no guarda nada.
-  if (VISTA_PREVIA && !['GET', 'HEAD'].includes(request.method) && pathname !== '/api/asistente') {
+  // La vista previa no manda pedidos, mails ni avisos. Contestan el asistente, que no guarda nada, y el
+  // carrito, que al no poder escribir en la base queda en una cookie del navegador.
+  if (VISTA_PREVIA && !['GET', 'HEAD'].includes(request.method) && !['/api/asistente', '/api/cart'].includes(pathname)) {
     return NextResponse.json({ ok: false, error: AVISO_VISTA_PREVIA }, { status: 403 })
   }
 

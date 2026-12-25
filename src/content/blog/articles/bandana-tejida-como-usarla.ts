@@ -6,8 +6,9 @@ import type { Article } from '../types'
 // dice de la pieza sale de su ficha (algodón, ~4 h de tejido, tres usos).
 export const article: Article = {
   slug: 'bandana-tejida-como-usarla',
-  title: 'Bandana tejida a crochet: 3 formas de usarla (y cómo elegir el color)',
-  metaTitle: 'Bandana tejida a crochet: 3 formas de usarla',
+  title: 'Cómo usar una bandana: en el pelo, al cuello o en la cartera',
+  // 25/12/2026: "Bandana tejida a crochet" es el título de la ficha.
+  metaTitle: 'Cómo usar una bandana: pelo, cuello y cartera',
   description:
     'Cómo usar una bandana tejida a crochet en el pelo, al cuello o atada a la cartera, con qué combinarla y cómo cuidarla. Algodón, tejida a mano en Uruguay.',
   excerpt:
@@ -16,6 +17,7 @@ export const article: Article = {
   role: 'support',
   funnel: 'BOFU',
   publishedAt: '2026-10-12',
+  updatedAt: '2026-12-25',
   hero: { src: '/photos/blog/bandana-crochet-pelo.jpg', alt: 'Bandana tejida a crochet con flecos, usada en el pelo', position: '50% 30%' },
   relatedCategorySlug: 'accesorios',
   relatedProductSlugs: ['bandana', 'mini-bufandas', 'tote-bag-de-playa', 'top-summer'],

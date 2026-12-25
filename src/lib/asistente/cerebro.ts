@@ -73,6 +73,8 @@ export async function contestar(tienda: object, M: Mensaje[], o: Opciones, { rut
     // Lo que el programa sabe solo (el envío, cómo se paga, los cambios) sale igual, aunque la IA no conteste.
     const fijo = foto ? null : (N.revisarClienta({ respuesta: '' }, E, M) as unknown as Revisada & { fijo?: string })
     if (fijo?.fijo && !fijo.frenado) return limpia(fijo)
+    const suya = foto ? null : N.ensenadaSinIA(E, M)
+    if (suya) return limpia(suya as Revisada)
     return { ...limpia(N.pasarConAnush(ultimo.slice(0, 500)) as Revisada), sinIA: true }
   }
 }

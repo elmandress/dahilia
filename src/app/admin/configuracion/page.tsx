@@ -12,6 +12,8 @@ import { cambiosPendientes, conflictos } from '@/lib/settings-diff'
 import { formatPrice } from '@/lib/types'
 import { SITE_URL } from '@/lib/env'
 import { MONTO_ILEGIBLE } from '@/components/admin/MoneyInput'
+import EnsenarAsistente from '@/components/admin/EnsenarAsistente'
+import { guardarPares, leerPares } from '@/lib/asistente/ensenar.mjs'
 
 // All keys the CMS surfaces. The DB may contain extras (e.g. legacy)
 // — we preserve them on save by passing through whatever loaded.
@@ -76,6 +78,7 @@ const SECTIONS = [
     description: 'El ovillo que contesta en la tienda. Es una inteligencia artificial: recomienda prendas y lanas, busca parecidos con una foto y arma encargos. No cobra ni confirma nada, y lo que no sabe te lo pasa por WhatsApp. Si lo apagás, desaparece de la tienda.',
     fields: [
       { key: 'asistente_enabled', label: '¿Mostrar el asistente en la tienda?', type: 'toggle' },
+      { key: 'asistente_saber', label: 'Enseñale a contestar', type: 'ensenar' },
     ],
   },
   {
@@ -245,7 +248,7 @@ const SECTIONS = [
   },
 ] as const
 
-type FieldType = 'text' | 'textarea' | 'image' | 'hero' | 'toggle' | 'color' | 'datetime' | 'money' | 'count' | 'whatsapp' | 'ruta'
+type FieldType = 'text' | 'textarea' | 'image' | 'hero' | 'toggle' | 'color' | 'datetime' | 'money' | 'count' | 'whatsapp' | 'ruta' | 'ensenar'
 
 // Tipo y etiqueta de cada clave, para validar al guardar y para nombrar la
 // clave si otra pantalla la cambió mientras tanto.
@@ -306,6 +309,9 @@ function valorParaGuardar(key: string, raw: string): { value: string } | { error
     }
     case 'ruta':
       return { value: rutaDelSitio(raw) }
+    case 'ensenar':
+      // Sin renglones vacíos; sin ninguno, queda vacío y el asistente contesta como siempre.
+      return { value: guardarPares(raw) }
     default:
       return { value: raw }
   }
@@ -833,10 +839,10 @@ export default function ConfiguracionAdminPage() {
       // Si la otra pantalla dejó justo lo mismo que se va a guardar, no hay nada que preguntar.
       const stepped = conflictos(before, fresh, keys).filter((k) => fresh[k] !== values[k])
       if (stepped.length > 0) {
-        const show = (v: string) => (v.length > 80 ? `${v.slice(0, 80)}…` : v || '(vacío)')
+        const show = (v: string, k = '') => (FIELD_TYPE[k] === 'ensenar' ? `${leerPares(v).length} respuestas` : v.length > 80 ? `${v.slice(0, 80)}…` : v || '(vacío)')
         const lines = stepped.map((k) => fresh[k] === undefined
           ? `Otra pantalla borró «${FIELD_LABEL[k] ?? k}».`
-          : `Otra pantalla cambió «${FIELD_LABEL[k] ?? k}» a «${show(fresh[k])}».`)
+          : `Otra pantalla cambió «${FIELD_LABEL[k] ?? k}» a «${show(fresh[k], k)}».`)
         if (!confirm(`${lines.join('\n')}\n\n¿Guardamos ${stepped.length === 1 ? 'el tuyo' : 'los tuyos'} igual?`)) {
           // Queda lo de la otra pantalla en esos campos; lo demás sigue sin
           // guardar, para que se pueda guardar sin recargar y sin perderlo.
@@ -1031,6 +1037,9 @@ export default function ConfiguracionAdminPage() {
                         placeholder={'placeholder' in field ? field.placeholder : ''}
                         onChange={(v) => update(field.key, v)}
                       />
+                    )}
+                    {fieldType === 'ensenar' && (
+                      <EnsenarAsistente id={field.key} value={value} onChange={(v) => update(field.key, v)} />
                     )}
                     {fieldType === 'image' && (
                       <ImageUploader value={value} onChange={(v) => update(field.key, v)} hint={field.key.replace(/_(image_)?url$/, '')} />

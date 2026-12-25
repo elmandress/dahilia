@@ -3,8 +3,8 @@ import type { Article } from '../types'
 export const article: Article = {
   slug: 'crochet-o-dos-agujas-diferencias',
   title: 'Crochet o dos agujas: en qué se diferencian (y cómo se nota en la prenda)',
-  // Se busca "diferencia entre crochet y punto / dos agujas" (01/12/2026).
-  metaTitle: 'Diferencia entre crochet y punto (dos agujas): cómo reconocerlos',
+  // 25/12/2026: tenía 63 caracteres y Google lo cortaba.
+  metaTitle: 'Diferencia entre crochet y dos agujas: cómo reconocerlos',
   description:
     'Crochet y tejido de punto no son lo mismo: cambian la textura, la caída, la elasticidad y hasta el abrigo. Cómo reconocerlos y cuál conviene para cada prenda.',
   excerpt:
@@ -15,14 +15,14 @@ export const article: Article = {
   publishedAt: '2026-08-31',
   // 12/10/2026: ejemplos con prendas reales (311 impresiones en 28 días y 0
   // clics: la nota no mostraba cómo se ve cada técnica en una prenda).
-  updatedAt: '2026-12-01',
+  updatedAt: '2026-12-25',
   hero: {
     src: '/photos/blog/cardigan-crochet-calado-rosa.jpg',
     alt: 'Cardigan 3/4 tejido a crochet en rosa, con punto calado',
     position: '50% 40%',
   },
   relatedCategorySlug: 'tops',
-  relatedProductSlugs: ['top-flower', 'bolso-lola', 'cardigan-cruzado'],
+  relatedProductSlugs: ['sweater-net', 'top-flower', 'cardigan-cruzado', 'bolso-lola'],
   relatedArticleSlugs: ['comprar-crochet-en-uruguay', 'como-cuidar-prendas-de-crochet'],
   body: [
     {
@@ -82,7 +82,26 @@ export const article: Article = {
     { type: 'h2', text: 'Cómo se ve en prendas reales' },
     {
       type: 'p',
-      text: 'Las piezas de Dahila son de crochet, y algunas muestran muy bien lo que solo esta técnica permite. El [Top DUNA](/tienda/top-duna) está tejido en punto calado: ese dibujo abierto, con huecos que forman parte del diseño, es típico del crochet. El [Spring cardigan](/tienda/spring-cardigan) lleva flores tejidas aparte y aplicadas una por una, algo que en dos agujas se resuelve muy distinto.',
+      text: 'Las prendas de Dahila son casi todas de crochet. El [Sweater net](/tienda/sweater-net), en cambio, está tejido a dos agujas: la trama es pareja y cae pegada al cuerpo. El [Top DUNA](/tienda/top-duna) está tejido en punto calado: ese dibujo abierto, con huecos que forman parte del diseño, es típico del crochet. El [Spring cardigan](/tienda/spring-cardigan) lleva flores tejidas aparte y aplicadas una por una, algo que en dos agujas se resuelve muy distinto.',
+    },
+
+    {
+      type: 'image',
+      src: '/fotos-respaldo/sweater-net.jpg',
+      alt: 'Sweater net tejido a dos agujas en algodón crudo, con trama abierta y pareja',
+      width: 640,
+      height: 853,
+      caption: 'Dos agujas: el [Sweater net](/tienda/sweater-net).',
+      href: '/tienda/sweater-net',
+    },
+    {
+      type: 'image',
+      src: '/photos/blog/chaleco-crochet-botones.jpg',
+      alt: 'Chaleco tejido a crochet en beige con borde marrón y botones, con los puntos marcados en hileras',
+      width: 1200,
+      height: 1600,
+      caption: 'Crochet: el [Chaleco](/tienda/chaleco). Los puntos se ven uno por uno y la tela se sostiene.',
+      href: '/tienda/chaleco',
     },
 
     { type: 'h2', text: 'Una consecuencia práctica: el precio' },
@@ -98,7 +117,7 @@ export const article: Article = {
     },
     {
       type: 'note',
-      text: 'Esta nota describe las dos técnicas en general. Las prendas de Dahila se tejen a crochet, a mano, en Montevideo.',
+      text: 'Esta nota describe las dos técnicas en general. Las prendas de Dahila se tejen a mano en Montevideo; cada ficha dice con qué técnica y de qué material.',
     },
 
     { type: 'h2', text: 'Preguntas frecuentes' },
