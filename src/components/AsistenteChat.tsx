@@ -83,8 +83,14 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
   async function preguntar(charla: Msj[], t: string, datos?: string): Promise<Msj> {
     const r: Msj = { de: 'ia', t: 'No pude contestar. Escribile a Anush por WhatsApp.', derivar: true, resumen: t }
     try {
-      const res = await fetch('/api/asistente', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ruta, foto: datos, charla: charla.slice(1).map(({ de, t, fotos, visto }) => ({ de, t: visto ? `${t} (en la foto: ${visto})` : t, p: fotos?.map((f) => f.s) })) }) })
-      const j = await res.json()
+      const body = JSON.stringify({ ruta, foto: datos, charla: charla.slice(1).map(({ de, t, fotos, visto }) => ({ de, t: visto ? `${t} (en la foto: ${visto})` : t, p: fotos?.map((f) => f.s) })) })
+      const mandar = async () => {
+        const res = await fetch('/api/asistente', { method: 'POST', headers: { 'content-type': 'application/json' }, body })
+        if (res.status >= 500) throw new Error(`asistente ${res.status}`)
+        return res.json()
+      }
+      // Un tropiezo del servidor o de la señal se arregla casi siempre probando de nuevo (25/12/2026: 2 de 19 en la vista previa).
+      const j = await mandar().catch(() => new Promise((listo) => setTimeout(listo, 700)).then(mandar))
       if (j.ok && !j.sinIA) return { de: 'ia', t: j.respuesta, fotos: j.fotos, lanas: j.lanas, opciones: j.opciones, encargo: j.encargo, derivar: j.derivar, resumen: j.resumen, visto: j.visto }
       if (j.error) r.t = j.error
     } catch { /* queda el aviso de arriba */ }
