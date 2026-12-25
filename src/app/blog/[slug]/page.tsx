@@ -4,10 +4,13 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from '@/components/ui/Foto'
 import { getAllArticles, getArticle, getRelatedArticles } from '@/content/blog'
-import { CLUSTER_LABEL, type Article, type Block } from '@/content/blog/types'
+import type { Article, Block } from '@/content/blog/types'
+import { nombreDeTema, temaDe } from '@/content/blog/temas'
 import { readingMinutes, tableOfContents } from '@/content/blog/toc'
 import { ArticleBody, type MeasuredPiece } from '@/components/blog/ArticleBody'
+import { LinkMedido } from '@/components/LinkMedido'
 import { ProductCard } from '@/components/ProductCard'
+import { waLink } from '@/lib/whatsapp'
 import { getCatalog } from '@/lib/catalog'
 import { Breadcrumb } from '@/components/ui/Primitives'
 import { dahila } from '@/components/ui/tokens'
@@ -117,6 +120,7 @@ export default async function ArticlePage({
   const toc = tableOfContents(article.body)
   const related = getRelatedArticles(article)
   const products = await pickProducts(article)
+  const duda = waLink(catalog.settings.contact_whatsapp_url?.trim() || 'https://wa.me/59899850073', `Hola! Leí la nota «${article.title}» y tengo una consulta 🧶`)
 
   return (
     <article className="blog-article" style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 24px 96px' }}>
@@ -138,7 +142,7 @@ export default async function ArticlePage({
             fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.14em',
             textTransform: 'uppercase', color: dahila.ink500,
           }}>
-            <span style={{ color: dahila.wine600 }}>{CLUSTER_LABEL[article.cluster]}</span>
+            <Link href={`/blog#${temaDe(article)}`} className="nota-tema">{nombreDeTema(article)}</Link>
             <span aria-hidden>·</span>
             <span>{readingMinutes(article)} min de lectura</span>
           </div>
@@ -218,6 +222,11 @@ export default async function ArticlePage({
         )}
 
         <ArticleBody blocks={body} measured={measured} />
+
+        {/* En el celular el botón verde de WhatsApp tapaba el texto de la nota: acá va al final, en su lugar. */}
+        {duda && (
+          <p className="nota-duda">¿Te quedó una duda? <LinkMedido href={duda} target="_blank" rel="noopener noreferrer" evento="whatsapp_click" props={{ source: 'nota', nota: article.slug }}>Escribime por WhatsApp</LinkMedido></p>
+        )}
       </div>
 
       {/* Productos reales relacionados. Salen del catálogo cacheado, así que
@@ -274,7 +283,7 @@ export default async function ArticlePage({
                   fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.14em',
                   textTransform: 'uppercase', color: dahila.wine600,
                 }}>
-                  {CLUSTER_LABEL[r.cluster]}
+                  {nombreDeTema(r)}
                 </span>
                 <span style={{
                   fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 19,

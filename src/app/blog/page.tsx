@@ -2,11 +2,10 @@ import { jsonLdScript } from '@/lib/json-ld'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from '@/components/ui/Foto'
-import { getAllArticles, getUsedClusters, getClusterArticles } from '@/content/blog'
-import { CLUSTER_LABEL, CLUSTER_INTRO, type Article } from '@/content/blog/types'
+import { getAllArticles } from '@/content/blog'
+import type { Article } from '@/content/blog/types'
+import { TEMAS, temaDe } from '@/content/blog/temas'
 import { readingMinutes } from '@/content/blog/toc'
-import { Eyebrow } from '@/components/ui/Primitives'
-import { dahila } from '@/components/ui/tokens'
 import { SITE_URL } from '@/lib/env'
 import { OG_BASE } from '@/lib/og'
 import { BLUR_DATA_URL } from '@/lib/types'
@@ -40,9 +39,7 @@ export default async function BlogIndexPage() {
   const { settings } = await getCatalog()
   const withHero = (a: Article) => withHeroOverride(a, settings)
   const articles = getAllArticles().map(withHero)
-  const clusters = getUsedClusters()
-  // La destacada es la primera del registro (criterio editorial, no fecha) y
-  // se excluye de su sección temática para no aparecer dos veces.
+  // La destacada no se repite en su tema.
   const lead = articles[0]
 
   // Blog + ItemList: le dice a Google que esto es un blog y cuáles son sus
@@ -65,65 +62,51 @@ export default async function BlogIndexPage() {
     })),
   }
 
+  const temas = TEMAS.map((t) => ({ ...t, notas: articles.filter((a) => temaDe(a) === t.id) })).filter((t) => t.notas.length > 0)
+
   return (
-    <div className="blog-page" style={{ maxWidth: 1080, margin: '0 auto', padding: '48px 24px 96px' }}>
+    <div className="blog-page blog-article" style={{ maxWidth: 1080, margin: '0 auto', padding: '48px 24px 96px' }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }} />
 
-      <header style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 44, maxWidth: 640 }}>
-        <Eyebrow>Notas</Eyebrow>
-        <h1 style={{
-          fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 'clamp(32px, 5vw, 52px)',
-          lineHeight: 1.05, letterSpacing: '-0.02em', color: dahila.ink900, margin: 0,
-        }}>
-          Sobre tejido, cuidado y encargos.
-        </h1>
-        <p style={{
-          fontFamily: dahila.fontSans, fontSize: 16, fontWeight: 300, lineHeight: 1.75,
-          color: dahila.ink700, margin: 0,
-        }}>
-          Lo que contestamos seguido por WhatsApp, escrito con calma: cómo cuidar una prenda
-          tejida para que dure, qué mirar antes de comprar crochet y cómo funciona un encargo
-          a medida.
-        </p>
+      <header className="notas-cab">
+        <h1>Notas</h1>
+        <p>Lo que más me preguntan, contestado con calma.</p>
+        {/* Los temas a la vista: son enlaces a la misma página, andan sin JavaScript. */}
+        <nav aria-label="Temas">
+          <ul>{temas.map((t) => <li key={t.id}><a href={`#${t.id}`}>{t.nombre}<span aria-label={`${t.notas.length} notas`}>{t.notas.length}</span></a></li>)}</ul>
+        </nav>
       </header>
 
-      {/* Nota destacada — la primera del registro (criterio editorial, no fecha). */}
-      {lead && <LeadCard article={lead} />}
+      {/* La destacada: la primera del registro (criterio editorial, no fecha). */}
+      {lead && (
+        <Link href={`/blog/${lead.slug}`} className="notas-primera">
+          {lead.hero && <span className="notas-primera-foto"><Foto a={lead} sizes="(max-width: 720px) 100vw, 620px" /></span>}
+          <span className="notas-primera-texto"><strong>{lead.title}</strong><span>{lead.excerpt}</span><em>Leer la nota</em></span>
+        </Link>
+      )}
 
-      {/* El listado va AGRUPADO POR TEMA, no como una grilla mezclada. Con 8
-          notas una grilla plana se sostenía; pasando de diez, la lectora ya no
-          entiende qué separa una nota de otra (reporte de Mati, 04/09/2026), y
-          además se pierde la señal de estructura temática que le sirve a
-          Google. La nota destacada de arriba no se repite acá abajo. */}
-      {clusters.map((c) => {
-        const inCluster = getClusterArticles(c).map(withHero).filter((a) => a.slug !== lead?.slug)
-        if (inCluster.length === 0) return null
+      {/* Por tema: tres con foto y el resto en una lista corta. Las 44 con foto y
+          resumen eran más de cuarenta pantallas en el celular (25/12/2026). */}
+      {temas.map((t) => {
+        const suyas = t.notas.filter((a) => a !== lead), conFoto = [...suyas.filter((a) => a.hero), ...suyas.filter((a) => !a.hero)].slice(0, 3)
+        const resto = suyas.filter((a) => !conFoto.includes(a))
         return (
-          <section key={c} style={{ marginTop: 56 }}>
-            <div style={{
-              display: 'flex', flexDirection: 'column', gap: 6,
-              paddingBottom: 18, marginBottom: 26,
-              borderBottom: `1px solid ${dahila.border}`,
-            }}>
-              <h2 style={{
-                fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 26,
-                lineHeight: 1.2, color: dahila.ink900, margin: 0,
-              }}>
-                {CLUSTER_LABEL[c]}
-              </h2>
-              <p style={{
-                fontFamily: dahila.fontSans, fontSize: 14.5, fontWeight: 300,
-                lineHeight: 1.6, color: dahila.ink500, margin: 0,
-              }}>
-                {CLUSTER_INTRO[c]}
-              </p>
-            </div>
-            <div className="blog-grid" style={{
-              display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-              gap: 28, rowGap: 40,
-            }}>
-              {inCluster.map((a) => <ArticleCard key={a.slug} article={a} />)}
-            </div>
+          <section key={t.id} id={t.id} className="notas-tema" aria-labelledby={`${t.id}-t`}>
+            <div className="notas-tema-cab"><h2 id={`${t.id}-t`}>{t.nombre}</h2><p>{t.bajada}</p></div>
+            <ul className="notas-tres">
+              {conFoto.map((a) => (
+                <li key={a.slug}><Link href={`/blog/${a.slug}`}>
+                  <span className="notas-foto">{a.hero && <Foto a={a} sizes="(max-width: 720px) 104px, 340px" />}</span>
+                  <span className="notas-titulo">{a.title}<small>{readingMinutes(a)} min</small></span>
+                </Link></li>
+              ))}
+            </ul>
+            {resto.length > 0 && (
+              <details className="notas-mas">
+                <summary>{resto.length === 1 ? 'Ver una más' : `Ver las otras ${resto.length}`}</summary>
+                <ul>{resto.map((a) => <li key={a.slug}><Link href={`/blog/${a.slug}`}>{a.title}</Link></li>)}</ul>
+              </details>
+            )}
           </section>
         )
       })}
@@ -131,103 +114,6 @@ export default async function BlogIndexPage() {
   )
 }
 
-function LeadCard({ article }: { article: Article }) {
-  return (
-    <Link href={`/blog/${article.slug}`} className="blog-lead" style={{
-      display: 'grid', gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, 1fr)',
-      gap: 36, alignItems: 'center', textDecoration: 'none', color: 'inherit',
-      background: dahila.cream50, border: `1px solid ${dahila.border}`,
-      borderRadius: 20, overflow: 'hidden',
-    }}>
-      {article.hero && (
-        <div className="blog-lead-img" style={{ position: 'relative', aspectRatio: '4 / 3', minHeight: 260 }}>
-          <Image
-            src={article.hero.src}
-            alt={article.hero.alt}
-            fill
-            quality={82}
-            sizes="(max-width: 860px) 100vw, 560px"
-            placeholder="blur"
-            blurDataURL={BLUR_DATA_URL}
-            style={{ objectFit: 'cover', objectPosition: article.hero.position }}
-          />
-        </div>
-      )}
-      <div style={{ padding: '32px 34px 32px 8px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <ArticleMeta article={article} />
-        <h2 style={{
-          fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 'clamp(24px, 3vw, 32px)',
-          lineHeight: 1.15, letterSpacing: '-0.01em', color: dahila.ink900, margin: 0,
-        }}>
-          {article.title}
-        </h2>
-        <p style={{
-          fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.7,
-          color: dahila.ink700, margin: 0,
-        }}>
-          {article.excerpt}
-        </p>
-        <span style={{
-          fontFamily: dahila.fontSans, fontSize: 12.5, letterSpacing: '0.06em',
-          color: dahila.ink900, marginTop: 4,
-        }}>
-          Leer la nota →
-        </span>
-      </div>
-    </Link>
-  )
-}
-
-function ArticleCard({ article }: { article: Article }) {
-  return (
-    <Link href={`/blog/${article.slug}`} style={{
-      display: 'flex', flexDirection: 'column', gap: 10,
-      textDecoration: 'none', color: 'inherit', minWidth: 0,
-    }}>
-      {article.hero && (
-        <div style={{
-          position: 'relative', aspectRatio: '4 / 3', borderRadius: 14,
-          overflow: 'hidden', background: dahila.cream50, marginBottom: 4,
-        }}>
-          <Image
-            src={article.hero.src}
-            alt={article.hero.alt}
-            fill
-            quality={82}
-            sizes="(max-width: 720px) 100vw, 340px"
-            placeholder="blur"
-            blurDataURL={BLUR_DATA_URL}
-            style={{ objectFit: 'cover', objectPosition: article.hero.position }}
-          />
-        </div>
-      )}
-      <ArticleMeta article={article} />
-      <h2 style={{
-        fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 20,
-        lineHeight: 1.25, color: dahila.ink900, margin: 0,
-      }}>
-        {article.title}
-      </h2>
-      <p style={{
-        fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300, lineHeight: 1.65,
-        color: dahila.ink700, margin: 0,
-      }}>
-        {article.excerpt}
-      </p>
-    </Link>
-  )
-}
-
-function ArticleMeta({ article }: { article: Article }) {
-  return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
-      fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.14em',
-      textTransform: 'uppercase', color: dahila.ink500,
-    }}>
-      <span style={{ color: dahila.wine600 }}>{CLUSTER_LABEL[article.cluster]}</span>
-      <span aria-hidden>·</span>
-      <span>{readingMinutes(article)} min</span>
-    </div>
-  )
+function Foto({ a, sizes }: { a: Article; sizes: string }) {
+  return <Image src={a.hero!.src} alt={a.hero!.alt} fill quality={82} sizes={sizes} placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover', objectPosition: a.hero!.position }} />
 }

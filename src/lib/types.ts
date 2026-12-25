@@ -492,6 +492,10 @@ export function getPrimaryPhoto(product: Product): string {
 // Si Anush escribe una descripción en el admin, esa manda siempre.
 /** "Tops" → "top", "Accesorios" → "accesorio": el tipo de prenda, en singular. */
 export function productKindLabel(product: Product): string | undefined {
+  // El poncho y los chalecos están cargados en otra categoría ("Tops"): sin
+  // esto, la foto decía "Poncho: top de crochet".
+  const propio = /^(poncho|chaleco)\b/i.exec(product.name.trim())?.[1]
+  if (propio) return propio.toLowerCase()
   const name = product.category?.name?.trim().toLowerCase();
   if (!name) return undefined;
   return name.endsWith('s') ? name.slice(0, -1) : name;

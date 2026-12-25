@@ -8,6 +8,7 @@ import { getAllArticles } from '@/content/blog'
 import { ENCARGO_FAQ } from '@/app/encargo/faq'
 import { COLORES_SIN_LANA } from './encargos.mjs'
 import { leerPares } from './ensenar.mjs'
+import { LANA_DESTACADA_KEY, destacadaDe } from '@/lib/lana-destacada'
 import vistas from './vistas.json'
 import vistasDeFotos from './fotos.json'
 
@@ -42,7 +43,7 @@ export function lanasPara(yarns: Yarn[]) {
 // asistente lo sabe con la misma caché que la tienda. Acá NO entran los costos
 // ni las horas de product_costs: lo que no está, no se puede filtrar.
 export function tiendaPara(c: Pick<Catalog, 'products' | 'categories' | 'discounts' | 'settings'>, yarns: Yarn[] = []) {
-  const s = c.settings
+  const s = c.settings, destacada = destacadaDe(s[LANA_DESTACADA_KEY], yarns)
   // El envío por departamento, leído con la misma función que la ficha y el carrito. Sin tabla, el costo lo dice Anush.
   const tabla = envioPorDepto(s), envios: Record<string, number> | null = tabla.length ? Object.fromEntries(tabla.map((x) => [x.depto, x.costo])) : null
   const prods = c.products
@@ -60,6 +61,7 @@ export function tiendaPara(c: Pick<Catalog, 'products' | 'categories' | 'discoun
         pl: isReadyToShip(p) ? [0, 0] : [Math.max(1, p.lead_time_weeks_min || 0), Math.max(1, p.lead_time_weeks_min || 0, p.lead_time_weeks_max || 0)],
         agotada: p.status === 'soldout',
         oculta: false,
+        medida: !!p.is_custom_only,
         t: talles.map((t) => ({ n: t.size, p: t.price_uyu || null })),
         d: p.description ?? '',
         // Qué se ve en la foto, para contestar por color: la lista hecha a mano o,
@@ -77,6 +79,8 @@ export function tiendaPara(c: Pick<Catalog, 'products' | 'categories' | 'discoun
     })
   return {
     ...lanasPara(yarns),
+    /** La lana que Anush eligió mostrar en /admin/lanas. */
+    destacada: destacada && { id: destacada.lana.id, frase: destacada.frase },
     prods,
     orden: prods.map((p) => p.s),
     nuevo: [] as string[],

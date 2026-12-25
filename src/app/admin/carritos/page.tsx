@@ -288,16 +288,13 @@ export default function CarritosAdminPage() {
         )}
       </div>
 
-      <div className="admin-card" style={{ marginBottom: 14, fontSize: 13, lineHeight: 1.6, color: '#4A4143' }}>
-        <strong>Cómo leer estos números.</strong> En cualquier tienda online, unos 7 de cada 10 carritos se abandonan
+      <details className="admin-explica">
+        <summary>Cómo leer estos números</summary>
+        <p>En cualquier tienda online, unos 7 de cada 10 carritos se abandonan
         (promedio de 50 estudios, Baymard). Además, acá un carrito es un navegador: la misma clienta que entra desde
         Instagram y después desde el celular cuenta como dos, y muchas escriben directo por WhatsApp o Instagram sin pasar
-        por el carrito. Lo que más dice no es el total sino la tendencia de mes a mes y qué piezas juntan carritos sin pedidos.
-        {!ordersLinked && ordersReadable && (
-          <> Para saber exactamente qué carritos terminaron en pedido, y poder marcar las ventas en Pedidos, corré
-          {' '}<code>database/embudo-pedidos-2026-09.sql</code> en Supabase.</>
-        )}
-      </div>
+        por el carrito. Lo que más dice no es el total sino la tendencia de mes a mes y qué piezas juntan carritos sin pedidos.</p>
+      </details>
 
       {newCarts.length > 0 && (
         <div className="admin-card" style={{ marginBottom: 14, fontSize: 13, lineHeight: 1.6, color: '#4A4143' }}>
@@ -345,7 +342,7 @@ export default function CarritosAdminPage() {
                       </td>
                       <td>{s.carts.size}</td>
                       <td>{s.favs}</td>
-                      <td>{ordersReadable ? `${s.orders}${ordersLinked && s.sold ? ` (${s.sold} vendidos)` : ''}` : '—'}</td>
+                      <td>{ordersReadable ? `${s.orders}${ordersLinked && s.sold ? ` (${s.sold} ${s.sold === 1 ? 'vendido' : 'vendidos'})` : ''}` : '—'}</td>
                       <td className="col-hide-mobile">{topSize ?? '—'}</td>
                       <td className="col-hide-mobile">{s.ready === null ? '—' : s.ready ? 'En stock' : 'A pedido'}</td>
                       <td style={{ fontSize: 12.5, color: '#4A4143', minWidth: 180 }}>{reading(s)}</td>

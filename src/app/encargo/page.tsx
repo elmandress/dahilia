@@ -9,6 +9,7 @@ import { getEncargosCuposState } from '@/components/EncargosDisponibles'
 import { OG_BASE } from '@/lib/og'
 import { SITE_URL } from '@/lib/env'
 import { getYarns, getProductYarns } from '@/lib/lanas'
+import { LANA_DESTACADA_KEY, destacadaDe } from '@/lib/lana-destacada'
 import { getListingPrice, getPrimaryPhoto, hasPriceRange } from '@/lib/types'
 import type { PrendaArmador } from './ArmaTuEncargo'
 
@@ -78,7 +79,7 @@ export default async function EncargoPage() {
     .from('site_settings')
     .select('key, value')
     .in('key', [
-      'contact_whatsapp_url',
+      'contact_whatsapp_url', LANA_DESTACADA_KEY,
       'encargos_cupos_enabled', 'encargos_cupos_total', 'encargos_cupos_taken', 'encargos_cupos_label',
       'pdp_process_enabled',
       'pdp_process_step_1_icon', 'pdp_process_step_1_label', 'pdp_process_step_1_body',
@@ -125,6 +126,7 @@ export default async function EncargoPage() {
   // link a su tienda: todo lo que se le pasa queda escrito en el HTML de la
   // página, y ahí lo leen Google y las IA. price_uyu sí viaja: el armador lo
   // necesita para calcular cuánto suma cada lana.
+  const destacada = destacadaDe(settings[LANA_DESTACADA_KEY], yarns)
   const yarnsPublicas = yarns.map((y) => ({ ...y, store_name: null, source_url: null, price_checked_at: null }))
 
   return (
@@ -143,6 +145,7 @@ export default async function EncargoPage() {
         whatsappUrl={whatsappUrl}
         prendas={prendas}
         yarns={yarnsPublicas}
+        destacada={destacada && { id: destacada.lana.id, frase: destacada.frase }}
         encargosCupos={getEncargosCuposState(settings)}
         processEnabled={getSetting('pdp_process_enabled') === 'true'}
         // Pasos propios del encargo (13/12/2026): los de la ficha decían

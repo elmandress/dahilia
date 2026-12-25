@@ -624,7 +624,7 @@ export default function EditarProductoPage({ params }: { params: Promise<{ id: s
       if (mediaInserts.length > 0) {
         const { error: mediaError } = await supabase.from('product_media').insert(mediaInserts)
         if (mediaError) {
-          throw new Error(`No se guardaron las fotos: ${mediaError.message}. Tocá Guardar de nuevo; si sigue, ejecutá database/schema-extra.sql en Supabase.`)
+          throw new Error(`No se guardaron las fotos: ${mediaError.message}. Tocá Guardar de nuevo; si sigue, avisale a SIAR.`)
         }
       }
       const oldMediaIds = ((oldMedia ?? []) as Array<{ id: string }>).map((m) => m.id)
@@ -683,7 +683,7 @@ export default function EditarProductoPage({ params }: { params: Promise<{ id: s
       if (!hoursUnreadable && knitVal !== loadedKnitHours) {
         const { error: knitError } = await supabase.from('products').update({ knit_hours: knitVal }).eq('id', productId)
         if (knitError) {
-          warnings.push('Las horas no se pueden mostrar en la ficha todavía: falta correr database/horas-de-tejido-2026-10.sql en Supabase.')
+          warnings.push('Las horas no se pueden mostrar en la ficha todavía. Avisale a SIAR.')
         } else {
           setLoadedKnitHours(knitVal)
         }
@@ -850,7 +850,7 @@ export default function EditarProductoPage({ params }: { params: Promise<{ id: s
           </div>
 
           <div className="admin-field">
-            <label>Slug (URL)</label>
+            <label>Dirección en la web</label>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <input
                 type="text"
@@ -863,7 +863,7 @@ export default function EditarProductoPage({ params }: { params: Promise<{ id: s
                 className="admin-btn admin-btn-secondary admin-btn-sm"
                 onClick={() => setSlugManual(!slugManual)}
               >
-                {slugManual ? 'Auto' : 'Manual'}
+                {slugManual ? 'Que se arme sola' : 'Cambiarla'}
               </button>
             </div>
           </div>
@@ -937,7 +937,7 @@ export default function EditarProductoPage({ params }: { params: Promise<{ id: s
             )}
 
             <div className="admin-field">
-              <label>Etiqueta / Badge</label>
+              <label>Etiqueta sobre la foto</label>
               <input
                 type="text"
                 value={badge}
@@ -1315,7 +1315,7 @@ export default function EditarProductoPage({ params }: { params: Promise<{ id: s
                 style={{ accentColor: '#8F3B53', width: 18, height: 18, marginTop: 1 }}
               />
               <span>
-                <strong style={{ fontWeight: 500 }}>En stock — se envía sin espera</strong>
+                <strong style={{ fontWeight: 500 }}>En stock: se envía sin espera</strong>
                 <span style={{ display: 'block', fontSize: '0.82rem', color: '#8C8285', marginTop: 2 }}>
                   Esta pieza ya está tejida. Aparece en la sección <em>En stock</em>, arriba de todo en la tienda.
                 </span>
@@ -1480,7 +1480,7 @@ function PricingPanel({ rec, onApply, margin, setMargin }: {
       {rec.source && (
         <p style={{ margin: '8px 0 0', fontSize: 11.5, color: '#8C8285' }}>
           Horas y materiales: {rec.source === 'cargado'
-            ? 'los cargados en la tabla product_costs de Supabase'
+            ? 'los que ya están cargados'
             : 'los de la tabla de precios aprobada (/admin/estrategia)'}.
         </p>
       )}

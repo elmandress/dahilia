@@ -35,7 +35,7 @@ export function BackToTop() {
     <button
       // Clase para la regla de globals.css que lo sube junto con WhatsAppFloat
       // cuando hay barra fija de compra en la ficha (mobile).
-      className="back-to-top"
+      className={`back-to-top${pathname.startsWith('/blog') ? ' back-to-top--notas' : ''}`}
       onClick={scrollToTop}
       aria-label="Volver arriba"
       style={{

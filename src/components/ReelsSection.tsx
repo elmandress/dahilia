@@ -1,31 +1,27 @@
 'use client'
 
-// Reels en el sitio (21/10/2026) — ver lib/reels.ts para el porqué del diseño.
+// Los videos de las prendas (25/12/2026) — ver lib/reels.ts.
 //
-// La conversión está en el reproductor: debajo del reel va "Ver la prenda" con
-// el precio. Instagram trae 3 de cada 4 visitas, y hasta ahora el camino
-// reel → ficha pasaba por la bio. Acá es un toque, y la clienta no sale del
-// sitio (el reel se ve en una ventana, no en la app de Instagram).
+// Reproductor propio: nada de Instagram alrededor, sin iniciar sesión y el
+// video entero. En la tarjeta corre una muestra muda; al tocar se abre grande
+// y con sonido, con el camino a la prenda siempre a la vista.
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Link from 'next/link'
-import { dahila, Icon } from './ui/Primitives'
-import { ImagenConRespaldo } from './ui/ImagenConRespaldo'
+import { Icon } from './ui/Primitives'
+import Foto from './ui/Foto'
 import { useFocusTrap } from '@/lib/focus-trap'
 import { useScrollLock } from '@/lib/scroll-lock'
 import { formatPrice, BLUR_DATA_URL } from '@/lib/types'
 import { track } from '@/lib/analytics'
 import type { ReelCard } from '@/lib/reels'
 
-const ctaStyle: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', minHeight: 44, padding: '0 18px', borderRadius: 10,
-  background: dahila.ink900, color: '#fff', textDecoration: 'none', flexShrink: 0,
-  fontFamily: dahila.fontSans, fontSize: 12, fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase',
-}
-
-/** Ventana con el reproductor de Instagram + el camino a la ficha. */
+/** El video grande, con sonido. */
 export function ReelPlayer({ reel, onClose, source }: { reel: ReelCard | null; onClose: () => void; source: string }) {
   const boxRef = useRef<HTMLDivElement>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [fallo, setFallo] = useState(false)
   const open = reel != null
   useFocusTrap(boxRef, open)
   useScrollLock(open)
@@ -33,155 +29,137 @@ export function ReelPlayer({ reel, onClose, source }: { reel: ReelCard | null; o
     if (!open) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
+    // Viene de un toque, así que arranca con sonido. Si el navegador igual no
+    // deja, arranca mudo y el sonido queda en los controles.
+    const v = videoRef.current
+    v?.play()?.catch((e: unknown) => {
+      if (!(e instanceof DOMException) || e.name !== 'NotAllowedError') return
+      v.muted = true
+      v.play()?.catch(() => {})
+    })
     return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
   if (!reel) return null
-  return (
-    <div
-      role="presentation"
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(31,26,27,0.72)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12,
-      }}
-    >
-      <div
-        ref={boxRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Reel de ${reel.product.name}`}
-        tabIndex={-1}
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          position: 'relative', width: '100%', maxWidth: 400, maxHeight: '100%',
-          display: 'flex', flexDirection: 'column', background: '#fff', borderRadius: 16, overflow: 'hidden',
-        }}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Cerrar el reel"
-          style={{
-            position: 'absolute', top: 8, right: 8, zIndex: 2, width: 44, height: 44, borderRadius: 999,
-            border: 'none', background: 'rgba(255,255,255,0.92)', cursor: 'pointer',
-            display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-          }}
-        >
-          <Icon name="x" size={18} color={dahila.ink900} />
-        </button>
-        {/* El alto lo pone el propio reproductor de Instagram (encabezado +
-            video vertical + pie); 640 px entra en un celular sin cortar el
-            video y deja lugar abajo para el botón de la prenda. */}
-        <iframe
-          src={reel.embedUrl}
-          title={`Reel de Instagram: ${reel.product.name}`}
-          allow="autoplay; encrypted-media; picture-in-picture"
-          allowFullScreen
-          style={{ width: '100%', height: 'min(640px, calc(100dvh - 150px))', border: 'none', display: 'block', background: dahila.cream100 }}
-        />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', borderTop: `1px solid ${dahila.border}` }}>
-          <div style={{ flex: 1, minWidth: 0, fontFamily: dahila.fontSans, lineHeight: 1.3 }}>
-            <div style={{ fontSize: 14, color: dahila.ink900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{reel.product.name}</div>
-            {reel.product.price > 0 && <div style={{ fontSize: 13, color: dahila.ink500 }}>{formatPrice(reel.product.price)}</div>}
-          </div>
+  // En <body>: la sección del inicio entra con una animación de `transform`, y
+  // ahí adentro un `position: fixed` queda encerrado en la franja en vez de
+  // cubrir la pantalla.
+  return createPortal(
+    <div role="presentation" className="reel-fondo" onClick={onClose}>
+      <div ref={boxRef} role="dialog" aria-modal="true" aria-label={`Video de ${reel.product.name}`} tabIndex={-1} className="reel-ventana" onClick={(e) => e.stopPropagation()}>
+        <div className="reel-barra">
+          <strong>{reel.product.name}</strong>
+          {reel.product.price > 0 && <span>{formatPrice(reel.product.price)}</span>}
+          <button type="button" onClick={onClose} aria-label="Cerrar el video"><Icon name="x" size={22} color="#fff" /></button>
+        </div>
+        {fallo ? (
+          <p className="reel-fallo">No se pudo cargar el video. Fijate la conexión y probá de nuevo.</p>
+        ) : (
+          <video ref={videoRef} src={reel.video} poster={reel.poster} controls playsInline loop preload="auto" onError={() => setFallo(true)} />
+        )}
+        <div className="reel-pie">
           {source === 'ficha' ? (
             // Ya está en la ficha: el botón la devuelve a elegir el talle.
-            <button type="button" onClick={onClose} style={{ ...ctaStyle, border: 'none', cursor: 'pointer' }}>
-              Volver a la ficha
-            </button>
+            <button type="button" className="reel-boton" onClick={onClose}>Volver a la prenda</button>
           ) : (
-            <Link
-              href={`/tienda/${reel.product.slug}`}
-              onClick={() => { track('reel_to_product', { product: reel.product.slug, source }); onClose() }}
-              style={ctaStyle}
-            >
-              Ver la prenda
-            </Link>
+            <Link href={`/tienda/${reel.product.slug}`} className="reel-boton" onClick={() => { track('reel_to_product', { product: reel.product.slug, source }); onClose() }}>Ver la prenda</Link>
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
-/** Fila de reels de la home: tarjetas verticales con la foto de la prenda. */
+/** Quien pidió menos movimiento o ahorra datos ve solo la portada. */
+const sinMuestra = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  || Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData)
+
+/** La fila del inicio. Corre una sola muestra a la vez: la que está al medio en
+ *  el celular, la que se apunta en la computadora. Todas juntas serían varios
+ *  videos bajando a la vez en el plan de datos de la clienta. */
 export function ReelsSection({ reels }: { reels: ReelCard[] }) {
   const [open, setOpen] = useState<ReelCard | null>(null)
+  const [activa, setActiva] = useState(-1)
+  const fila = useRef<HTMLUListElement>(null)
+
+  useEffect(() => {
+    const ul = fila.current
+    if (!ul || sinMuestra()) return
+    let aLaVista = false
+    const elegir = () => {
+      if (!aLaVista) return setActiva(-1)
+      const r = ul.getBoundingClientRect(), alFinal = ul.scrollLeft + ul.clientWidth >= ul.scrollWidth - 4
+      const items = [...ul.children].map((li) => li.getBoundingClientRect())
+      // La primera al arrancar, la última al llegar al final, y si no la más
+      // cercana al medio: con dos y media a la vista, las puntas nunca lo son.
+      if (ul.scrollLeft < 8) return setActiva(0)
+      if (alFinal) return setActiva(items.length - 1)
+      const medio = r.left + r.width / 2
+      let mejor = 0
+      items.forEach((it, i) => { if (Math.abs(it.left + it.width / 2 - medio) < Math.abs(items[mejor].left + items[mejor].width / 2 - medio)) mejor = i })
+      setActiva(mejor)
+    }
+    let espera = 0
+    const alCorrer = () => { window.clearTimeout(espera); espera = window.setTimeout(elegir, 140) }
+    const ob = new IntersectionObserver(([e]) => { aLaVista = e.isIntersecting; elegir() }, { threshold: 0.35 })
+    ob.observe(ul)
+    ul.addEventListener('scroll', alCorrer, { passive: true })
+    return () => { ob.disconnect(); ul.removeEventListener('scroll', alCorrer); window.clearTimeout(espera) }
+  }, [])
+
   if (reels.length === 0) return null
   return (
-    <section aria-labelledby="reels-titulo" className="home-section" style={{ maxWidth: 1280, margin: '88px auto 0', padding: '0 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 24, paddingBottom: 12, borderBottom: `1px solid ${dahila.border}` }}>
-        <h2 id="reels-titulo" style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 22, letterSpacing: '0.08em', textTransform: 'uppercase', color: dahila.ink900, margin: 0 }}>
-          Mirala puesta
-        </h2>
-        <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500 }}>Reels de Instagram</span>
-      </div>
-      <div className="reels-rail" style={{ display: 'grid', gridAutoFlow: 'column', gridAutoColumns: 'minmax(0, 200px)', gap: 14, overflowX: 'auto', scrollSnapType: 'x mandatory', paddingBottom: 8 }}>
-        {reels.map((r) => (
-          <div key={r.url} style={{ scrollSnapAlign: 'start', display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+    <section aria-labelledby="reels-titulo" className="reels sim-ancho">
+      <h2 id="reels-titulo">Mirala puesta</h2>
+      <ul ref={fila} className="reels-fila">
+        {reels.map((r, i) => (
+          <li key={r.video} onMouseEnter={() => { if (!sinMuestra()) setActiva(i) }}>
             <button
               type="button"
+              className="reels-tarjeta"
               onClick={() => { track('reel_open', { product: r.product.slug, source: 'home' }); setOpen(r) }}
-              aria-label={`Ver el reel de ${r.product.name}`}
-              style={{ position: 'relative', aspectRatio: '9 / 16', width: '100%', border: 'none', padding: 0, borderRadius: 12, overflow: 'hidden', cursor: 'pointer', background: dahila.cream100 }}
+              aria-label={`Ver el video de ${r.product.name}, con sonido`}
             >
-              {r.product.photo && (
-                <ImagenConRespaldo
-                  slug={r.product.slug}
-                  src={r.product.photo}
-                  alt=""
-                  fill
-                  // Mismos tamaños y calidad que ProductCard: reusa las
-                  // versiones de la foto que ya están en caché.
-                  quality={82}
-                  sizes="(max-width: 480px) 50vw, (max-width: 720px) 50vw, (max-width: 1280px) 25vw, 280px"
-                  placeholder="blur"
-                  blurDataURL={BLUR_DATA_URL}
-                  style={{ objectFit: 'cover' }}
-                />
-              )}
-              <span aria-hidden style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(31,26,27,0) 55%, rgba(31,26,27,0.55) 100%)' }} />
-              <span aria-hidden style={{
-                position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
-                width: 52, height: 52, borderRadius: 999, background: 'rgba(255,255,255,0.92)',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-              }}>
-                <Icon name="play" weight="fill" size={22} color={dahila.ink900} />
-              </span>
-              {r.caption && (
-                <span style={{ position: 'absolute', left: 10, right: 10, bottom: 10, textAlign: 'left', fontFamily: dahila.fontSans, fontSize: 12, lineHeight: 1.35, color: '#fff' }}>
-                  {r.caption}
-                </span>
-              )}
+              <Foto src={r.poster} alt="" fill quality={82} sizes="(max-width: 720px) 62vw, 280px" placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover' }} />
+              {activa === i && !open && <Muestra src={r.video} />}
+              <span className="reels-play" aria-hidden><Icon name="play" weight="fill" size={18} color="#1F1A1B" /></span>
+              {r.caption && <span className="reels-frase">{r.caption}</span>}
             </button>
-            <Link href={`/tienda/${r.product.slug}`} onClick={() => track('reel_to_product', { product: r.product.slug, source: 'home_tarjeta' })} style={{ textDecoration: 'none', fontFamily: dahila.fontSans, lineHeight: 1.3, minHeight: 44, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              <span style={{ fontSize: 13, color: dahila.ink900 }}>{r.product.name}</span>
-              {r.product.price > 0 && <span style={{ fontSize: 12, color: dahila.ink500 }}>{formatPrice(r.product.price)}</span>}
-            </Link>
-          </div>
+            <p><strong>{r.product.name}</strong>{r.product.price > 0 && formatPrice(r.product.price)}</p>
+            <Link href={`/tienda/${r.product.slug}`} className="reels-ir" aria-label={`Ver la prenda: ${r.product.name}`} onClick={() => track('reel_to_product', { product: r.product.slug, source: 'home_tarjeta' })}>Ver la prenda</Link>
+          </li>
         ))}
-      </div>
+      </ul>
       <ReelPlayer reel={open} onClose={() => setOpen(null)} source="home" />
     </section>
   )
 }
 
-/** En la ficha: link "Mirala en movimiento" que abre el reel de esa prenda. */
+/** La muestra muda. Recién se ve cuando ya está andando: hasta ahí, la portada. */
+function Muestra({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const [anda, setAnda] = useState(false)
+  useEffect(() => {
+    const v = ref.current
+    if (!v) return
+    // React no escribe el atributo `muted`, y sin él el iPhone no la arranca.
+    v.muted = true
+    v.src = src
+    v.play()?.catch(() => {})
+    // Al sacarla, se corta la descarga.
+    return () => { v.removeAttribute('src'); v.load() }
+  }, [src])
+  return <video ref={ref} muted loop playsInline preload="auto" aria-hidden tabIndex={-1} data-anda={anda || undefined} onPlaying={() => setAnda(true)} />
+}
+
+/** En la ficha: "Mirala en movimiento" abre el video de esa prenda. */
 export function ReelLink({ reel }: { reel: ReelCard }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button
-        type="button"
-        onClick={() => { track('reel_open', { product: reel.product.slug, source: 'ficha' }); setOpen(true) }}
-        style={{
-          display: 'inline-flex', alignItems: 'center', gap: 8, alignSelf: 'flex-start', minHeight: 44,
-          padding: '0 14px', borderRadius: 999, cursor: 'pointer',
-          border: `1px solid ${dahila.borderStrong}`, background: '#fff',
-          fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink900,
-        }}
-      >
-        <Icon name="play-circle" size={18} color={dahila.wine600} /> Mirala en movimiento
+      <button type="button" className="reel-link" onClick={() => { track('reel_open', { product: reel.product.slug, source: 'ficha' }); setOpen(true) }}>
+        <span><Foto src={reel.poster} alt="" fill quality={82} sizes="44px" style={{ objectFit: 'cover' }} /></span>
+        <Icon name="play" weight="fill" size={14} color="#1F1A1B" />Mirala en movimiento
       </button>
       <ReelPlayer reel={open ? reel : null} onClose={() => setOpen(false)} source="ficha" />
     </>

@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation'
 import { fotoLocal } from '@/lib/media'
 import { dahila } from '@/components/ui/tokens'
 import { FIBERS, FIBER_INFO, GROSORES, esFavorita, getYarns, grosorDe, temporadaDe, type Fiber, type Yarn, type YarnColor } from '@/lib/lanas'
+import { getCatalog } from '@/lib/catalog'
+import { LANA_DESTACADA_KEY, destacadaDe } from '@/lib/lana-destacada'
 import { OG_BASE } from '@/lib/og'
 import { SITE_URL } from '@/lib/env'
 import { jsonLdScript } from '@/lib/json-ld'
@@ -88,8 +90,10 @@ const celda: React.CSSProperties = { padding: '10px 10px 10px 0', borderBottom: 
 const PRIMEROS = 12
 
 export default async function LanasPage() {
-  const yarns = await getYarns({ strict: true })
+  const [yarns, { settings }] = await Promise.all([getYarns({ strict: true }), getCatalog()])
   if (yarns.length === 0) notFound()
+
+  const destacada = destacadaDe(settings[LANA_DESTACADA_KEY], yarns)
 
   const porFibra = FIBERS
     .map((f) => ({ fiber: f, lista: yarns.filter((y) => y.fiber === f) }))
@@ -137,6 +141,27 @@ export default async function LanasPage() {
           fontWeight: 500, letterSpacing: '0.06em', textTransform: 'uppercase',
         }}>Armar mi encargo</Link>
       </header>
+
+      {/* La que Anush promociona estos días (/admin/lanas): una sola, arriba. */}
+      {destacada && (
+        <section className={s.destacada} aria-labelledby="lana-destacada">
+          {destacada.lana.image_url && (
+            <div className={s.destacadaFoto}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- ya achicada en public/lanas */}
+              <img src={fotoLocal(destacada.lana.image_url)} alt={`Lana ${destacada.lana.name}`} width={340} height={340} decoding="async" />
+            </div>
+          )}
+          <div className={s.destacadaTexto}>
+            <p className={s.rotulo}>La que recomiendo estos días</p>
+            <h2 id="lana-destacada" className={s.nombre}>{destacada.lana.name}</h2>
+            <p className={s.texto}>{destacada.frase || destacada.lana.about || FIBER_INFO[destacada.lana.fiber].corto}</p>
+            <div className={s.destacadaLinks}>
+              <Link href={`/encargo?lana=${encodeURIComponent(destacada.lana.id)}#armar`} className={s.encargar}>Encargar con esta lana →</Link>
+              <a href={`#lana-${destacada.lana.id}`} className={s.encargar}>Ver sus colores</a>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* La guía queda plegada: el HTML la trae entera (Google y las IA la
           leen igual), pero la clienta llega directo a elegir. */}

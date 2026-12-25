@@ -128,7 +128,7 @@ export default function ColoresAdminPage() {
       const { error: err } = await supabase.from('colors').update({ image_url: url }).eq('id', col.id)
       if (err) {
         throw new Error(/image_url/.test(err.message)
-          ? 'Falta correr database/fotos-clientas-y-lanas-2026-10.sql en Supabase para guardar fotos de lanas.'
+          ? 'Las fotos de colores todavía no se pueden guardar. Avisale a SIAR.'
           : err.message)
       }
       setColors((prev) => prev.map((c) => (c.id === col.id ? { ...c, image_url: url } : c)))
@@ -196,7 +196,7 @@ export default function ColoresAdminPage() {
       <div className="admin-page-header">
         <div>
           <h2>Colores</h2>
-          <p>La paleta de lanas disponibles. Los colores que marques en cada producto se muestran como opciones en su ficha. Con una foto de cerca del ovillo, la clienta ve el color real al tocarlo.</p>
+          <p>Los que marques en cada producto se eligen en su ficha. Con una foto del ovillo, la clienta ve el color real.</p>
         </div>
       </div>
 
@@ -231,7 +231,7 @@ export default function ColoresAdminPage() {
             </div>
             
             <div className="admin-field">
-              <label>Color (Selector Hex)</label>
+              <label>Color</label>
               <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                 <input 
                   type="color" 
@@ -283,7 +283,7 @@ export default function ColoresAdminPage() {
                   <tr>
                     <th>Orden</th>
                     <th>Color</th>
-                    <th>Hex</th>
+                    <th>Código</th>
                     <th>Foto de la lana</th>
                     <th style={{ textAlign: 'right' }}>Acciones</th>
                   </tr>

@@ -9,18 +9,21 @@ import { slugify } from '@/lib/media'
 import { DEFAULT_CARE_INSTRUCTIONS } from '@/lib/types'
 import type { Category, Discount, Product } from '@/lib/types'
 import { panelDesde, filasDe, vistaDe, NUMEROS, type Costo, type Crudo, type Fila, type Vista } from '@/lib/asistente/panel'
+import type { Consejo } from '@/lib/asistente/consejo'
+import type { Resumen } from '@/lib/asistente/resumen'
+import { paraHacerAMano, type AMano } from '@/lib/asistente/a-mano'
 import { contestarAnush, type Caso, type Ficha, type Guia, type Mensaje, type MensajeListo, type Revision } from '@/lib/asistente/cerebro'
 
 // El ayudante de Anush. Cada acción vuelve a pedir que sea administradora: una
 // server action se puede llamar sin pasar por la página. La base lo exige otra
-// vez (is_admin() en database/asistente-panel-2026-12.sql).
+// vez (is_admin() en database/ayudante-de-anush-2026-12.sql).
 export type Res<T> = { ok: true; data: T } | { ok: false; error: string }
 export type Propuesta = { titulo: string; filas: Fila[]; vista: Vista[]; avisos: string[] }
-export type Vuelta = { respuesta: string; ficha: Ficha | null; revisar: Revision | null; propuesta: Propuesta | null; negados: string[]; guia: Guia | null; pedidos: { titulo: string; casos: Caso[] } | null; mensaje: (Omit<MensajeListo, 'tel' | 'mail'> & { link: string | null; via: string }) | null; siar: { titulo: string; detalle: string } | null }
+export type Vuelta = { respuesta: string; ficha: Ficha | null; revisar: Revision | null; propuesta: Propuesta | null; negados: string[]; guia: Guia | null; pedidos: { titulo: string; casos: Caso[] } | null; mensaje: (Omit<MensajeListo, 'tel' | 'mail'> & { link: string | null; via: string }) | null; siar: { titulo: string; detalle: string } | null; consejo: Consejo[]; resumen: Resumen | null; aMano: AMano | null }
 export type Hecho = { id: number; titulo: string; hecho_en: string; vuelto_en: string | null }
 
 const NO = { ok: false as const, error: 'No autorizado. Entrá de nuevo al panel.' }
-const FALTA_SQL = 'Falta correr database/asistente-panel-2026-12.sql en Supabase.'
+const FALTA_SQL = 'Desde acá no se puede guardar. Hacelo en su pantalla.'
 
 async function admin() {
   if (!ayudantePrendido()) return null
@@ -47,13 +50,14 @@ async function leer(supabase: Awaited<ReturnType<typeof createClient>>): Promise
     supabase.from('site_settings').select('key, value'),
     supabase.from('product_costs').select('*'),
   ])
-  if (p.error || c.error || d.error || s.error || k.error) throw new Error('No pude leer la tienda. Probá de nuevo.')
+  // Los descuentos y los costos pueden no existir todavía: sin ellos contesta igual, con menos.
+  if (p.error || c.error || s.error) throw new Error('No pude leer la tienda. Probá de nuevo.')
   const [collections, colors, yarns, testimonials, weavers, encargos, pedidos] = (await Promise.all([
     supabase.from('collections').select('*'), supabase.from('colors').select('*').order('sort_order'), supabase.from('yarns').select('*'), supabase.from('testimonials').select('*'), supabase.from('weaver_applications').select('*'),
     supabase.from('custom_orders').select('*').order('created_at', { ascending: false }).limit(300), supabase.from('orders').select('*').gte('created_at', desde).order('created_at', { ascending: false }).limit(300),
   ])).map((r) => r.data ?? [])
   return {
-    products: p.data as Product[], categories: c.data as Category[], discounts: d.data as Discount[], costos: k.data as Costo[],
+    products: p.data as Product[], categories: c.data as Category[], discounts: (d.data ?? []) as Discount[], costos: (k.data ?? []) as Costo[],
     settings: Object.fromEntries((s.data as { key: string; value: string | null }[]).map((x) => [x.key, x.value])),
     collections, colors, yarns, testimonials, weavers, encargos, pedidos,
   }
@@ -72,17 +76,21 @@ export async function hablar(charla: Mensaje[], o: { foto?: string; ruta?: strin
     .filter((m) => m && typeof m.t === 'string' && (m.de === 'ella' || m.de === 'ia')).map((m) => ({ de: m.de, t: m.t.slice(0, 1500) }))
   if (M.at(-1)?.de !== 'ella') return { ok: false, error: 'Escribime qué necesitás.' }
   try {
-    const crudo = await leer(a.supabase), E = panelDesde(crudo)
+    const [crudo, guarda] = await Promise.all([leer(a.supabase), a.supabase.from('asistente_cambios').select('id').limit(1)]), E = panelDesde(crudo)
+    // Sin el SQL del ayudante no hay dónde guardar ni cómo volver atrás: contesta y prepara, sin tocar nada.
+    const soloLee = !!guarda.error
     if (hayTope()) return { ok: false, error: 'Llegamos al tope de gasto de hoy. Mañana vuelve a contestar.' }
-    const r = await contestarAnush(E, crudo, M, { clave, modelo: modeloDelSitio(), gasto: anotarGasto }, { foto, ruta })
+    const r = await contestarAnush(E, crudo, M, { clave, modelo: modeloDelSitio(), gasto: anotarGasto }, { foto, ruta, soloLee })
     const filas = [...(r.E ? filasDe(crudo, E, r.E) : []), ...r.mesa.filas]
     const general = Math.max(0, ...crudo.discounts.filter((d) => d.active).map((d) => d.percent || 0))
     const avisos = [...r.avisos, ...(general && filas.some((f) => /price|discount/.test(f.campo)) ? [`Hoy hay un descuento general de ${general}% prendido. En la tienda se aplica el más alto de los dos.`] : [])]
+    const vista = [...(r.E ? vistaDe(E, r.E) : []), ...r.mesa.vista]
     // El teléfono y el mail no pasan por la IA: el programa arma el link con lo que hay en la base.
     const m = r.mensaje, wa = m?.tel ? linkWhatsApp(m.tel, m.texto) : null
     const mensaje = m && { codigo: m.codigo, donde: m.donde, nombre: m.nombre, texto: m.texto, avisos: m.avisos, link: wa ? wa.split('?')[0] : m.mail ? `mailto:${m.mail}` : null, via: wa ? 'WhatsApp' : m.mail ? 'mail' : '' }
-    return { ok: true, data: { respuesta: r.respuesta, ficha: r.ficha, revisar: r.revisar, negados: r.negados, guia: r.guia, pedidos: r.pedidos, mensaje, siar: r.siar,
-      propuesta: filas.length ? { titulo: r.titulo, filas, vista: [...(r.E ? vistaDe(E, r.E) : []), ...r.mesa.vista], avisos } : null, } }
+    return { ok: true, data: { respuesta: r.respuesta, ficha: r.ficha, revisar: r.revisar, negados: r.negados, guia: r.guia, pedidos: r.pedidos, mensaje, siar: r.siar, consejo: r.consejo, resumen: r.resumen,
+      aMano: filas.length && soloLee ? paraHacerAMano(crudo.products, filas, vista, avisos) : null,
+      propuesta: filas.length && !soloLee ? { titulo: r.titulo, filas, vista, avisos } : null } }
   } catch (e) {
     console.error('ayudante', e instanceof Error ? e.message : 'error')
     return { ok: false, error: 'No pude contestar. Probá de nuevo en un rato.' }

@@ -168,13 +168,7 @@ export function proponer(D, c, { dichos = numerosDichos(''), foto = false, hoy =
   }
   if (c.tipo === 'crear') {
     const d = c.datos && typeof c.datos === 'object' ? c.datos : {}
-    if (c.donde === 'reel') {
-      const u = pegado(d.link, o.dichos.texto), p = parecidos(D.products ?? [], d.prenda ?? '', (r) => r.name).filter((r) => r.status === 'active'); let l; try { l = JSON.parse(S.reels || '[]') } catch { l = [] }
-      if (!u || !/^(https?:\/\/)?(www\.)?instagram\.com\/([\w.]+\/)?(reels?|p|tv)\/[\w-]{5,}/i.test(u)) return no('Pegame el link del reel, tal cual lo copiás de Instagram.')
-      if (p.length !== 1) return no('¿Qué prenda aparece en el reel?'); if (l.length >= 8) return no('Ya hay 8 reels, que es el tope. Sacá uno en Reels y te lo sumo.')
-      const f = d.frase ? largo(d.frase, 90) : null, n = [{ url: /^http/i.test(u) ? u : 'https://' + u, product: p[0].slug, ...(f ? { caption: f } : {}) }, ...l]
-      return si('Reel nuevo', [FILA('site_settings', 'reels', 'value', Object.hasOwn(S, 'reels') ? S.reels : null, JSON.stringify(n))], [{ que: 'Reels en la web', antes: `${l.length}`, despues: `${n.length}, primero el de ${p[0].name}${f ? `: ${f}` : ''}` }])
-    }
+    if (c.donde === 'reel' || c.donde === 'video') return no('Los videos se suben desde Videos, en el menú: ahí elegís el archivo, la portada y la prenda. El link de Instagram ya no se usa.')
     if (c.donde === 'talle') {
       const p = parecidos(D.products ?? [], d.prenda ?? c.cual ?? '', (r) => r.name), n = largo(d.nombre, 20); if (p.length !== 1) return no('¿De qué prenda es el talle?'); if (!n) return no('¿Cómo se llama el talle?')
       if ((p[0].sizes ?? []).some((x) => llano(x.size) === llano(n))) return no(`${p[0].name} ya tiene el talle ${n}.`)
@@ -204,7 +198,7 @@ export function proponer(D, c, { dichos = numerosDichos(''), foto = false, hoy =
       return si(`${x.name}: ${llano(c.valor)}`, cols.map((k, i) => FILA('collections', x.id, k, x[k], e[i])).filter((f) => f.antes !== f.despues), [{ que: `${x.name}: estado`, antes: hoyE, despues: llano(c.valor) }])
     }
     const [col, regla] = F
-    if (['precio_uyu', 'cobrado_uyu'].includes(col) && !(col in x)) return no('Tu panel todavía no guarda eso. SIAR tiene el cambio preparado aparte: falta sumarlo.')
+    if (['precio_uyu', 'cobrado_uyu'].includes(col) && !(col in x)) return no('El panel no guarda la plata de cada encargo. Podés anotarla en las notas internas.')
     const v = valor(D, regla, c.valor, o, hoy); if (v.no) return no(v.no)
     const k = L.costo ? (D.costos ?? []).find((y) => y.product_id === x.id) : null, antes = L.costo ? k?.[col] ?? null : x[col]
     if (String(antes ?? '') === String(v.v ?? '') || (regla.tipo === 'numero' && antes != null && Number(antes) === Number(v.v))) return no(`${quien}, ${regla.n}: ya está así.`)
@@ -250,7 +244,7 @@ export function mensajePara(casos, m, dichos) {
 }
 
 /* ---------- cómo se hace en el panel ---------- */
-const PANTALLAS = [[/^\/admin\/productos\/nuevo/, 'Nuevo producto'], [/^\/admin\/productos\/./, 'la ficha de una prenda, en Productos'], [/^\/admin\/productos/, 'Productos'], [/^\/admin\/encargos/, 'Encargos'], [/^\/admin\/pedidos/, 'Pedidos'], [/^\/admin\/produccion/, 'Producción'], [/^\/admin\/tejedoras/, 'Tejedoras'], [/^\/admin\/carritos/, 'Carritos'], [/^\/admin\/colecciones/, 'Colecciones'], [/^\/admin\/categorias/, 'Categorías'], [/^\/admin\/colores/, 'Colores'], [/^\/admin\/lanas/, 'Lanas'], [/^\/admin\/descuentos/, 'Descuentos'], [/^\/admin\/cupones/, 'Cupones'], [/^\/admin\/suscriptores/, 'Lista VIP'], [/^\/admin\/testimonios/, 'Testimonios'], [/^\/admin\/reels/, 'Reels'], [/^\/admin\/blog/, 'Blog'], [/^\/admin\/configuracion/, 'Configuración'], [/^\/admin\/estrategia/, 'Estrategia'], [/^\/admin\/asistente/, 'Tu ayudante'], [/^\/admin\/?$/, 'Inicio']]
+const PANTALLAS = [[/^\/admin\/productos\/nuevo/, 'Nuevo producto'], [/^\/admin\/productos\/./, 'la ficha de una prenda, en Productos'], [/^\/admin\/productos/, 'Productos'], [/^\/admin\/encargos/, 'Encargos'], [/^\/admin\/pedidos/, 'Pedidos'], [/^\/admin\/produccion/, 'Producción'], [/^\/admin\/tejedoras/, 'Tejedoras'], [/^\/admin\/carritos/, 'Carritos'], [/^\/admin\/colecciones/, 'Colecciones'], [/^\/admin\/categorias/, 'Categorías'], [/^\/admin\/colores/, 'Colores'], [/^\/admin\/lanas/, 'Lanas'], [/^\/admin\/descuentos/, 'Descuentos'], [/^\/admin\/cupones/, 'Cupones'], [/^\/admin\/suscriptores/, 'Lista VIP'], [/^\/admin\/testimonios/, 'Testimonios'], [/^\/admin\/reels/, 'Videos'], [/^\/admin\/blog/, 'Blog'], [/^\/admin\/configuracion/, 'Configuración'], [/^\/admin\/estrategia/, 'Estrategia'], [/^\/admin\/asistente/, 'Tu ayudante'], [/^\/admin\/?$/, 'Inicio']]
 export const pantallaDe = (ruta) => PANTALLAS.find(([re]) => re.test(ruta ?? ''))?.[1] ?? ''
 const COMUNES = new Set('como hago para poner cambiar una uno los las del que con quiero puedo donde esta algo todo mas pero por favor ayuda'.split(' '))
 /** Las instrucciones que más se parecen a lo que pregunta, con un empujón para la pantalla donde está. */
@@ -261,14 +255,14 @@ export function guiaPara(M, ruta = '', cuantas = 3) {
 
 /* ---------- lo que se le suma a la hoja de la IA ---------- */
 const valorHoy = (S, k) => { const v = S[k], [, tipo, extra] = AJUSTES[k]; return tipo === 'si_no' ? ((extra === 'true' ? v === 'true' : v !== 'false') ? 'prendido' : 'apagado') : tipo === 'foto' ? (v ? 'tiene foto' : 'sin foto') : v ? corta(String(v).replace(/\s+/g, ' '), 90) : '(vacío)' }
-export const hojaMesa = (D) => `
+export const hojaMesa = (D, soloLee = false) => `
 
 EL RESTO DEL PANEL. Además de lo de arriba, en "cambios" podés usar:
 {"tipo":"ajuste","clave":"home_banner_title","valor":"..."} con las claves de abajo. Según la clave, el valor es texto, true o false, un número, una fecha "2027-01-15" (o "2027-01-15 19:00" si lleva hora), o el nombre de una prenda o colección. "" lo deja vacío.
 {"tipo":"foto","donde":"prenda|portada|banner|drop|sobre|anush|taller1|taller2|taller3","cual":"poncho","principal":false} solo si mandó una foto y pidió ponerla ahí.
 {"tipo":"dato","donde":"...","cual":"cómo se llama o su código","campo":"...","valor":...} donde y campos:
 ${Object.entries(LUGARES).map(([k, L]) => `- ${k}: ${Object.entries(L.campos).map(([c, [, r]]) => c + (r.tipo === 'opcion' ? ` (${Object.keys(r.op).join(' | ')})` : r.tipo === 'coleccion' ? ` (${Object.keys(COLECCION).join(' | ')})` : r.tipo === 'si_no' || r.tipo === 'archivo' ? ' (true | false)' : r.tipo === 'color' ? ' ("#RRGGBB")' : '')).join(', ')}`).join('\n')}
-{"tipo":"crear","donde":"resena|coleccion|color|descuento|talle|reel","datos":{...}} resena: texto (las palabras de la clienta, tal cual), nombre, lugar, prenda. coleccion: nombre, relato. color: nombre, color. descuento (para toda la tienda o una categoría): nombre, porcentaje, categoria. talle: prenda, nombre, precio. reel: link, prenda, frase.
+{"tipo":"crear","donde":"resena|coleccion|color|descuento|talle|reel","datos":{...}} resena: texto (las palabras de la clienta, tal cual), nombre, lugar, prenda. coleccion: nombre, relato. color: nombre, color. descuento (para toda la tienda o una categoría): nombre, porcentaje, categoria. talle: prenda, nombre, precio. reel: vacío (los videos se suben a mano en Videos; no pidas el link).
 - Un talle se nombra con la prenda: "cual":"Poncho M".
 
 CLAVES DE AJUSTES (clave: dónde está = cómo está hoy)
@@ -281,10 +275,11 @@ QUÉ MÁS PODÉS DEVOLVER en el JSON, además de lo de arriba:
 - "pedidos": {"ver":"atrasados|nuevos|tejer|cobrar|todo"} cuando pregunta por sus pedidos o encargos. El programa muestra la lista: vos decí en una frase qué es lo más urgente.
 - "mensaje": {"para":"código","texto":"..."} cuando hay que escribirle a una clienta. Lo escribís en primera persona, como Anush: cercano, de vos, corto, sin guiones largos y casi sin emojis. Usá {nombre}, {codigo}, {total}, {falta} y {seguimiento}: los pone el programa. No prometas fecha, precio ni regalos que Anush no te haya dicho. Lo manda ella: nunca digas que ya se mandó.
 - "para_siar": {"titulo":"...","detalle":"..."} cuando pide algo que el panel no tiene (diseño, colores o letras de toda la web, una página o función nueva, algo que no anda). Explicáselo a SIAR con claridad: qué quiere, dónde y para qué, solo con lo que ella dijo.
+- "decidir": {"que":"precio|destacar|descuento|encargo","cual":"poncho"} cuando duda si le conviene subir un precio, poner una prenda primera, hacerle un descuento o tomar un encargo. cual es el código de la prenda o del encargo; si pregunta en general ("¿cuál destaco?"), mandá null y el programa elige tres. El programa le muestra el por qué sí y el por qué no con sus números: vos contestá en una frase, sin repetir motivos ni inventar otros. Con esto no mandes "cambios": primero decide ella.
+- "resumen": "ventas_30|ventas_mes|ventas_mes_pasado|stock|agotadas" cuando pregunta cuánto vendió, qué se vendió más, qué tiene ya tejido para entregar o qué está agotado. El programa muestra los números: vos contestá en una frase, sin números.
 - Cambiar el estado de un encargo o pedido desde acá NO le manda ningún mail a la clienta. "cobrado" es el total que lleva pagado, no el último pago. Si dice que tiene pocos lugares de encargos, poné el total y 0 en los tomados.
 - Los nombres exactos valen: "el poncho" es Poncho, no Poncho Été.
-- Cuánto vendió en el mes no lo ves: está arriba de todo en Pedidos.
-- Si con una frase suya alcanza para hacer el cambio, proponelo en vez de mandarla a la pantalla. Si pregunta cómo se hace, mandale la guía y ofrecé hacerlo vos.
+${soloLee ? '- Si pide un cambio, mandá en "cambios" cómo tiene que quedar: el programa le da el texto para copiar y el botón de la pantalla. Si pregunta cómo se hace, mandale la guía. No ofrezcas hacerlo vos.\n- Si pide que le escribas algo (una descripción, un título, el relato de una colección), escribilo y mandalo en "cambios".' : '- Si con una frase suya alcanza para hacer el cambio, proponelo en vez de mandarla a la pantalla. Si pregunta cómo se hace, mandale la guía y ofrecé hacerlo vos.'}
 - Borrar cosas, cobrar, cupones, cuentas y contraseñas no son tuyos: decíselo y, si hay guía, mandásela.
 - Escribe apurada y con errores: "presio", "ensima", "sacame", "q". Entendé qué quiere decir. Si dudás entre dos cosas, preguntá una sola.
 

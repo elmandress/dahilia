@@ -2,6 +2,8 @@ import * as N from './nucleo.mjs'
 import { costo } from './modelos'
 import * as P from './mesa.mjs'
 import { corregir } from './faltas.mjs'
+import { consejos } from './consejo'
+import { resumir } from './resumen'
 import type { Fila, Tienda, Vista } from './panel'
 
 // Una consulta de una clienta, de punta a punta: textos fijos → Claude → control
@@ -87,22 +89,25 @@ export type Guia = { id: string; q: string; link: string; boton: string; pasos: 
 export type Caso = { codigo: string; donde: 'encargo' | 'pedido'; nombre: string; que: string; estado: string; dias: number; alertas: string[]; total: number | null; debe: number | null }
 export type MensajeListo = { codigo: string; donde: string; nombre: string; texto: string; tel: string | null; mail: string | null; avisos: string[] }
 type CasoEntero = Caso & { nuevo: boolean; tejer: boolean }
-type Salida = { cambios?: unknown; guia?: unknown; pedidos?: { ver?: unknown } | null; mensaje?: unknown; para_siar?: { titulo?: unknown; detalle?: unknown } | null }
+type Salida = { cambios?: unknown; guia?: unknown; pedidos?: { ver?: unknown } | null; mensaje?: unknown; para_siar?: { titulo?: unknown; detalle?: unknown } | null; decidir?: unknown; resumen?: unknown }
 
 /** No escribe nada en la base: devuelve lo que propone, ya revisado por el programa. */
-export async function contestarAnush(E: Tienda, D: object, M: Mensaje[], o: Opciones, { foto, ruta = '' }: { foto?: string; ruta?: string } = {}) {
+export async function contestarAnush(E: Tienda, D: object, M: Mensaje[], o: Opciones, { foto, ruta = '', soloLee = false }: { foto?: string; ruta?: string; /** No puede guardar: lo que propone va para copiar. */ soloLee?: boolean } = {}) {
   const casos = P.casosDe(D) as unknown as CasoEntero[], suyo = M.filter((m) => m.de === 'ella').map((m) => m.t).join(' . ')
-  const j = ((await claude(N.instruccionesAnush(E, !!foto, P.hojaMesa(D)), N.charla(M, 'Anush') + P.contextoMesa(D, M, { ruta, casos: casos as never[] }) + (foto ? '\nMandó una foto.' : ''), o, foto)) ?? null) as Salida | null
+  const j = ((await claude(N.instruccionesAnush(E, !!foto, P.hojaMesa(D, soloLee), soloLee), N.charla(M, 'Anush') + P.contextoMesa(D, M, { ruta, casos: casos as never[] }) + (foto ? '\nMandó una foto.' : ''), o, foto)) ?? null) as Salida | null
   const l = (Array.isArray(j?.cambios) ? j.cambios : []) as object[], dichos = N.numerosDichos(suyo)
   const mesa = P.proponerTodos(D, l.filter(P.esDeMesa), { dichos, foto: !!foto })
   const guia = ((P.GUIA as Guia[]).find((g) => g.id === j?.guia) ?? null) as Guia | null
-  const grupo = j?.pedidos && Object.hasOwn(P.GRUPOS, String(j.pedidos.ver)) ? (P.GRUPOS as unknown as Record<string, [string, (c: CasoEntero) => boolean]>)[String(j.pedidos.ver)] : null
+  const sinCobros = !casos.some((c) => c.debe != null)
+  const grupo = j?.pedidos && !(j.pedidos.ver === 'cobrar' && sinCobros) && Object.hasOwn(P.GRUPOS, String(j.pedidos.ver)) ? (P.GRUPOS as unknown as Record<string, [string, (c: CasoEntero) => boolean]>)[String(j.pedidos.ver)] : null
   const pedidos = grupo ? { titulo: grupo[0], casos: casos.filter(grupo[1]).map(({ codigo, donde, nombre, que, estado, dias, alertas, total, debe }): Caso => ({ codigo, donde, nombre, que, estado, dias, alertas, total, debe })) } : null
   const mensaje = P.mensajePara(casos, j?.mensaje, dichos) as MensajeListo | null
   const s = j?.para_siar, siar = typeof s?.titulo === 'string' && typeof s.detalle === 'string' && s.titulo.trim() && s.detalle.trim() ? { titulo: s.titulo.trim().slice(0, 120), detalle: s.detalle.trim().slice(0, 1500) } : null
+  const consejo = consejos(D as Parameters<typeof consejos>[0], j?.decidir)
+  const resumen = resumir(D as Parameters<typeof resumir>[0], j?.resumen)
   const permitidos = new Set(casos.flatMap((c) => [c.dias, c.total, c.debe]).filter((x) => x != null))
-  const otros = pedidos ? (pedidos.casos.length ? 'Esto es lo que hay.' : 'No hay nada en esa lista.') : mensaje ? 'Te lo dejé escrito. Miralo y mandalo vos.' : guia ? 'Se hace así.' : siar ? 'Eso no está en el panel. Se lo dejo escrito a SIAR.' : mesa.negados[0]
-  const r = N.revisarAnush(j && { ...j, cambios: l.filter((c) => !P.esDeMesa(c)) }, E, M, { otros, cambia: mesa.filas.length > 0, permitidos, informa: !!(pedidos || mensaje || guia) })
+  const otros = j?.pedidos?.ver === 'cobrar' && sinCobros ? 'El panel no guarda quién te pagó. Los vendidos están en Pedidos.' : resumen ? 'Estos son los números.' : consejo.length ? 'Esto es lo que da la cuenta. Decidís vos.' : pedidos ? (pedidos.casos.length ? 'Esto es lo que hay.' : 'No hay nada en esa lista.') : mensaje ? 'Te lo dejé escrito. Miralo y mandalo vos.' : guia ? 'Se hace así.' : siar ? soloLee ? 'Eso no está en el panel. Te lo dejo escrito para SIAR.' : 'Eso no está en el panel. Se lo dejo escrito a SIAR.' : mesa.negados[0]
+  const r = N.revisarAnush(j && { ...j, cambios: l.filter((c) => !P.esDeMesa(c)) }, E, M, { otros, cambia: mesa.filas.length > 0, permitidos, soloLee, informa: !!(resumen || pedidos || mensaje || guia || consejo.length) })
   const c = r.cambios as { E: Tienda; hechos: { titulo: string; avisos: string[] }[] } | null
   const p = r.revisar && E.prods.find((x) => x.s === r.revisar!.s)
   return {
@@ -114,6 +119,6 @@ export async function contestarAnush(E: Tienda, D: object, M: Mensaje[], o: Opci
     mesa: { filas: mesa.filas as Fila[], vista: mesa.vista as Vista[] },
     titulo: [...(c?.hechos ?? []).map((h) => h.titulo), ...mesa.titulos].join('; '),
     avisos: [...new Set([...(c?.hechos ?? []).flatMap((h) => h.avisos), ...mesa.avisos])],
-    guia, pedidos, mensaje, siar,
+    guia, pedidos, mensaje, siar, consejo, resumen,
   }
 }

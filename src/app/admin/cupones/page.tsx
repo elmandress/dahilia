@@ -260,10 +260,9 @@ export default function AdminCuponesPage() {
 
       {tableMissing ? (
         <div className="admin-card">
-          <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Falta un paso de configuración</h3>
+          <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Falta un paso</h3>
           <p style={{ color: '#4A4143', fontSize: '0.9rem', lineHeight: 1.6 }}>
-            La tabla de cupones todavía no existe. Ejecutá <code>database/schema-cupones.sql</code> en el
-            SQL Editor de Supabase (1 minuto) y recargá esta página.
+            Los cupones todavía no se guardan. Avisale a SIAR.
           </p>
         </div>
       ) : (
@@ -477,7 +476,7 @@ export default function AdminCuponesPage() {
           {coupons.length === 0 && !draft ? (
             <div className="admin-empty">
               <p>
-                Todavía no hay cupones. Creá el primero — por ejemplo, uno de bienvenida para la lista VIP
+                Todavía no hay cupones. Creá el primero, por ejemplo uno de bienvenida para la lista VIP
                 o el de acceso anticipado del próximo drop.
               </p>
             </div>
@@ -539,7 +538,7 @@ export default function AdminCuponesPage() {
               </div>
               <p style={{ fontSize: '0.78rem', color: '#8C8285', marginTop: 10, marginBottom: 0 }}>
                 “Usos” cuenta cada vez que alguien finalizó su pedido por WhatsApp con el cupón puesto.
-                Confirmá el cupón al cobrar — el mensaje de WhatsApp lo trae detallado.
+                Confirmá el cupón al cobrar: el mensaje de WhatsApp lo trae detallado.
               </p>
             </div>
           )}

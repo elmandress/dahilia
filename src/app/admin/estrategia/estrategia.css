@@ -27,7 +27,7 @@
   border: 1px solid #e2ddd4;
   background: #fff;
   color: #4A4143;
-  font-size: 0.85rem;
+  font-size: 0.97rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -46,7 +46,7 @@
 .est-section-head .est-kicker,
 .est-north .est-kicker {
   display: block;
-  font-size: 0.68rem;
+  font-size: 0.82rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #8F3B53;
@@ -63,14 +63,14 @@
 
 .est-section-head p {
   margin: 0;
-  font-size: 0.88rem;
-  color: #777;
+  font-size: 0.97rem;
+  color: #4A4143;
   max-width: 62ch;
   line-height: 1.6;
 }
 
 .est-group-label {
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -95,7 +95,7 @@
 }
 .est-north .est-north-meta {
   margin-top: 12px;
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   color: rgba(250,241,223,0.55);
 }
 
@@ -115,14 +115,14 @@
 }
 .est-card h4 {
   margin: 0 0 6px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   color: #1F1A1B;
 }
 .est-card p {
   margin: 0;
-  font-size: 0.86rem;
-  color: #5c5556;
+  font-size: 0.97rem;
+  color: #4A4143;
   line-height: 1.65;
 }
 .est-card.cream { background: #FCFAF6; }
@@ -156,14 +156,14 @@
 }
 .est-stat .value.wine { color: #8F3B53; }
 .est-stat .label {
-  font-size: 0.84rem;
+  font-size: 0.97rem;
   color: #4A4143;
   margin-top: 2px;
   line-height: 1.45;
 }
 .est-stat .sub {
-  font-size: 0.74rem;
-  color: #8C8285;
+  font-size: 0.82rem;
+  color: #665B5E;
   margin-top: 4px;
 }
 
@@ -174,12 +174,12 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   white-space: nowrap;
 }
-.est-badge.prio-hold    { background: #EFEDEE; color: #777; }
+.est-badge.prio-hold    { background: #EFEDEE; color: #4A4143; }
 .est-badge.ok           { background: #EAF7EE; color: #1E8449; }
 .est-badge.pend         { background: #FDF6D8; color: #8D7B11; }
 .est-badge.riesgo-alta  { background: #FDECEA; color: #B03A2E; }
@@ -201,8 +201,8 @@
 /* ---------- Bandas de mercado ---------- */
 .est-bands { display: flex; flex-direction: column; gap: 12px; }
 .est-band { display: grid; grid-template-columns: 1fr; gap: 4px; align-items: center; }
-.est-band .name { font-size: 0.82rem; color: #4A4143; font-weight: 500; line-height: 1.3; }
-.est-band .name small { font-weight: 400; color: #8C8285; font-size: 0.72rem; margin-left: 6px; }
+.est-band .name { font-size: 0.97rem; color: #4A4143; font-weight: 500; line-height: 1.3; }
+.est-band .name small { font-weight: 400; color: #665B5E; font-size: 0.82rem; margin-left: 6px; }
 .est-band .track {
   position: relative;
   height: 24px;
@@ -218,7 +218,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.68rem;
+  font-size: 0.82rem;
   color: #6b6257;
   font-weight: 600;
   min-width: 56px;
@@ -241,7 +241,7 @@
 .est-price-table td, .est-price-table th { white-space: nowrap; }
 .est-price-table .up { color: #1E8449; font-weight: 600; }
 .est-price-table .name-cell { max-width: 250px; white-space: normal; }
-.est-price-table .name-cell small { display: block; color: #8C8285; font-size: 0.72rem; line-height: 1.4; margin-left: 16px; }
+.est-price-table .name-cell small { display: block; color: #665B5E; font-size: 0.82rem; line-height: 1.4; margin-left: 16px; }
 
 /* ---------- Tarjetas de precio (móvil) ---------- */
 .est-price-cards { display: flex; flex-direction: column; gap: 8px; }
@@ -257,7 +257,7 @@
   align-items: center;
   gap: 8px;
 }
-.est-price-card .pname { font-size: 0.92rem; font-weight: 600; color: #1F1A1B; }
+.est-price-card .pname { font-size: 1rem; font-weight: 600; color: #1F1A1B; }
 .est-price-card .row2 {
   display: flex;
   align-items: baseline;
@@ -265,19 +265,19 @@
   margin-top: 6px;
   flex-wrap: wrap;
 }
-.est-price-card .was { color: #8C8285; text-decoration: line-through; font-size: 0.85rem; }
+.est-price-card .was { color: #665B5E; text-decoration: line-through; font-size: 0.97rem; }
 .est-price-card .arrow { color: #C9C2C4; }
 .est-price-card .now { font-size: 1.1rem; font-weight: 650; color: #1E8449; }
-.est-price-card .target { font-size: 0.78rem; color: #8F3B53; font-weight: 500; }
+.est-price-card .target { font-size: 0.92rem; color: #8F3B53; font-weight: 500; }
 .est-price-card .row3 {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   margin-top: 6px;
-  font-size: 0.75rem;
-  color: #8C8285;
+  font-size: 0.82rem;
+  color: #665B5E;
 }
-.est-price-card .pnote { margin-top: 6px; font-size: 0.75rem; color: #A37B53; line-height: 1.5; }
+.est-price-card .pnote { margin-top: 6px; font-size: 0.82rem; color: #A37B53; line-height: 1.5; }
 
 /* ---------- Línea de tiempo ---------- */
 .est-timeline { position: relative; padding-left: 22px; display: flex; flex-direction: column; gap: 1.1rem; }
@@ -301,15 +301,15 @@
 }
 .est-timeline-item.done::before { background: #1E8449; border-color: #1E8449; }
 .est-timeline-item .when {
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #8F3B53;
 }
 .est-timeline-item.done .when { color: #1E8449; }
-.est-timeline-item .title { font-size: 0.94rem; font-weight: 600; color: #1F1A1B; margin: 2px 0; }
-.est-timeline-item .body { font-size: 0.86rem; color: #5c5556; line-height: 1.6; margin: 0; }
+.est-timeline-item .title { font-size: 1rem; font-weight: 600; color: #1F1A1B; margin: 2px 0; }
+.est-timeline-item .body { font-size: 0.97rem; color: #4A4143; line-height: 1.6; margin: 0; }
 
 /* ---------- Pipeline (tejedoras, clases) ---------- */
 .est-pipeline { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -331,12 +331,12 @@
   border-radius: 50%;
   background: #FAF1DF;
   color: #8F3B53;
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 700;
   margin-bottom: 8px;
 }
-.est-pipeline-step .step { font-size: 0.9rem; font-weight: 600; color: #1F1A1B; margin-bottom: 4px; }
-.est-pipeline-step .detail { font-size: 0.8rem; color: #777; line-height: 1.55; }
+.est-pipeline-step .step { font-size: 1rem; font-weight: 600; color: #1F1A1B; margin-bottom: 4px; }
+.est-pipeline-step .detail { font-size: 0.92rem; color: #4A4143; line-height: 1.55; }
 
 /* ---------- Checklist persistente ---------- */
 .est-checklist { display: flex; flex-direction: column; gap: 8px; }
@@ -360,10 +360,10 @@
   flex-shrink: 0;
 }
 .est-check .txt { flex: 1; }
-.est-check .txt .t { font-size: 0.9rem; font-weight: 500; color: #1F1A1B; }
-.est-check .txt .d { font-size: 0.8rem; color: #8C8285; line-height: 1.55; margin-top: 2px; }
-.est-check.done .txt .t { text-decoration: line-through; color: #8C8285; }
-.est-check.done .txt .d { color: #bbb; }
+.est-check .txt .t { font-size: 1rem; font-weight: 500; color: #1F1A1B; }
+.est-check .txt .d { font-size: 0.92rem; color: #665B5E; line-height: 1.55; margin-top: 2px; }
+.est-check.done .txt .t { text-decoration: line-through; color: #665B5E; }
+.est-check.done .txt .d { color: #7d7275; }
 
 /* ---------- Drops ---------- */
 .est-drops { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; }
@@ -375,14 +375,14 @@
 }
 .est-drop.next { border-color: #8F3B53; box-shadow: 0 0 0 1px #8F3B53; }
 .est-drop .month {
-  font-size: 0.68rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #8F3B53;
 }
 .est-drop .name { font-size: 1rem; font-weight: 600; color: #1F1A1B; margin: 3px 0 4px; }
-.est-drop .hook { font-size: 0.78rem; color: #777; line-height: 1.5; }
+.est-drop .hook { font-size: 0.92rem; color: #4A4143; line-height: 1.5; }
 
 /* Antes / Durante / Después */
 .est-stages { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
@@ -407,14 +407,14 @@
   border-radius: 50%;
   background: #1F1A1B;
   color: #FAF1DF;
-  font-size: 0.85rem;
+  font-size: 0.97rem;
   font-weight: 700;
   flex-shrink: 0;
 }
 .est-stage-head .stage { font-size: 1rem; font-weight: 650; color: #1F1A1B; }
-.est-stage-head .when { font-size: 0.72rem; color: #8F3B53; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.est-stage-head .when { font-size: 0.82rem; color: #8F3B53; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
 .est-stage ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; }
-.est-stage li { font-size: 0.84rem; color: #5c5556; line-height: 1.6; }
+.est-stage li { font-size: 0.97rem; color: #4A4143; line-height: 1.6; }
 
 /* ---------- Canales ---------- */
 .est-channels { display: flex; flex-direction: column; gap: 10px; }
@@ -446,9 +446,9 @@
   flex-wrap: wrap;
   margin-bottom: 4px;
 }
-.est-channel .head h4 { margin: 0; font-size: 0.98rem; font-weight: 600; color: #1F1A1B; }
-.est-channel .why { margin: 0 0 6px; font-size: 0.84rem; color: #5c5556; line-height: 1.6; }
-.est-channel .action { margin: 0; font-size: 0.82rem; color: #4A4143; line-height: 1.6; }
+.est-channel .head h4 { margin: 0; font-size: 1rem; font-weight: 600; color: #1F1A1B; }
+.est-channel .why { margin: 0 0 6px; font-size: 0.97rem; color: #4A4143; line-height: 1.6; }
+.est-channel .action { margin: 0; font-size: 0.97rem; color: #4A4143; line-height: 1.6; }
 .est-channel .action strong { color: #8F3B53; }
 
 /* ---------- Callout ---------- */
@@ -457,7 +457,7 @@
   border: 1px solid rgba(143,59,83,0.25);
   border-radius: 12px;
   padding: 1.1rem 1.3rem;
-  font-size: 0.92rem;
+  font-size: 1rem;
   color: #4A2A35;
   line-height: 1.65;
 }
@@ -489,7 +489,7 @@
 
 .est-calc-field label {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.92rem;
   font-weight: 600;
   color: #4A4143;
   margin-bottom: 5px;
@@ -506,7 +506,7 @@
   padding: 9px 12px;
   border: 1px solid #ddd6ca;
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-family: inherit;
   color: #1F1A1B;
   background: #fff;
@@ -518,15 +518,15 @@
 }
 .est-calc-field .suffix {
   flex-shrink: 0;
-  font-size: 0.8rem;
-  color: #8C8285;
+  font-size: 0.92rem;
+  color: #665B5E;
   min-width: 26px;
 }
 .est-calc-field .hint {
   display: block;
   margin-top: 4px;
-  font-size: 0.72rem;
-  color: #8C8285;
+  font-size: 0.82rem;
+  color: #665B5E;
   line-height: 1.45;
 }
 
@@ -541,7 +541,7 @@
 .est-calc-result .big { margin-bottom: 1rem; }
 .est-calc-result .big .lbl {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.82rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: #E693A7;
@@ -565,14 +565,14 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.82rem;
+  font-size: 0.97rem;
   color: rgba(250,241,223,0.8);
   padding-bottom: 6px;
   border-bottom: 1px solid rgba(250,241,223,0.12);
 }
 .est-calc-result .keep {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.97rem;
   line-height: 1.6;
   color: rgba(250,241,223,0.9);
 }
@@ -587,14 +587,14 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.84rem;
+  font-size: 0.97rem;
   color: rgba(250,241,223,0.85);
   margin-bottom: 6px;
 }
 .est-calc-result .compare .row em { font-style: normal; color: rgba(250,241,223,0.55); }
 .est-calc-result .verdict {
   margin: 10px 0 0;
-  font-size: 0.8rem;
+  font-size: 0.92rem;
   line-height: 1.6;
   border-radius: 8px;
   padding: 10px 12px;
@@ -609,7 +609,7 @@
   color: #8F3B53;
   border-radius: 999px;
   padding: 6px 12px;
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -619,15 +619,29 @@
 .est-market-list {
   margin: 0 0 8px;
   padding-left: 18px;
-  font-size: 0.82rem;
+  font-size: 0.97rem;
   color: #4A4143;
   line-height: 1.6;
 }
 .est-market-list a { color: #8F3B53; }
 .est-market-reco {
   margin: 0;
-  font-size: 0.84rem;
+  font-size: 0.97rem;
   color: #1F1A1B;
   line-height: 1.65;
   font-style: italic;
 }
+
+/* ---------- Menos texto de entrada (25/12/2026) ---------- */
+.est-mas { padding: 6px 0; border: 0; background: none; color: #8F3B53; font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; white-space: nowrap; }
+.est-sub { display: flex; gap: 20px; overflow-x: auto; margin: -0.5rem 0 1rem; border-bottom: 1px solid #e2ddd4; }
+.est-sub button { flex: none; min-height: 44px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: #4A4143; font: inherit; cursor: pointer; }
+.est-sub button[aria-current] { border-color: #8F3B53; color: #1F1A1B; font-weight: 600; }
+.est-parte { border-top: 1px solid #e2ddd4; }
+.est-parte > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 58px; list-style: none; cursor: pointer; color: #1F1A1B; font-size: 1.1rem; font-weight: 600; }
+.est-parte > summary::-webkit-details-marker { display: none; }
+.est-parte > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid #8F3B53; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.est-parte[open] > summary::after { transform: rotate(-135deg); }
+.est-parte-desc { margin: -4px 0 1rem; max-width: 62ch; color: #4A4143; line-height: 1.55; }
+.est-parte > .est-stats, .est-parte > .est-callout { margin-top: 0.25rem; }
+.est-stat .label { text-transform: none; letter-spacing: normal; }

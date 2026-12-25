@@ -13,6 +13,7 @@ import { SameSizePrice, CalculadoraPrecio } from '../PriceTools'
 import { saveProductCosts, parseNum, DEFAULT_MARGIN_PCT } from '@/lib/product-costs'
 import { parseMoneyUYU, confirmacionDePrecios } from '@/lib/parse-money'
 import { MoneyInput, MONTO_ILEGIBLE } from '@/components/admin/MoneyInput'
+import { EVENTO_PRENDA, tomarLista } from '@/lib/prenda-lista'
 
 interface SizeEntry {
   tempId: string
@@ -194,6 +195,24 @@ export default function NuevoProductoPage() {
       )
     }
   }, [name])
+
+  // La ficha que armó el ayudante llega ya escrita. No se guarda nada hasta que ella toca Guardar.
+  useEffect(() => {
+    if (!categories.length) return
+    const poner = () => {
+      const p = tomarLista()
+      if (!p) return
+      setName(p.nombre); setDescription(p.descripcion); setMaterial(p.material); setHoursInput(p.horas); setMaterialsInput(p.gasto)
+      setCategoryId(categories.find((c) => c.slug === p.categoria)?.id ?? '')
+      if (p.precio) setBasePriceUyu(p.precio)
+      if (p.plazo) { setLeadTimeMin(String(p.plazo[0])); setLeadTimeMax(String(p.plazo[1])) }
+      if (p.talles.length) setSizes(p.talles.map((size, i) => ({ tempId: `ayudante_${i}`, size, price_uyu: '', available: true, sort_order: i })))
+      if (p.foto) uploadFiles([p.foto])
+    }
+    const ya = setTimeout(poner)
+    window.addEventListener(EVENTO_PRENDA, poner)
+    return () => { clearTimeout(ya); window.removeEventListener(EVENTO_PRENDA, poner) }
+  }, [categories, uploadFiles])
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -406,7 +425,7 @@ export default function NuevoProductoPage() {
         if (mediaInserts.length > 0) {
           const { error: mediaError } = await supabase.from('product_media').insert(mediaInserts)
           if (mediaError) {
-            throw new Error(`No se guardaron las fotos: ${mediaError.message}. Revisá que el bucket "media" exista en Supabase Storage.`)
+            throw new Error(`No se guardaron las fotos: ${mediaError.message}. Probá de nuevo; si sigue, avisale a SIAR.`)
           }
         }
       }
@@ -443,7 +462,7 @@ export default function NuevoProductoPage() {
       if (costWarning) warnings.push(costWarning)
       if (showHours && hoursVal != null) {
         const { error: knitError } = await supabase.from('products').update({ knit_hours: hoursVal }).eq('id', product.id)
-        if (knitError) warnings.push('las horas no se muestran en la ficha todavía (falta database/horas-de-tejido-2026-10.sql).')
+        if (knitError) warnings.push('las horas no se muestran en la ficha todavía.')
       }
 
       // Producto nuevo y visible → invalida el caché de esas páginas (si no,
@@ -823,15 +842,14 @@ export default function NuevoProductoPage() {
 
           {/* Badge */}
           <div className="admin-card">
-            <h3 style={{ margin: '0 0 1rem', fontSize: '1rem', fontWeight: 500 }}>Badge</h3>
+            <h3 style={{ margin: '0 0 1rem', fontSize: '1rem', fontWeight: 500 }}>Etiqueta sobre la foto</h3>
             <div className="admin-field">
               <input
                 type="text"
                 value={badge}
                 onChange={(e) => setBadge(e.target.value)}
-                placeholder="Ej: Nuevo, Bestseller"
+                placeholder="Ej. Nuevo, Recomiendo"
               />
-              <span className="field-hint">Etiqueta que aparece sobre la imagen del producto</span>
             </div>
           </div>
 
@@ -875,7 +893,7 @@ export default function NuevoProductoPage() {
                   style={{ accentColor: '#8F3B53', width: 18, height: 18, marginTop: 1 }}
                 />
                 <span>
-                  <strong style={{ fontWeight: 500 }}>En stock — se envía sin espera</strong>
+                  <strong style={{ fontWeight: 500 }}>En stock: se envía sin espera</strong>
                   <span style={{ display: 'block', fontSize: '0.82rem', color: '#8C8285', marginTop: 2 }}>
                     Ya está tejida. Aparece en la sección <em>En stock</em> de la tienda.
                   </span>

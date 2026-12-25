@@ -22,14 +22,17 @@ export const sinMovimiento = () => window.matchMedia('(prefers-reduced-motion: r
  * para que mire lo que se escribe o para rodar. `lado` es el recuadro; la bola
  * ocupa dos tercios.
  */
-export function Ovillo({ gesto, color = 'rosa', lado, cuadro, caja }: { gesto: Gesto; color?: Color; lado: number; cuadro?: number; caja?: RefObject<HTMLSpanElement | null> }) {
+export function Ovillo({ gesto: pedido, color = 'rosa', lado, cuadro, caja, sigue = false }: { gesto: Gesto; color?: Color; lado: number; cuadro?: number; caja?: RefObject<HTMLSpanElement | null>; /** Quieto, sigue con la mirada al cursor o al dedo. */ sigue?: boolean }) {
+  const propia = useRef<HTMLSpanElement>(null), bola = caja ?? propia
+  const mirando = useMirada(bola, sigue && pedido === 'quieto', color)
+  const gesto: Gesto = mirando ? 'mira' : pedido
   // Se cambia de gesto recién cuando la tira bajó: si no, parpadea.
   const [g, setG] = useState<Gesto>(gesto)
   useEffect(() => { let va = true; traer(gesto, color).then(() => { if (va) setG(gesto) }); return () => { va = false } }, [gesto, color])
   const [n, dura] = TIRA[g]
   return (
     <span
-      ref={caja} key={g === 'llega' ? 'llega' : 'sigue'} aria-hidden="true" className="ov" data-gesto={g}
+      ref={bola} key={g === 'llega' ? 'llega' : 'sigue'} aria-hidden="true" className="ov" data-gesto={g}
       style={{
         width: lado, height: lado, backgroundImage: `url("${url(g, color)}")`, backgroundSize: `${n * 100}% 100%`,
         ...(dura ? { animation: `ov-pasa ${dura}s steps(${n}) ${g === 'llega' ? '1 forwards' : 'infinite'}`, '--ov-fin': `${(n / Math.max(1, n - 1)) * 100}%` } as React.CSSProperties : {}),
@@ -37,6 +40,50 @@ export function Ovillo({ gesto, color = 'rosa', lado, cuadro, caja }: { gesto: G
       }}
     />
   )
+}
+
+/** A dónde mira, de 0 (izquierda) a 1 (derecha), y cuánto levanta la vista en px. `dx` y `dy` van del ovillo al cursor. */
+export function haciaDonde(dx: number, dy: number): [number, number] {
+  const ancho = Math.abs(dy) + 90
+  return [0.5 + 0.5 * (dx / Math.hypot(dx, ancho)), 3 * (dy / Math.hypot(dy, 260))]
+}
+/**
+ * Sigue con la mirada al cursor; en el celular, al dedo mientras toca o baja la
+ * página. Con el cursor quieto un rato vuelve a lo suyo. Mueve el dibujo a mano,
+ * sin volver a armar nada, y con movimiento reducido no hace nada.
+ */
+function useMirada(bola: RefObject<HTMLSpanElement | null>, activo: boolean, color: Color) {
+  const [mira, setMira] = useState(false)
+  useEffect(() => {
+    if (!activo || sinMovimiento()) return
+    let id = 0, x = 0.5, y = 0, cx = 0, cy = 0, lejos = true, basta: ReturnType<typeof setTimeout> | undefined
+    const paso = () => {
+      id = 0
+      const el = bola.current, r = el?.getBoundingClientRect()
+      if (!el || !r?.width) return
+      const [ax, ay] = lejos ? [0.5, 0] : haciaDonde(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2))
+      x += (ax - x) * 0.22; y += (ay - y) * 0.22
+      el.style.backgroundPositionX = `${Math.round(x * 10) * 10}%`
+      el.style.transform = Math.abs(y) < 0.15 ? '' : `translateY(${y.toFixed(1)}px)`
+      if (Math.abs(ax - x) > 0.01 || Math.abs(ay - y) > 0.1) id = requestAnimationFrame(paso)
+      else if (lejos) setMira(false)
+    }
+    const seguir = (e: PointerEvent) => {
+      cx = e.clientX; cy = e.clientY; lejos = false
+      traer('mira', color) // la tira baja una sola vez, y recién cuando hace falta
+      setMira(true)
+      if (!id) id = requestAnimationFrame(paso)
+      clearTimeout(basta)
+      basta = setTimeout(() => { lejos = true; if (!id) id = requestAnimationFrame(paso) }, e.pointerType === 'mouse' ? 3500 : 1600)
+    }
+    window.addEventListener('pointermove', seguir, { passive: true }); window.addEventListener('pointerdown', seguir, { passive: true })
+    const el = bola.current
+    return () => {
+      window.removeEventListener('pointermove', seguir); window.removeEventListener('pointerdown', seguir)
+      clearTimeout(basta); cancelAnimationFrame(id); setMira(false); if (el) el.style.transform = ''
+    }
+  }, [activo, bola, color])
+  return activo && mira
 }
 
 export type Viaje = { de: number; a: number; ms: number; demora?: number }

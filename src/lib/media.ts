@@ -110,6 +110,16 @@ export function fotoLocal(url: string): string {
   return `${RUTA_FOTOS}${m[1]}`
 }
 
+/** Los videos de las prendas (lib/reels.ts), servidos igual que las fotos. */
+export const EXT_VIDEO = /\.mp4$/i
+const VIDEO_PROPIO = /^\/media\/(?:[A-Za-z0-9][A-Za-z0-9._-]*\/)*[A-Za-z0-9][A-Za-z0-9._-]*\.mp4$/i
+
+/** La ruta /media/… de un video del storage o del sitio; null si es otra cosa. */
+export function videoLocal(url: string): string | null {
+  const m = STORAGE_PUBLICO.exec(url), ruta = m ? `${RUTA_FOTOS}${m[1]}` : url
+  return VIDEO_PROPIO.test(ruta) ? ruta : null
+}
+
 /**
  * URL de una foto servida a través del optimizador del sitio (`/_next/image`,
  * el Image CDN de Netlify). Es lo que consumen los BOTS — JSON-LD, sitemap,

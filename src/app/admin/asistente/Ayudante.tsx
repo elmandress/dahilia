@@ -11,31 +11,35 @@ import { usePantallaVisible } from '@/lib/use-pantalla-visible'
 import { notifySiteWideChange } from '@/lib/seo-notify'
 import { parseMoneyUYU, parseDecimal } from '@/lib/parse-money'
 import { calcPrice, planStages, formatUyu as formatPrice, HOURLY_FLOOR_UYU } from '@/lib/pricing'
+import Decidir from '@/components/admin/Decidir'
 import type { Mensaje, Ficha, Guia, Revision } from '@/lib/asistente/cerebro'
+import { dejarLista } from '@/lib/prenda-lista'
+import { useAyudante } from './contexto'
 import { aceptar, anotarParaSiar, guardarBorrador, hablar, historial, notas, volverAtras, type Hecho, type Nota, type Propuesta, type Vuelta } from './actions'
 
 type Item = { id: number; de: 'ella' | 'ia'; t: string; foto?: string; vuelta?: Vuelta; archivo?: File }
 const AVISO = 'La conexión se cortó. No sé si quedó guardado: fijate en Cambios antes de repetirlo.'
 const IDEAS: Record<string, string[]> = {
   '/admin/pedidos': ['¿Qué está atrasado?', '¿Qué me falta tejer?'],
-  '/admin/encargos': ['¿Qué encargos no contesté?', '¿Cómo respondo un encargo?'],
+  '/admin/encargos': ['¿Qué encargos no contesté?', '¿Cuál me conviene tomar primero?'],
   '/admin/produccion': ['¿Qué está atrasado?', '¿Qué me falta tejer?'],
-  '/admin/productos': ['¿Cómo subo una prenda?', 'Revisá el precio del Poncho'],
-  '/admin/configuracion': ['Cambiá el título de la portada por algo de verano', 'Poné envío gratis desde 4000'],
+  '/admin/productos': ['¿Me conviene subir el Poncho?', '¿Cómo subo una prenda?'],
+  '/admin/lanas': ['¿Cómo destaco una lana?', '¿Cómo cargo una lana?'],
+  '/admin/configuracion': ['Escribime un título de portada para el verano', '¿Cómo cambio el envío gratis?'],
 }
-const DE_SIEMPRE = ['Terminé un bolso negro de trapillo con flecos. Me llevó 5 horas y usé 2 rollos de $ 180. Ya está hecho', '¿Qué prenda me deja menos plata por hora?', '¿Cómo pongo un descuento?', 'Quiero que la tienda tenga otra letra']
+const DE_SIEMPRE = ['¿Cuánto vendí este mes?', '¿Qué tengo ya tejido?', 'Terminé un bolso negro de trapillo con flecos. Me llevó 5 horas y usé 2 rollos de $ 180. Ya está hecho', 'Escribime una descripción mejor para el Poncho']
 const ideasPara = (r: string) => [...(IDEAS[Object.keys(IDEAS).find((k) => r.startsWith(k)) ?? ''] ?? ['¿Qué tengo para hoy?']), ...DE_SIEMPRE].slice(0, 4)
 const caja: React.CSSProperties = { background: '#fff', border: '1px solid rgba(143,59,83,.25)', borderRadius: 12, padding: 14, marginTop: 12 }
 const ojo: React.CSSProperties = { color: '#8F3B53', margin: '8px 0 0' }
 
-const contexto = (m: Item): Mensaje => ({ de: m.de, t: (m.t + (m.vuelta?.ficha ? ` [ficha armada: ${JSON.stringify({ nombre: m.vuelta.ficha.nombre, categoria: m.vuelta.ficha.categoria, material: m.vuelta.ficha.material, horas: m.vuelta.ficha.partesHoras, materiales: m.vuelta.ficha.materiales, talles: m.vuelta.ficha.talles, plazo: m.vuelta.ficha.plazo, descripcion: m.vuelta.ficha.descripcion })}]` : m.vuelta?.propuesta ? ` [propuesto: ${m.vuelta.propuesta.titulo}]` : '')).slice(0, 1500) })
+const contexto = (m: Item): Mensaje => ({ de: m.de, t: (m.t + (m.vuelta?.ficha ? ` [ficha armada: ${JSON.stringify({ nombre: m.vuelta.ficha.nombre, categoria: m.vuelta.ficha.categoria, material: m.vuelta.ficha.material, horas: m.vuelta.ficha.partesHoras, materiales: m.vuelta.ficha.materiales, talles: m.vuelta.ficha.talles, plazo: m.vuelta.ficha.plazo, descripcion: m.vuelta.ficha.descripcion })}]` : m.vuelta?.propuesta ? ` [propuesto: ${m.vuelta.propuesta.titulo}]` : m.vuelta?.aMano ? ` [le dejaste para copiar: ${m.vuelta.aMano.cosas.map((c) => `${c.que}: ${c.despues}`).join(' | ').slice(0, 700)}]` : '')).slice(0, 1500) })
 
 /** Lleva a la parte justa de una pantalla larga: el formulario tarda en aparecer, así que espera. */
 function irA(ancla: string) {
   let n = 0
   const t = setInterval(() => {
     const el = document.getElementById(ancla)
-    if (el) { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.add('ayudante-marca'); setTimeout(() => el.classList.remove('ayudante-marca'), 3500) }
+    if (el) { const caja = el.closest('details'); if (caja) caja.open = true; el.scrollIntoView({ block: 'start', behavior: 'smooth' }); el.classList.add('ayudante-marca'); setTimeout(() => el.classList.remove('ayudante-marca'), 3500) }
     if (el || ++n > 24) clearInterval(t)
   }, 250)
 }
@@ -46,7 +50,7 @@ function irA(ancla: string) {
  * las demás es un botón abajo a la derecha que abre un costado. Nunca se abre solo.
  */
 export default function Ayudante({ ruta, alActualizar }: { ruta: string; alActualizar: () => void }) {
-  const pagina = ruta === '/admin/asistente', router = useRouter()
+  const pagina = ruta === '/admin/asistente', router = useRouter(), guarda = useAyudante() === 'guarda'
   const [abierto, setAbierto] = useState(false)
   const [items, setItems] = useState<Item[]>([{ id: 0, de: 'ia', t: 'Hola, Anush. ¿Qué hacemos?' }])
   const [texto, setTexto] = useState('')
@@ -81,6 +85,14 @@ export default function Ayudante({ ruta, alActualizar }: { ruta: string; alActua
     const archivo = F?.archivo ?? (r.data.ficha ? [...items].reverse().find((x) => x.vuelta?.ficha)?.archivo : undefined)
     setItems([...todos, { id: n.current++, de: 'ia', t: r.data.respuesta, vuelta: r.data, archivo }])
   }
+  // Los botones «Preguntale a tu ayudante» de cada pantalla lo abren con la pregunta ya hecha.
+  const oir = useRef<(t: string) => void>(() => {})
+  useEffect(() => { oir.current = (t) => { if (!pagina) setAbierto(true); if (t && !espera) mandar(t); else setTexto(t) } })
+  useEffect(() => {
+    const f = (e: Event) => oir.current(String((e as CustomEvent<string>).detail ?? ''))
+    window.addEventListener('admin:ayudante', f)
+    return () => window.removeEventListener('admin:ayudante', f)
+  }, [])
   const abrir = (link: string) => {
     if (!confirmLeaveWithUnsaved()) return
     const [, ancla] = link.split('#')
@@ -93,8 +105,8 @@ export default function Ayudante({ ruta, alActualizar }: { ruta: string; alActua
   return (
     <section aria-label="Tu ayudante" className={pagina ? 'ayudante-pagina' : 'ayudante-costado'}>
       <div className="ayudante-cabeza">
-        <div style={{ flex: 1, minWidth: 0 }}><h2>Tu ayudante</h2><p>Contesta una IA. Te lo deja armado y vos decidís.</p></div>
-        <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" aria-expanded={!!hechos} onClick={() => (hechos ? setHechos(null) : verHistorial())}>Cambios</button>
+        <div style={{ flex: 1, minWidth: 0 }}><h2>Tu ayudante</h2><p>{guarda ? 'Contesta una IA. Te lo deja armado y vos decidís.' : 'Contesta una IA. Te aconseja y te deja todo escrito; los cambios los hacés vos.'}</p></div>
+        {guarda && <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" aria-expanded={!!hechos} onClick={() => (hechos ? setHechos(null) : verHistorial())}>Cambios</button>}
         {!pagina && <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" aria-label="Cerrar tu ayudante" onClick={() => setAbierto(false)}>Cerrar</button>}
       </div>
       <div className="ayudante-charla" aria-live="polite">
@@ -106,9 +118,12 @@ export default function Ayudante({ ruta, alActualizar }: { ruta: string; alActua
               {m.foto && <img src={m.foto} alt="Foto que mandaste" style={{ display: 'block', maxHeight: 200, borderRadius: 10, marginBottom: 8 }} />}{m.t}
             </div>
             {m.vuelta?.negados.map((x) => <p key={x} style={ojo}>{x}</p>)}
-            {m.vuelta?.ficha && (m.id === ultimaFicha ? <FichaNueva ficha={m.vuelta.ficha} archivo={m.archivo} categorias={categorias} /> : <p style={{ margin: '8px 0 0', color: '#6b6265' }}>La versión nueva de esta prenda está más abajo.</p>)}
-            {m.vuelta?.revisar && <Precio r={m.vuelta.revisar} />}
+            {m.vuelta?.ficha && (m.id === ultimaFicha ? <FichaNueva ficha={m.vuelta.ficha} archivo={m.archivo} categorias={categorias} abrir={abrir} /> : <p style={{ margin: '8px 0 0', color: '#6b6265' }}>La versión nueva de esta prenda está más abajo.</p>)}
+            {m.vuelta?.revisar && <Precio r={m.vuelta.revisar} abrir={abrir} />}
             {m.vuelta?.propuesta && <Cambios p={m.vuelta.propuesta} archivo={m.archivo} alActualizar={pagina ? undefined : alActualizar} alGuardar={() => { window.dispatchEvent(new Event('admin:pendientes')); if (hechos) verHistorial() }} />}
+            {m.vuelta?.aMano && <AMano p={m.vuelta.aMano} abrir={abrir} />}
+            {m.vuelta?.resumen && <Numeros r={m.vuelta.resumen} abrir={abrir} />}
+            {!!m.vuelta?.consejo?.length && m.vuelta.consejo.map((c) => <div key={c.de} style={caja}><b>{c.de}</b><Decidir de={[c.d]} /></div>)}
             {m.vuelta?.pedidos && <Pedidos p={m.vuelta.pedidos} pedir={mandar} abrir={abrir} />}
             {m.vuelta?.mensaje && <MensajeClienta m={m.vuelta.mensaje} />}
             {m.vuelta?.guia && <Pasos g={m.vuelta.guia} abrir={abrir} />}
@@ -131,6 +146,35 @@ export default function Ayudante({ ruta, alActualizar }: { ruta: string; alActua
         </form>
       </div>
     </section>
+  )
+}
+
+/** Lo que habría que cambiar, para copiar y poner en su pantalla. */
+function AMano({ p, abrir }: { p: NonNullable<Vuelta['aMano']>; abrir: (l: string) => void }) {
+  return (
+    <div style={caja}>
+      {p.cosas.map((c, i) => (
+        <div key={i} style={{ marginBottom: 14 }}>
+          <b>{c.que}</b>
+          {c.antes && <div style={{ color: '#6b6265', whiteSpace: 'pre-wrap' }}>Ahora: <Muestra v={c.antes} /></div>}
+          <div style={{ whiteSpace: 'pre-wrap' }}>{c.antes ? 'Poné: ' : ''}<Muestra v={c.despues} /></div>
+          {c.copiar && <div style={{ marginTop: 8 }}><Copiar t={c.despues} /></div>}
+        </div>
+      ))}
+      {p.avisos.map((a) => <p key={a} style={ojo}>{a}</p>)}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{p.pantallas.map((x) => <button key={x.link} type="button" className="admin-btn admin-btn-primary" onClick={() => abrir(x.link)}>{x.t}</button>)}</div>
+    </div>
+  )
+}
+
+function Numeros({ r, abrir }: { r: NonNullable<Vuelta['resumen']>; abrir: (l: string) => void }) {
+  return (
+    <div style={caja}>
+      <b>{r.titulo}</b>
+      {r.filas.length > 0 && <dl className="ayudante-numeros">{r.filas.map((f) => <div key={f.t}><dt>{f.t}</dt><dd>{f.v}</dd></div>)}</dl>}
+      {r.nota && <p style={{ margin: '8px 0 0', color: '#6b6265' }}>{r.nota}</p>}
+      <button type="button" className="admin-btn admin-btn-secondary" style={{ marginTop: 12 }} onClick={() => abrir(r.link)}>{r.boton}</button>
+    </div>
   )
 }
 
@@ -185,16 +229,17 @@ function Pasos({ g, abrir }: { g: Guia; abrir: (l: string) => void }) {
 }
 
 function ParaSiar({ p, ruta }: { p: { titulo: string; detalle: string }; ruta: string }) {
-  const [t, setT] = useState(p.detalle), [estado, setEstado] = useState(''), [error, setError] = useState('')
+  const [t, setT] = useState(p.detalle), [estado, setEstado] = useState(''), [error, setError] = useState(''), guarda = useAyudante() === 'guarda'
   return (
     <div style={caja}>
       <b>Pedido para SIAR: {p.titulo}</b>
       <div className="admin-field" style={{ margin: '8px 0 0' }}><textarea aria-label="Detalle del pedido" rows={5} maxLength={1500} value={t} disabled={estado === 'listo'} onChange={(e) => setT(e.target.value)} /></div>
       {error && <p role="alert" style={ojo}>{error}</p>}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10, alignItems: 'center' }}>
-        {estado === 'listo' ? <span role="status">Anotado. Lo ves en Cambios.</span> : <button type="button" className="admin-btn admin-btn-primary" disabled={!!estado || !t.trim()} onClick={async () => { setEstado('va'); setError(''); const r = await anotarParaSiar(p.titulo, t, ruta).catch(() => null); if (r?.ok) setEstado('listo'); else { setEstado(''); setError(r ? r.error : AVISO) } }}>{estado ? 'Anotando…' : 'Anotarlo'}</button>}
+        {!guarda ? null : estado === 'listo' ? <span role="status">Anotado. Lo ves en Cambios.</span> : <button type="button" className="admin-btn admin-btn-primary" disabled={!!estado || !t.trim()} onClick={async () => { setEstado('va'); setError(''); const r = await anotarParaSiar(p.titulo, t, ruta).catch(() => null); if (r?.ok) setEstado('listo'); else { setEstado(''); setError(r ? r.error : AVISO) } }}>{estado ? 'Anotando…' : 'Anotarlo'}</button>}
         <Copiar t={`${p.titulo}\n${t}`} />
       </div>
+      {!guarda && <p style={{ margin: '8px 0 0', color: '#6b6265' }}>Copialo y mandáselo por WhatsApp.</p>}
     </div>
   )
 }
@@ -249,7 +294,8 @@ function Cuenta({ horas, gasto, tarifa, setTarifa, margen }: { horas: number; ga
 }
 const porHora = (precio: number, gasto: number, horas: number) => Math.max(0, Math.round((precio - gasto - 40) / horas))
 
-function Precio({ r }: { r: Revision }) {
+function Precio({ r, abrir }: { r: Revision; abrir: (l: string) => void }) {
+  const guarda = useAyudante() === 'guarda'
   const [h, setH] = useState(r.horas == null ? '' : String(r.horas).replace('.', ',')), [g, setG] = useState(r.material == null ? '' : String(r.material)), [tarifa, setTarifa] = useState('150')
   const horas = parseDecimal(h), gasto = parseMoneyUYU(g), listo = !!horas && horas > 0 && gasto != null
   const vale = listo ? calcPrice({ hours: horas, materials: gasto, packaging: 40, others: 0, rate: parseMoneyUYU(tarifa) ?? 0, margin: r.margen, commission: 0 }).recommended : 0, q = listo ? porHora(r.hoy, gasto, horas) : 0, pasos = listo && r.hoy < vale ? planStages(r.hoy, vale) : []
@@ -261,13 +307,14 @@ function Precio({ r }: { r: Revision }) {
       {listo ? <><Cuenta horas={horas} gasto={gasto} tarifa={tarifa} setTarifa={setTarifa} margen={r.margen} />
         <p style={{ margin: '4px 0 0' }}>Hoy sale {formatPrice(r.hoy)} y te quedan {formatPrice(q)} por hora de tejido.</p>
         {q < HOURLY_FLOOR_UYU && <p style={ojo}>Es menos que el salario mínimo por hora, que son {formatPrice(HOURLY_FLOOR_UYU)}.</p>}
-        {pasos.length > 1 && <p style={{ margin: '4px 0 0' }}>Para no subir de golpe, el primer paso sería {formatPrice(pasos[0])}. Si lo querés, escribime: poné {r.nombre} a {pasos[0]}.</p>}</> : <p style={{ margin: '8px 0 0' }}>Decime cuántas horas lleva y cuánto gastás, y hago la cuenta.</p>}
+        {pasos.length > 1 && <p style={{ margin: '4px 0 0' }}>Para no subir de golpe, el primer paso sería {formatPrice(pasos[0])}. {guarda ? <>Si lo querés, escribime: poné {r.nombre} a {pasos[0]}.</> : 'Se cambia en Productos, con el lápiz de esa prenda.'}</p>}{!guarda && <button type="button" className="admin-btn admin-btn-secondary" style={{ marginTop: 10 }} onClick={() => abrir('/admin/productos')}>Abrir Productos</button>}</> : <p style={{ margin: '8px 0 0' }}>Decime cuántas horas lleva y cuánto gastás, y hago la cuenta.</p>}
     </div>
   )
 }
 
 const PLAZOS: [string, string][] = [['0-0', 'Ya está hecha, en stock'], ['1-2', '1 a 2 semanas'], ['2-3', '2 a 3 semanas'], ['3-4', '3 a 4 semanas'], ['4-6', '4 a 6 semanas']]
-function FichaNueva({ ficha, archivo, categorias }: { ficha: Ficha; archivo?: File; categorias: { slug: string; name: string }[] }) {
+function FichaNueva({ ficha, archivo, categorias, abrir }: { ficha: Ficha; archivo?: File; categorias: { slug: string; name: string }[]; abrir: (l: string) => void }) {
+  const guarda = useAyudante() === 'guarda'
   const [f, setF] = useState({ nombre: ficha.nombre, categoria: ficha.categoria, descripcion: ficha.descripcion, material: ficha.material, talles: ficha.talles.join(', '), horas: ficha.horas == null ? '' : String(ficha.horas).replace('.', ','), gasto: ficha.costoMaterial == null ? '' : String(ficha.costoMaterial), plazo: ficha.plazo ? ficha.plazo.join('-') : '', precio: '' })
   const [tarifa, setTarifa] = useState('150'), [foto, setFoto] = useState<File | undefined>(archivo), [estado, setEstado] = useState<'' | 'guardando' | 'no'>(''), [id, setId] = useState(''), [error, setError] = useState('')
   const subida = useRef<{ de: File; url: string } | null>(null)
@@ -291,6 +338,11 @@ function FichaNueva({ ficha, archivo, categorias }: { ficha: Ficha; archivo?: Fi
     } catch { setError('No se pudo guardar. Fijate en Productos si quedó el borrador antes de repetirlo.') }
     setEstado('')
   }
+  /** Sin permiso para guardar, la ficha pasa entera al formulario de Nuevo producto y la guarda ella. */
+  const pasar = () => {
+    dejarLista({ nombre: f.nombre.trim(), categoria: f.categoria, descripcion: f.descripcion, material: f.material, talles: f.talles.split(',').map((x) => x.trim()).filter(Boolean).slice(0, 8), horas: f.horas, gasto: f.gasto, plazo: f.plazo ? f.plazo.split('-').map(Number) as [number, number] : null, precio: precio ? String(Math.round(precio)) : '', foto })
+    abrir('/admin/productos/nuevo')
+  }
   if (id) return <div style={caja}><b>{f.nombre}</b> quedó como borrador. No se ve en la tienda hasta que la actives. <Link href={`/admin/productos/${id}`}>Abrirla en Productos</Link></div>
   if (estado === 'no') return <p style={{ margin: '8px 0 0', color: '#6b6265' }}>Descartada.</p>
   return (
@@ -309,7 +361,7 @@ function FichaNueva({ ficha, archivo, categorias }: { ficha: Ficha; archivo?: Fi
         {q != null && <p style={q < HOURLY_FLOOR_UYU ? ojo : { margin: '8px 0 0' }}>Te quedan {formatPrice(q)} por hora de tejido.{q < HOURLY_FLOOR_UYU ? ` Es menos que el salario mínimo, que son ${formatPrice(HOURLY_FLOOR_UYU)}.` : ''}</p>}</> : <p style={{ margin: '8px 0 0' }}>Para el precio me falta cuántas horas te llevó y cuánto gastaste en material.</p>}
       {ficha.avisos.map((a) => <p key={a} style={ojo}>{a}</p>)}
       {error && <p role="alert" style={ojo}>{error}</p>}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}><button type="button" className="admin-btn admin-btn-primary" disabled={estado === 'guardando'} onClick={guardar}>{estado === 'guardando' ? 'Guardando…' : 'Guardar como borrador'}</button><button type="button" className="admin-btn admin-btn-secondary" disabled={estado === 'guardando'} onClick={() => setEstado('no')}>Descartar</button></div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>{guarda ? <button type="button" className="admin-btn admin-btn-primary" disabled={estado === 'guardando'} onClick={guardar}>{estado === 'guardando' ? 'Guardando…' : 'Guardar como borrador'}</button> : <button type="button" className="admin-btn admin-btn-primary" onClick={pasar}>Pasarla a Nuevo producto</button>}<button type="button" className="admin-btn admin-btn-secondary" disabled={estado === 'guardando'} onClick={() => setEstado('no')}>Descartar</button></div>
     </div>
   )
 }

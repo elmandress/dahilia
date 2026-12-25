@@ -35,7 +35,7 @@ export function ProduccionControls({ order, weavers, onChange }: {
     const { data, error } = await createClient().from('orders').update(patch).eq('id', order.id).select('id')
     if (error || !data || data.length === 0) {
       setMsg(/stage|weaver|tracking/.test(error?.message ?? '')
-        ? 'Falta correr database/seguimiento-pedidos-2026-10.sql en Supabase.'
+        ? 'Todavía no se puede guardar. Avisale a SIAR.'
         : 'No se pudo guardar. Probá de nuevo.')
       return false
     }

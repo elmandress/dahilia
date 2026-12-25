@@ -49,7 +49,7 @@ export default function TestimoniosPage() {
     if (editing.photo_url || (original && 'photo_url' in original)) extra.photo_url = editing.photo_url || null
     if (editing.product_id || (original && 'product_id' in original)) extra.product_id = editing.product_id || null
     const friendly = (msg: string) => /photo_url|product_id/.test(msg)
-      ? 'Para guardar fotos de clientas falta correr database/fotos-clientas-y-lanas-2026-10.sql en Supabase.'
+      ? 'Las fotos de clientas todavía no se pueden guardar. Avisale a SIAR.'
       : msg
     if (editing.id) {
       const { error: err } = await supabase
@@ -82,7 +82,7 @@ export default function TestimoniosPage() {
       <div className="admin-page-header">
         <div>
           <h2>Testimonios</h2>
-          <p>Lo que dicen las clientas — se muestra en el inicio y en las fichas. Con foto, aparece en la galería &quot;Clientas con su Dahila&quot;.</p>
+          <p>Lo que dicen las clientas: se ve en el inicio y en las fichas. Con foto, también en la galería.</p>
         </div>
         <button className="admin-btn admin-btn-primary" onClick={() => setEditing({ sort_order: items.length })}>
           + Nuevo
@@ -226,11 +226,10 @@ export default function TestimoniosPage() {
                 </p>
                 <div style={{ fontSize: 12, color: '#8C8285' }}>
                   <strong style={{ color: '#4A4143' }}>{item.author}</strong>
-                  {item.location && <> — {item.location}</>}
+                  {item.location && <>, {item.location}</>}
                   {item.product_id && (
                     <span style={{ marginLeft: 12 }}>· {products.find((p) => p.id === item.product_id)?.name ?? 'prenda'}</span>
                   )}
-                  <span style={{ marginLeft: 12, opacity: 0.6 }}>orden: {item.sort_order}</span>
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>

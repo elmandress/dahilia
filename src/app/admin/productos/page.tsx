@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { Fragment, useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import type { Product, Category, ProductSize } from '@/lib/types'
@@ -10,6 +10,11 @@ import { recommendPrice, formatUyu, applyBulkOp, type BulkOp, type PricingRecomm
 import { useUnsavedWarning } from '@/lib/use-unsaved-warning'
 import { DEFAULT_MARGIN_PCT } from '@/lib/product-costs'
 import { parseDecimal, parseMoneyUYU, confirmacionDePrecios } from '@/lib/parse-money'
+import Decidir from '@/components/admin/Decidir'
+import { decidirPrenda } from '@/lib/decidir'
+import { isReadyToShip } from '@/lib/types'
+import { parseReels, REELS_SETTING_KEY } from '@/lib/reels'
+import { PedirAyuda } from '../asistente/contexto'
 import { armarCambiosLote, leerCelda, preciosNuevos, textoCelda, type BorradorPrecios } from './lote'
 
 // ---- Edición de precios en lote (08/10/2026) ----
@@ -68,6 +73,9 @@ export default function ProductosPage() {
     .filter((p) => p.status === 'active')
     .map((p) => ({ slug: p.slug, name: p.name, price: p.base_price_uyu, categoryId: p.category?.id ?? null }))
 
+  // «¿Me conviene?»: qué fila está abierta y qué prendas tienen reel.
+  const [decide, setDecide] = useState<string | null>(null)
+  const [conReel, setConReel] = useState<Set<string>>(new Set())
   const [bulkMode, setBulkMode] = useState(false)
   const [drafts, setDrafts] = useState<Drafts>({})
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -114,6 +122,8 @@ export default function ProductosPage() {
       setCosts(map)
     }
     setLoading(false)
+    supabase.from('site_settings').select('value').eq('key', REELS_SETTING_KEY).maybeSingle()
+      .then(({ data }) => setConReel(new Set(parseReels((data as { value: string } | null)?.value).map((r) => r.product))))
   }, [])
 
   useEffect(() => {
@@ -522,13 +532,15 @@ export default function ProductosPage() {
         </div>
       )}
 
+      {!bulkMode && <PedirAyuda ideas={['¿Qué prenda me conviene destacar?', '¿Qué precio reviso primero?', '¿Cómo subo una prenda?']} />}
+
       {/* Filters + search */}
       <div className="admin-filters" style={{ flexWrap: 'wrap', gap: 10 }}>
         <input
           type="search"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Buscar por nombre o slug..."
+          placeholder="Buscar por nombre…"
           aria-label="Buscar productos"
           style={{ flex: '1 1 220px', minWidth: 0 }}
         />
@@ -638,7 +650,7 @@ export default function ProductosPage() {
             {loadError ? (
               <>
                 <h3>No se pudo leer el catálogo</h3>
-                <p>Los productos siguen ahí — es la conexión con la base la que falló.</p>
+                <p>Los productos siguen ahí: falló la conexión.</p>
               </>
             ) : products.length > 0 ? (
               <>
@@ -686,9 +698,8 @@ export default function ProductosPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredProducts.map((product, idx) => (
+                {filteredProducts.map((product, idx) => (<Fragment key={product.id}>
                   <tr
-                    key={product.id}
                     draggable={reorderEnabled}
                     onDragStart={() => reorderEnabled && setDragId(product.id)}
                     onDragOver={(e) => { if (reorderEnabled) e.preventDefault() }}
@@ -836,6 +847,13 @@ export default function ProductosPage() {
                           </button>
                         )}
                         <button
+                          type="button"
+                          className="admin-btn admin-btn-secondary admin-btn-sm"
+                          aria-expanded={decide === product.id}
+                          aria-label={`¿Me conviene? ${product.name}`}
+                          onClick={() => setDecide(decide === product.id ? null : product.id)}
+                        >¿Me conviene?</button>
+                        <button
                           className="admin-btn-icon"
                           title="Duplicar"
                           aria-label="Duplicar producto"
@@ -854,7 +872,25 @@ export default function ProductosPage() {
                       </div>
                     </td>
                   </tr>
-                ))}
+                  {decide === product.id && (
+                    <tr className="fila-decidir">
+                      <td colSpan={bulkMode ? 7 : 6}>
+                        <Decidir
+                          preguntar={`Ayudame a decidir qué hago con ${product.name}`}
+                          de={decidirPrenda({
+                            id: product.id, slug: product.slug, nombre: product.name, precio: product.base_price_uyu, estado: product.status,
+                            horas: costs[product.id]?.hours, material: costs[product.id]?.materials, margen: costs[product.id]?.margin ?? DEFAULT_MARGIN_PCT,
+                            categoriaId: product.category?.id ?? null, peers,
+                            fotos: (product.media ?? []).filter((m) => m.type === 'image').length, tieneTexto: !!(product.description ?? '').trim(),
+                            enStock: isReadyToShip(product), aMedida: !!product.is_custom_only,
+                            descuento: product.discount_active ? product.discount_percent ?? 0 : 0,
+                            lugar: products.filter((x) => x.status === 'active').findIndex((x) => x.id === product.id), reel: conReel.has(product.slug),
+                          })}
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>))}
               </tbody>
             </table>
           </div>

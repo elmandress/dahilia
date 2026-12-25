@@ -16,3 +16,18 @@ export async function uploadAdminImage(file: File, folder: string, hint: string)
   if (error) throw error
   return supabase.storage.from('media').getPublicUrl(path).data.publicUrl
 }
+
+/**
+ * Sube el video de una prenda tal como viene (el navegador no sabe achicarlo) y
+ * devuelve su URL pública. Los .mov del iPhone en H.264 son el mismo video en
+ * otro envase: se guardan como mp4, que es lo que abren todos los navegadores.
+ */
+export async function uploadAdminVideo(file: File, folder: string, hint: string): Promise<string> {
+  const supabase = createClient()
+  const path = mediaPath(folder, hint || folder, 'v.mp4')
+  const { error } = await supabase.storage
+    .from('media')
+    .upload(path, new Blob([file], { type: 'video/mp4' }), { cacheControl: STORAGE_CACHE_SECONDS, contentType: 'video/mp4', upsert: false })
+  if (error) throw error
+  return supabase.storage.from('media').getPublicUrl(path).data.publicUrl
+}

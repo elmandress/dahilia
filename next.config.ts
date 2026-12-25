@@ -52,8 +52,8 @@ const analyticsImgSrc = [
   gaEnabled ? 'https://www.googletagmanager.com https://*.google-analytics.com' : '',
   metaEnabled ? 'https://www.facebook.com' : '',
 ].filter(Boolean).join(' ')
-// frame-src: el único iframe del sitio es el reproductor de reels de Instagram
-// (components/ReelsSection.tsx), que se carga recién al tocar play.
+// media-src: los videos de las prendas salen de /media; blob: es la vista previa
+// al elegir uno en /admin/reels. El sitio ya no tiene iframes (25/12/2026).
 const cspHeader = `
   default-src 'self';
   script-src 'self' 'unsafe-inline'${isProd ? '' : " 'unsafe-eval'"}${analyticsScriptSrc ? ' ' + analyticsScriptSrc : ''};
@@ -61,7 +61,8 @@ const cspHeader = `
   img-src 'self' blob: data: https://*.supabase.co${googleReviewsEnabled ? ' https://*.googleusercontent.com' : ''}${analyticsImgSrc ? ' ' + analyticsImgSrc : ''};
   font-src 'self' data:;
   connect-src 'self' https://*.supabase.co wss://*.supabase.co${analyticsConnectSrc ? ' ' + analyticsConnectSrc : ''};
-  frame-src https://www.instagram.com;
+  media-src 'self' blob: https://*.supabase.co;
+  frame-src 'none';
   object-src 'none';
   base-uri 'self';
   form-action 'self';

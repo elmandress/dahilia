@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
-import { dahila, Eyebrow, Button } from '@/components/ui/Primitives'
+import { dahila, Eyebrow, Button, Icon } from '@/components/ui/Primitives'
 import { EncargosDisponibles, type EncargosCuposState } from '@/components/EncargosDisponibles'
 import { ProcessStepper, type ProcessStep } from '@/components/ProcessStepper'
 import type { Yarn } from '@/lib/lanas'
@@ -21,7 +21,7 @@ import { ArmaTuEncargo, type EncargoEnviado, type PrendaArmador } from './ArmaTu
 const encargoAtajo: React.CSSProperties = { color: dahila.wine600, fontWeight: 400, textDecoration: 'underline', textUnderlineOffset: 3 }
 
 export default function EncargoForm({
-  whatsappUrl, encargosCupos, processEnabled = false, processSteps = [], porWhatsApp = false, prendas, yarns, opinion = null,
+  whatsappUrl, encargosCupos, processEnabled = false, processSteps = [], porWhatsApp = false, prendas, yarns, destacada = null, opinion = null,
 }: {
   whatsappUrl: string
   encargosCupos: EncargosCuposState
@@ -31,6 +31,8 @@ export default function EncargoForm({
   porWhatsApp?: boolean
   prendas: PrendaArmador[]
   yarns: Yarn[]
+  /** La lana que Anush promociona estos días (/admin/lanas). */
+  destacada?: { id: string; frase: string } | null
   opinion?: Opinion | null
 }) {
   const { shippingEstimate } = useCart()
@@ -169,7 +171,7 @@ export default function EncargoForm({
       <ArmaTuEncargo
         whatsappUrl={whatsappUrl}
         prendas={prendas}
-        yarns={yarns}
+        yarns={yarns} destacada={destacada}
         soloWhatsApp={porWhatsApp}
         onEnviado={setEnviado}
         opinion={opinion}
@@ -188,12 +190,13 @@ export default function EncargoForm({
         <h2 style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 26, lineHeight: 1.2, color: dahila.ink900, margin: '0 0 20px' }}>
           Cómo funciona un encargo a medida
         </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {/* Cerradas, como en la portada: abiertas eran más largas que el formulario. */}
+        <div className="preguntas">
           {ENCARGO_FAQ.map((f) => (
-            <div key={f.q}>
-              <h3 style={{ fontFamily: dahila.fontSans, fontSize: 15.5, fontWeight: 500, color: dahila.ink900, margin: '0 0 6px', lineHeight: 1.45 }}>{f.q}</h3>
-              <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.75, color: dahila.ink700, margin: 0 }}>{/interior/.test(f.q) ? `Sí. ${/\d/.test(shippingEstimate) ? shippingEstimate : 'El costo a todo Uruguay te lo paso por WhatsApp'}. Se manda cuando la pieza está terminada.` : f.a}</p>
-            </div>
+            <details key={f.q}>
+              <summary><h3>{f.q}</h3><Icon name="plus" size={18} /></summary>
+              <p>{/interior/.test(f.q) ? `Sí. ${/\d/.test(shippingEstimate) ? shippingEstimate : 'El costo a todo Uruguay te lo paso por WhatsApp'}. Se manda cuando la pieza está terminada.` : f.a}</p>
+            </details>
           ))}
         </div>
       </section>

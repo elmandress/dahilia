@@ -90,7 +90,7 @@ export default function ProduccionPage() {
 
       {missing && (
         <div className="admin-card" style={{ marginBottom: 16, fontSize: 13, color: '#7a1e2f' }}>
-          Para usar este tablero falta correr <code>database/seguimiento-pedidos-2026-10.sql</code> en el SQL Editor de Supabase.
+          Este tablero todavía no guarda. Avisale a SIAR.
         </div>
       )}
 

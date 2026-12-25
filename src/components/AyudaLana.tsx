@@ -17,7 +17,7 @@ const QUIERO: [string, string, string][] = [['pica', 'Que no pique', 'que no piq
 const PARA: [string, string][] = [['top', 'Un top'], ['abrigo', 'Un buzo'], ['entretiempo', 'Un cardigan'], ['bolso', 'Un bolso'], ['bufanda', 'Una bufanda'], ['set', 'Un set']]
 const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
-export function AyudaLana({ prenda, yarns, elegida, onElegir, tejido, onTejido }: { tejido: Dibujo; onTejido: (d: Dibujo) => void; /** Nombre y tipo de la prenda, o la idea que escribió. */ prenda: string; yarns: Yarn[]; elegida: string; onElegir: (id: string) => void }) {
+export function AyudaLana({ prenda, yarns, elegida, onElegir, tejido, onTejido }: { /** El que eligió ella; null si todavía no. */ tejido: Dibujo | null; onTejido: (d: Dibujo) => void; /** Nombre y tipo de la prenda, o la idea que escribió. */ prenda: string; yarns: Yarn[]; elegida: string; onElegir: (id: string) => void }) {
   const [g, setG] = useState<Guia | null>(null)
   const [quiere, setQuiere] = useState<string[]>([]), [para, setPara] = useState(''), [texto, setTexto] = useState('')
   // La guía pesa 70 KB: se baja recién acá, cuando piden ayuda.

@@ -19,17 +19,17 @@ import { guardarPares, leerPares } from '@/lib/asistente/ensenar.mjs'
 // — we preserve them on save by passing through whatever loaded.
 const SECTIONS = [
   {
-    title: 'Portada (Hero)',
+    title: 'Portada',
     description: 'Lo primero que ve quien entra al sitio. Para el banner conviene una foto horizontal (apaisada) y bien iluminada. Si no entra justa, podés arrastrarla para reencuadrarla.',
     fields: [
-      { key: 'hero_subtitle', label: 'Antetítulo (eyebrow)', type: 'text' },
+      { key: 'hero_subtitle', label: 'Texto chico de arriba', type: 'text' },
       { key: 'hero_title',    label: 'Título principal',     type: 'text' },
-      { key: 'hero_image_url', label: 'Foto del hero',       type: 'hero' },
+      { key: 'hero_image_url', label: 'Foto de portada',     type: 'hero' },
       { key: 'portada_prenda', label: 'Qué prenda se ve en la foto: el final de su link (por ejemplo top-flower). Si no la tenés en la tienda, poné un guion', type: 'text', placeholder: 'top-flower' },
     ],
   },
   {
-    title: 'Barra de promoción (arriba de todo)',
+    title: 'Barra de promoción',
     description: 'La franja superior del sitio. Usala para anuncios cortos: "Envío gratis esta semana", "Nueva colección", etc. Podés ponerle un link y cambiarle los colores.',
     fields: [
       { key: 'promo_bar_enabled', label: '¿Mostrar la barra?', type: 'toggle' },
@@ -40,11 +40,11 @@ const SECTIONS = [
     ],
   },
   {
-    title: 'Banner del home (promoción / destacado)',
+    title: 'Banner del inicio',
     description: 'Una sección con foto, texto y botón que aparece en la página principal. Prendela cuando quieras destacar algo (una colección, una promo, un anuncio). Si la apagás, no se muestra.',
     fields: [
       { key: 'home_banner_enabled',   label: '¿Mostrar el banner?', type: 'toggle' },
-      { key: 'home_banner_eyebrow',   label: 'Antetítulo (opcional)', type: 'text', placeholder: 'Nueva colección' },
+      { key: 'home_banner_eyebrow',   label: 'Texto chico de arriba (opcional)', type: 'text', placeholder: 'Nueva colección' },
       { key: 'home_banner_title',     label: 'Título', type: 'text', placeholder: 'Invierno 2026' },
       { key: 'home_banner_body',      label: 'Texto', type: 'textarea' },
       { key: 'home_banner_cta_label', label: 'Texto del botón', type: 'text', placeholder: 'Ver la colección' },
@@ -54,14 +54,14 @@ const SECTIONS = [
   },
   {
     title: 'Próximo drop',
-    description: 'El bloque de expectativa del home: nombre del drop, cuenta regresiva y captura para la lista VIP ("lo ves 24 horas antes"). Prendelo unas 3 semanas antes de cada lanzamiento (el paso a paso vive en Estrategia → Drops). Cuando la fecha pasa, el bloque cambia solo a "Ya está online" con un botón a la colección.',
+    description: 'El bloque del inicio que anuncia el drop: nombre del drop, cuenta regresiva y captura para la lista VIP ("lo ves 24 horas antes"). Prendelo unas 3 semanas antes de cada lanzamiento (el paso a paso vive en Estrategia → Drops). Cuando la fecha pasa, el bloque cambia solo a "Ya está online" con un botón a la colección.',
     fields: [
       { key: 'drop_enabled', label: '¿Mostrar el bloque del próximo drop?', type: 'toggle' },
       { key: 'drop_name', label: 'Nombre del drop', type: 'text', placeholder: "Verano '26" },
       { key: 'drop_date', label: 'Fecha y hora del lanzamiento (hora de Montevideo)', type: 'datetime' },
       { key: 'drop_teaser', label: 'Texto de expectativa', type: 'textarea', placeholder: 'Bikinis, salidas de playa y tops nuevos — pocas unidades de cada uno, tejidas una por una.' },
       { key: 'drop_image_url', label: 'Foto del adelanto (opcional)', type: 'image' },
-      { key: 'drop_collection_slug', label: 'Slug de la colección (opcional)', type: 'text', placeholder: 'verano-26' },
+      { key: 'drop_collection_slug', label: 'Colección del drop: el final de su link (opcional)', type: 'text', placeholder: 'verano-26' },
     ],
   },
   {
@@ -83,35 +83,35 @@ const SECTIONS = [
   },
   {
     title: 'Tarjeta de regalo',
-    description: 'La página dahila.uy/regalo: quien regala elige monto y mensaje y te escribe por WhatsApp. Cuando cobrás, creá en /admin/cupones un cupón de monto fijo con ese valor y mandale el código. Los montos sugeridos salen de los precios reales de la tienda.',
+    description: 'La página dahila.uy/regalo: quien regala elige monto y mensaje y te escribe por WhatsApp. Cuando cobrás, creá en Cupones un cupón de monto fijo con ese valor y mandale el código. Los montos sugeridos salen de los precios reales de la tienda.',
     fields: [
       { key: 'regalo_enabled', label: '¿Ofrecer tarjetas de regalo? (página, link del pie y franja de Navidad)', type: 'toggle' },
     ],
   },
   {
     title: 'Sobre nosotros',
-    description: 'La sección del home (foto + texto) y la página "Sobre nosotros". Todo es editable.',
+    description: 'La sección del inicio (foto y texto) y la página "Sobre nosotros". Todo es editable.',
     fields: [
-      { key: 'about_eyebrow', label: 'Antetítulo',           type: 'text' },
+      { key: 'about_eyebrow', label: 'Texto chico de arriba',           type: 'text' },
       { key: 'about_title',   label: 'Título',               type: 'text' },
-      { key: 'about_title_em', label: 'Título — 2ª línea en cursiva (solo home)', type: 'text' },
+      { key: 'about_title_em', label: 'Título, 2ª línea en cursiva (solo en el inicio)', type: 'text' },
       { key: 'about_body',    label: 'Texto principal',      type: 'textarea' },
       { key: 'about_body_2',  label: 'Texto adicional (opcional, solo página)', type: 'textarea' },
       { key: 'about_quote',   label: 'Frase destacada (opcional, solo página)', type: 'textarea' },
       { key: 'about_image_url', label: 'Foto',               type: 'image' },
-      { key: 'about_cta',     label: 'Texto del botón (home)', type: 'text' },
+      { key: 'about_cta',     label: 'Texto del botón (en el inicio)', type: 'text' },
     ],
   },
   {
-    title: 'Sobre nosotros — Valores',
+    title: 'Sobre nosotros: valores',
     description: 'Los 3 bloques de valores en la página "Sobre nosotros".',
     fields: [
-      { key: 'about_value_1_title', label: 'Valor 1 — Título', type: 'text' },
-      { key: 'about_value_1_body',  label: 'Valor 1 — Texto',  type: 'textarea' },
-      { key: 'about_value_2_title', label: 'Valor 2 — Título', type: 'text' },
-      { key: 'about_value_2_body',  label: 'Valor 2 — Texto',  type: 'textarea' },
-      { key: 'about_value_3_title', label: 'Valor 3 — Título', type: 'text' },
-      { key: 'about_value_3_body',  label: 'Valor 3 — Texto',  type: 'textarea' },
+      { key: 'about_value_1_title', label: 'Valor 1: título', type: 'text' },
+      { key: 'about_value_1_body',  label: 'Valor 1: texto',  type: 'textarea' },
+      { key: 'about_value_2_title', label: 'Valor 2: título', type: 'text' },
+      { key: 'about_value_2_body',  label: 'Valor 2: texto',  type: 'textarea' },
+      { key: 'about_value_3_title', label: 'Valor 3: título', type: 'text' },
+      { key: 'about_value_3_body',  label: 'Valor 3: texto',  type: 'textarea' },
     ],
   },
   {
@@ -124,8 +124,8 @@ const SECTIONS = [
     ],
   },
   {
-    title: 'Página "Sobre nosotros" — fotos',
-    description: 'Las 3 fotos en formato retrato (3:4) que aparecen al pie de la página Atelier.',
+    title: 'Sobre nosotros: fotos',
+    description: 'Las 3 fotos en formato retrato (3:4) que aparecen al pie de la página "Sobre nosotros".',
     fields: [
       { key: 'atelier_photo_1', label: 'Foto 1', type: 'image' },
       { key: 'atelier_photo_2', label: 'Foto 2', type: 'image' },
@@ -134,7 +134,7 @@ const SECTIONS = [
   },
   {
     title: 'Esta semana en el taller',
-    description: 'Un bloque en el home donde Anush puede contar qué está tejiendo. Humaniza la marca sin necesitar Instagram. Si está apagado o el texto vacío, no se muestra.',
+    description: 'Un bloque en el inicio donde Anush puede contar qué está tejiendo. Humaniza la marca sin necesitar Instagram. Si está apagado o el texto vacío, no se muestra.',
     fields: [
       { key: 'atelier_note_enabled',   label: '¿Mostrar esta sección?', type: 'toggle' },
       { key: 'atelier_note_text',      label: 'Texto (en voz de Anush, estilo conversacional)', type: 'textarea', placeholder: 'Esta semana estoy terminando dos cardigans de lana merino para pedidos de julio. Si querés uno igual, escribime.' },
@@ -143,21 +143,21 @@ const SECTIONS = [
     ],
   },
   {
-    title: 'Ficha de producto — pasos del proceso',
-    description: 'Un mini-stepper de 3 pasos que aparece en prendas "solo a medida" para explicar cómo funciona encargar. Reducís el miedo a pedir. Si está apagado, no se muestra.',
+    title: 'Pasos para encargar, en la ficha',
+    description: 'Tres pasos que aparecen en prendas "solo a medida" para explicar cómo funciona encargar. Si está apagado, no se muestra.',
     fields: [
       { key: 'pdp_process_enabled', label: '¿Mostrar el proceso en fichas a medida?', type: 'toggle' },
-      { key: 'pdp_process_step_1_label', label: 'Paso 1 — Título', type: 'text', placeholder: 'Armás tu idea' },
-      { key: 'pdp_process_step_1_body',  label: 'Paso 1 — Texto',  type: 'textarea', placeholder: 'Prenda, lana, colores y talle, con tu foto si tenés.' },
-      { key: 'pdp_process_step_2_label', label: 'Paso 2 — Título', type: 'text', placeholder: 'Te paso precio y plazo' },
-      { key: 'pdp_process_step_2_body',  label: 'Paso 2 — Texto',  type: 'textarea', placeholder: 'Te confirmo todo por WhatsApp antes de empezar.' },
-      { key: 'pdp_process_step_3_label', label: 'Paso 3 — Título', type: 'text', placeholder: 'Te lo tejo' },
-      { key: 'pdp_process_step_3_body',  label: 'Paso 3 — Texto',  type: 'textarea', placeholder: 'Trabajo en tu prenda y te aviso cuando está lista para enviar.' },
+      { key: 'pdp_process_step_1_label', label: 'Paso 1: título', type: 'text', placeholder: 'Armás tu idea' },
+      { key: 'pdp_process_step_1_body',  label: 'Paso 1: texto',  type: 'textarea', placeholder: 'Prenda, lana, colores y talle, con tu foto si tenés.' },
+      { key: 'pdp_process_step_2_label', label: 'Paso 2: título', type: 'text', placeholder: 'Te paso precio y plazo' },
+      { key: 'pdp_process_step_2_body',  label: 'Paso 2: texto',  type: 'textarea', placeholder: 'Te confirmo todo por WhatsApp antes de empezar.' },
+      { key: 'pdp_process_step_3_label', label: 'Paso 3: título', type: 'text', placeholder: 'Te lo tejo' },
+      { key: 'pdp_process_step_3_body',  label: 'Paso 3: texto',  type: 'textarea', placeholder: 'Trabajo en tu prenda y te aviso cuando está lista para enviar.' },
     ],
   },
   {
     title: 'Preguntas frecuentes',
-    description: 'Las 5 preguntas que aparecen al final del home.',
+    description: 'Las 5 preguntas que aparecen al final del inicio.',
     fields: [
       { key: 'faq_1_q', label: 'Pregunta 1', type: 'text' },
       { key: 'faq_1_a', label: 'Respuesta 1', type: 'textarea' },
@@ -173,7 +173,7 @@ const SECTIONS = [
   },
   {
     title: 'Contacto',
-    description: 'Cómo te encuentran los clientes. WhatsApp, Instagram y ubicación se ven en el footer y en Contacto. Los perfiles de abajo no se muestran: le dicen a Google y a las IAs cuáles son tus cuentas oficiales, y el link de reseñas activa dahila.uy/resena.',
+    description: 'Cómo te encuentran los clientes. WhatsApp, Instagram y ubicación se ven al pie de la web y en Contacto. Los perfiles de abajo no se muestran: le dicen a Google y a las IAs cuáles son tus cuentas oficiales, y el link de reseñas activa dahila.uy/resena.',
     fields: [
       { key: 'contact_whatsapp',     label: 'WhatsApp (visible)',         type: 'text', placeholder: '+598 99 850 073' },
       { key: 'contact_whatsapp_url', label: 'Link de WhatsApp (https://wa.me/598…)', type: 'whatsapp', placeholder: 'https://wa.me/59899850073' },
@@ -186,7 +186,7 @@ const SECTIONS = [
       { key: 'tiktok_url',           label: 'TikTok (link)',              type: 'text', placeholder: 'https://www.tiktok.com/@...' },
       { key: 'facebook_url',         label: 'Facebook (link)',            type: 'text', placeholder: 'https://www.facebook.com/...' },
       { key: 'pinterest_url',        label: 'Pinterest (link)',           type: 'text', placeholder: 'https://www.pinterest.com/...' },
-      { key: 'brand_short_intro',    label: 'Frase corta de marca (footer)', type: 'textarea' },
+      { key: 'brand_short_intro',    label: 'Frase corta de marca (al pie de la web)', type: 'textarea' },
     ],
   },
   {
@@ -197,7 +197,7 @@ const SECTIONS = [
     ],
   },
   {
-    title: 'Lista de espera (tiempo de entrega)',
+    title: 'Lista de espera',
     description: 'Cuando tenés pedidos en cola, contalo acá: se muestra en cada producto (en lugar de la fecha estimada) y en el carrito, antes de que la clienta abra WhatsApp. Saber la espera ANTES de pedir genera confianza; descubrirla en el chat la rompe. Actualizalo cuando cambie la cola; si lo apagás o borrás el texto, vuelve la fecha estimada normal de cada producto.',
     fields: [
       { key: 'queue_note_enabled', label: '¿Mostrar el aviso de lista de espera?', type: 'toggle' },
@@ -215,15 +215,15 @@ const SECTIONS = [
     ],
   },
   {
-    title: 'Información (envíos, pagos, cuidados)',
-    description: 'Se muestra en la página "Información" (link en el footer) y donde corresponda.',
+    title: 'Envíos, pagos y cuidados',
+    description: 'Se muestra en la página "Información" (link al pie de la web) y donde corresponda.',
     fields: [
       { key: 'size_guide_note',  label: 'Nota de la tabla de talles', type: 'textarea' },
       { key: 'envio_departamentos', label: 'Envío por departamento (uno por renglón, por ejemplo: Canelones 240). Si no lo tocás, valen los precios que se ven en la página Información. Con esto cargado, los dos montos de abajo no se usan.', type: 'textarea', placeholder: 'Montevideo 210\nCanelones, San José, Florida 240\nMaldonado, Lavalleja, Colonia, Flores, Durazno, Rocha 280\nSoriano, Treinta y Tres, Río Negro 320\nPaysandú, Tacuarembó, Cerro Largo, Salto, Rivera, Artigas 360' },
       { key: 'envio_montevideo', label: 'Envío a Montevideo (monto en $, vacío = a coordinar)', type: 'money', placeholder: '200' },
       { key: 'envio_interior', label: 'Envío al interior (monto en $, vacío = a coordinar)', type: 'money', placeholder: '300' },
       { key: 'envio_retiro', label: 'Retiro (dónde se puede retirar, vacío = no hay)', type: 'text', placeholder: 'Pocitos, coordinando por WhatsApp' },
-      { key: 'shipping_estimate', label: 'Envío — línea corta (se usa solo si no cargaste ningún monto arriba)', type: 'text', placeholder: 'Envío a todo Uruguay, el costo lo coordinamos por WhatsApp' },
+      { key: 'shipping_estimate', label: 'Envío, línea corta (se usa solo si no cargaste ningún monto arriba)', type: 'text', placeholder: 'Envío a todo Uruguay, el costo lo coordinamos por WhatsApp' },
       { key: 'free_shipping_threshold', label: 'Envío gratis desde (monto en $, vacío = apagado)', type: 'money', placeholder: '1600' },
       { key: 'pdp_trust_1', label: 'Garantía 1 (en cada producto)', type: 'text', placeholder: 'Envío a todo Uruguay' },
       { key: 'pdp_trust_2', label: 'Garantía 2 (en cada producto)', type: 'text', placeholder: 'Hecho a mano' },
@@ -235,11 +235,11 @@ const SECTIONS = [
     ],
   },
   {
-    title: 'Tarjeta QR (gracias por tu compra)',
-    description: 'La página que se abre al escanear el QR de la tarjetita que va en cada paquete (dahila.uy/gracias — no está linkeada en ningún otro lado del sitio). Muestra una nota tuya firmada, el regalo para la próxima compra (se aplica solo en el carrito), cómo cuidar la prenda, cómo dejar una reseña o mandar una foto, y la lista privada. El código tiene que existir como cupón real en /admin/cupones con el mismo texto exacto.',
+    title: 'Tarjeta QR de gracias',
+    description: 'La página que se abre al escanear el QR de la tarjetita que va en cada paquete (dahila.uy/gracias; no hay otro link que lleve ahí). Muestra una nota tuya firmada, el regalo para la próxima compra (se aplica solo en el carrito), cómo cuidar la prenda, cómo dejar una reseña o mandar una foto, y la lista privada. El código tiene que existir como cupón real en /admin/cupones con el mismo texto exacto.',
     fields: [
       { key: 'qr_thanks_enabled', label: '¿Mostrar el descuento? (apagalo si se te acabaron las tarjetas o el cupón)', type: 'toggle' },
-      { key: 'qr_thanks_eyebrow', label: 'Antetítulo', type: 'text', placeholder: 'Solo para vos' },
+      { key: 'qr_thanks_eyebrow', label: 'Texto chico de arriba', type: 'text', placeholder: 'Solo para vos' },
       { key: 'qr_thanks_title',   label: 'Título', type: 'text', placeholder: 'Gracias por elegir algo hecho a mano' },
       { key: 'qr_thanks_body',    label: 'Nota firmada (va con tu nombre y tu foto de "La artesana")', type: 'textarea', placeholder: 'Tu prenda se tejió a mano, punto por punto, en Montevideo. Ojalá la uses mucho y te acompañe años.' },
       { key: 'qr_discount_code',    label: 'Código del cupón (tiene que existir igual en /admin/cupones)', type: 'text', placeholder: 'GRACIAS15' },
@@ -252,6 +252,15 @@ type FieldType = 'text' | 'textarea' | 'image' | 'hero' | 'toggle' | 'color' | '
 
 // Tipo y etiqueta de cada clave, para validar al guardar y para nombrar la
 // clave si otra pantalla la cambió mientras tanto.
+/** Las secciones, por lo que Anush viene a hacer. El número es su lugar en SECTIONS (y su link: #config-sec-N). */
+const GRUPOS: [string, number[]][] = [
+  ['El inicio de la web', [0, 1, 2, 3, 4, 11, 13]],
+  ['Vos y la marca', [7, 8, 9, 10]],
+  ['Encargos y envíos', [16, 17, 18, 12]],
+  ['Cómo te escriben', [14, 15, 5]],
+  ['Regalos y gracias', [6, 19]],
+]
+
 const FIELD_TYPE: Record<string, FieldType> = Object.fromEntries(
   SECTIONS.flatMap((s) => s.fields.map((f) => [f.key, f.type as FieldType])),
 )
@@ -773,7 +782,7 @@ export default function ConfiguracionAdminPage() {
       setSaved(loaded)
     } catch (e) {
       console.error('Error cargando configuración', e)
-      setError('No se pudo cargar la configuración. Ejecutá database/schema-extra.sql en Supabase si todavía no lo hiciste.')
+      setError('No se pudo cargar la configuración. Recargá la página; si sigue, avisale a SIAR.')
     } finally {
       setLoading(false)
     }
@@ -783,6 +792,20 @@ export default function ConfiguracionAdminPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadSettings()
   }, [loadSettings])
+
+  // Un link a una sección (#config-sec-3) o a un campo (#campo-hero_title) la abre y baja hasta ahí.
+  useEffect(() => {
+    if (loading) return
+    const ir = () => {
+      const e = document.getElementById(window.location.hash.slice(1)), caja = e?.closest('details.config-sec') as HTMLDetailsElement | null | undefined
+      if (!e || !caja) return
+      caja.open = true
+      e.scrollIntoView?.({ block: 'start' })
+    }
+    ir()
+    window.addEventListener('hashchange', ir)
+    return () => window.removeEventListener('hashchange', ir)
+  }, [loading])
 
   const update = (key: string, value: string) => {
     setSettings((prev) => ({ ...prev, [key]: value }))
@@ -897,7 +920,7 @@ export default function ConfiguracionAdminPage() {
       <div className="admin-page-header">
         <div>
           <h2>Configuración del sitio</h2>
-          <p>Editá textos, fotos e información de contacto. Los cambios se ven en vivo en el sitio.</p>
+          <p>Los textos, las fotos y los datos de la web. Tocá lo que quieras cambiar y guardá.</p>
         </div>
       </div>
 
@@ -925,40 +948,21 @@ export default function ConfiguracionAdminPage() {
         </div>
       )}
 
-      {/* Índice: la página es larga (15 secciones) — estos chips saltan directo
-          a cada una, clave en el teléfono donde el scroll se hace eterno. */}
-      <nav aria-label="Secciones de configuración" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
-        {SECTIONS.map((section, i) => (
-          <a
-            key={section.title}
-            href={`#config-sec-${i}`}
-            style={{
-              fontSize: 12, color: '#4A4143', textDecoration: 'none',
-              border: '1px solid rgba(31,26,27,0.16)', borderRadius: 999,
-              padding: '6px 12px', background: '#fff', whiteSpace: 'nowrap',
-            }}
-          >
-            {section.title}
-          </a>
-        ))}
-      </nav>
-
       <form id="config-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        {SECTIONS.map((section, sectionIndex) => (
-          <section key={section.title} id={`config-sec-${sectionIndex}`} className="admin-card" style={{ scrollMarginTop: 16 }}>
-            <div style={{ marginBottom: 14, paddingBottom: 10, borderBottom: '1px solid rgba(31,26,27,0.10)' }}>
-              <h3 style={{ margin: 0, fontWeight: 400, fontSize: '1.1rem', fontFamily: 'var(--font-display)' }}>
-                {section.title}
-              </h3>
-              <SectionDescription text={section.description} />
-            </div>
+        {GRUPOS.map(([grupo, cuales]) => (
+          <div key={grupo} className="config-grupo">
+          <h3>{grupo}</h3>
+          {cuales.map((sectionIndex) => { const section = SECTIONS[sectionIndex], prende = section.fields.find((f) => f.type === 'toggle'); return (
+          <details key={section.title} id={`config-sec-${sectionIndex}`} className="config-sec">
+            <summary><b>{section.title}</b>{prende && settings[prende.key] === 'false' && <span>Apagado</span>}</summary>
+            <SectionDescription text={section.description} />
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
               {section.fields.map((field) => {
                 const value = settings[field.key] ?? ''
                 const fieldType: FieldType = field.type
                 return (
-                  <div key={field.key} className="admin-field">
+                  <div key={field.key} id={`campo-${field.key}`} className="admin-field" style={{ scrollMarginTop: 16 }}>
                     <label htmlFor={field.key} style={{ display: 'block', marginBottom: 6 }}>
                       {field.label}
                     </label>
@@ -1056,7 +1060,9 @@ export default function ConfiguracionAdminPage() {
                 )
               })}
             </div>
-          </section>
+          </details>
+          ) })}
+          </div>
         ))}
 
         <div
@@ -1089,7 +1095,7 @@ export default function ConfiguracionAdminPage() {
             disabled={saving || !isDirty}
             style={{ minWidth: 200 }}
           >
-            {saving ? 'Guardando...' : 'Guardar cambios'}
+            {saving ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </div>
       </form>
@@ -1105,7 +1111,7 @@ export default function ConfiguracionAdminPage() {
           disabled={saving || !isDirty}
           style={{ flex: 1 }}
         >
-          {saving ? 'Guardando...' : 'Guardar cambios'}
+          {saving ? 'Guardando…' : 'Guardar cambios'}
         </button>
       </div>
     </div>
