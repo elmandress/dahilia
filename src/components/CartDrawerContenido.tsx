@@ -16,9 +16,11 @@ import { pickAddonSuggestions, addonAction } from '@/lib/addons'
 import { cartItemIssue, motivoNoDisponible, plazoLinea } from '@/lib/cart-summary'
 import { salidaSinPedido } from '@/lib/carrito-salida'
 import { couponMemory } from '@/lib/coupon-memory'
+import { EnvioGratis } from '@/components/EnvioGratis'
 import { useWhatsAppCheckout } from '@/components/checkout/useWhatsAppCheckout'
 import { PedidoEnviado } from '@/components/checkout/PedidoEnviado'
 import { track } from '@/lib/analytics'
+import { rangoEnvio } from '@/lib/envio'
 
 const noSubscribe = () => () => {}
 
@@ -34,7 +36,7 @@ const noSubscribe = () => () => {}
 export function CartDrawerContenido() {
   const {
     items, buyableItems: buyable, unavailableItems, cartTotal, discounts, addonCandidates,
-    shippingEstimate, freeShippingThreshold, queueNote, whatsappUrl,
+    shippingEstimate, envios, envio, freeShippingThreshold, queueNote, whatsappUrl,
     closeDrawer, updateQty, removeFromCart, addToCart, clearCart,
   } = useCart()
   const router = useRouter()
@@ -72,7 +74,7 @@ export function CartDrawerContenido() {
   const overThreshold = freeShippingThreshold > 0 && cartTotal >= freeShippingThreshold
   const { checkout, checkingOut, sentOrder, recienEnviado, clearSent, copyOrder, copied, yaEnviadoHace } = useWhatsAppCheckout({
     buyable, discounts, subtotal: cartTotal, total: cartTotal, couponDiscount: 0, freeShipping: false,
-    overThreshold, freeShippingThreshold, coupon: null, giftNote: '', whatsappUrl, desde: 'cajon',
+    overThreshold, freeShippingThreshold, coupon: null, giftNote: '', whatsappUrl, desde: 'cajon', envio, rango: envios.length ? rangoEnvio(envios) : undefined,
   })
   // "Cerrar" del aviso solo lo esconde: el botón sigue reabriendo el pedido.
   const [avisoCerrado, setAvisoCerrado] = useState<string | null>(null)
@@ -92,7 +94,7 @@ export function CartDrawerContenido() {
           justifyContent: 'center', gap: 14, padding: 24, textAlign: 'center',
         }}>
           <span style={{ color: dahila.ink300 }}><Icon name="shopping-bag" size={40} /></span>
-          <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0 }}>
+          <p style={{ fontFamily: dahila.fontSans, fontSize: 16, color: dahila.ink700, margin: 0 }}>
             Tu carrito está vacío.
           </p>
           <button
@@ -100,8 +102,7 @@ export function CartDrawerContenido() {
             style={{
               marginTop: 4, background: dahila.ink900, color: '#fff', border: 'none',
               borderRadius: 10, padding: '12px 22px', cursor: 'pointer',
-              fontFamily: dahila.fontSans, fontSize: 12, letterSpacing: '0.06em',
-              textTransform: 'uppercase',
+              fontFamily: dahila.fontSans, fontSize: 14,
             }}
           >
             Ver la tienda
@@ -139,28 +140,28 @@ export function CartDrawerContenido() {
                       <ImagenConRespaldo slug={item.product.slug} src={photo} alt={item.product.name} fill sizes="64px" placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover' }} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <div style={{ fontFamily: dahila.fontDisplay, fontSize: 15, color: dahila.ink500, lineHeight: 1.2 }}>
+                      <div style={{ fontFamily: dahila.fontDisplay, fontSize: 17, color: dahila.ink700, lineHeight: 1.2 }}>
                         {item.product.name}
                       </div>
-                      <div style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500 }}>{talle}</div>
+                      <div style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700 }}>{talle}</div>
                       {issue === 'talle-inexistente' ? (
                         <Link
                           href={`/tienda/${item.product.slug}`}
                           onClick={closeDrawer}
-                          style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.wine600, textDecoration: 'underline', textUnderlineOffset: 3, padding: '2px 0' }}
+                          style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.wine600, textDecoration: 'underline', textUnderlineOffset: 3, padding: '2px 0' }}
                         >
                           Ese {variantLabel(item.product.sizes) === 'Modelo' ? 'modelo' : 'talle'} cambió: elegilo de nuevo
                         </Link>
                       ) : (
                         // El mismo motivo que /carrito (NEG-2): "Se agotó",
                         // "Ahora se teje solo a medida", "Todavía no está a la venta".
-                        <div style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700 }}>
+                        <div style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700 }}>
                           {motivoNoDisponible(issue, item.product)}: no se incluye en el pedido
                         </div>
                       )}
                       <button onClick={() => removeFromCart(item.id)} aria-label={`Quitar ${item.product.name}`} style={{
                         background: 'transparent', border: 'none', cursor: 'pointer', alignSelf: 'flex-start',
-                        fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500,
+                        fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700,
                         textDecoration: 'underline', padding: 0, minHeight: 44,
                       }}>Quitar</button>
                     </div>
@@ -188,21 +189,21 @@ export function CartDrawerContenido() {
                   </button>
 
                   <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <div style={{ fontFamily: dahila.fontDisplay, fontSize: 15, color: dahila.ink900, lineHeight: 1.2 }}>
+                    <div style={{ fontFamily: dahila.fontDisplay, fontSize: 17, color: dahila.ink900, lineHeight: 1.2 }}>
                       {item.product.name}
                     </div>
-                    <div style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500 }}>{talle}</div>
+                    <div style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700 }}>{talle}</div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
                       <PriceBlock list={list} final={price} size="sm" />
                     </div>
                     {plazo && (
-                      <div style={{ fontFamily: dahila.fontSans, fontSize: 11, fontWeight: plazo.ready ? 500 : 400, color: plazo.ready ? dahila.wine600 : dahila.ink500 }}>
+                      <div style={{ fontFamily: dahila.fontSans, fontSize: 14, fontWeight: plazo.ready ? 500 : 400, color: plazo.ready ? dahila.wine600 : dahila.ink700 }}>
                         {plazo.text}
                       </div>
                     )}
 
                     {/* Qty + remove */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 4 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 2, border: `1px solid ${dahila.borderStrong}`, borderRadius: 999, padding: '0 2px' }}>
                         <button
                           onClick={() => updateQty(item.id, item.qty - 1)}
@@ -210,7 +211,7 @@ export function CartDrawerContenido() {
                           disabled={item.qty <= 1}
                           style={{ ...qtyBtn, cursor: item.qty <= 1 ? 'default' : 'pointer', color: item.qty <= 1 ? dahila.ink300 : dahila.ink900 }}
                         ><Icon name="minus" size={12} /></button>
-                        <span style={{ fontFamily: dahila.fontSans, fontSize: 13, minWidth: 16, textAlign: 'center' }}>{item.qty}</span>
+                        <span style={{ fontFamily: dahila.fontSans, fontSize: 15, minWidth: 16, textAlign: 'center' }}>{item.qty}</span>
                         <button
                           onClick={() => updateQty(item.id, item.qty + 1)}
                           aria-label="Sumar uno"
@@ -221,8 +222,8 @@ export function CartDrawerContenido() {
                       </div>
                       <button onClick={() => removeFromCart(item.id)} aria-label={`Quitar ${item.product.name}`} style={{
                         background: 'transparent', border: 'none', cursor: 'pointer',
-                        fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500,
-                        textDecoration: 'underline', padding: 0,
+                        fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700,
+                        textDecoration: 'underline', textUnderlineOffset: 3, padding: 0,
                       }}>Quitar</button>
                     </div>
                   </div>
@@ -239,10 +240,9 @@ export function CartDrawerContenido() {
             {addonSuggestions.length > 0 && !todoNoDisponible && (
               <section aria-label="Sumale un detalle" style={{ padding: '16px 0 12px', display: 'flex', flexDirection: 'column', gap: 12 }}>
                 <span aria-hidden="true" style={{
-                  fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.22em',
-                  textTransform: 'uppercase', color: dahila.ink500,
+                  fontFamily: dahila.fontSans, fontSize: 16, fontWeight: 500, color: dahila.ink900,
                 }}>
-                  Sumale un detalle
+                  Viajan en el mismo envío
                 </span>
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {addonSuggestions.map((p) => {
@@ -267,7 +267,7 @@ export function CartDrawerContenido() {
                             href={`/tienda/${p.slug}`}
                             onClick={closeDrawer}
                             style={{
-                              fontFamily: dahila.fontDisplay, fontSize: 13.5, color: dahila.ink900, lineHeight: 1.25, padding: '4px 0',
+                              fontFamily: dahila.fontDisplay, fontSize: 15, color: dahila.ink900, lineHeight: 1.25, padding: '4px 0',
                               overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', textDecoration: 'none',
                             }}
                           >{p.name}</Link>
@@ -279,7 +279,7 @@ export function CartDrawerContenido() {
                               style={{
                                 background: 'transparent', border: 'none', padding: '5px 0',
                                 cursor: justAdded ? 'default' : 'pointer', alignSelf: 'flex-start',
-                                fontFamily: dahila.fontSans, fontSize: 12,
+                                fontFamily: dahila.fontSans, fontSize: 14,
                                 color: justAdded ? '#1E8449' : dahila.wine600,
                                 textDecoration: justAdded ? 'none' : 'underline', textUnderlineOffset: 3,
                               }}
@@ -294,7 +294,7 @@ export function CartDrawerContenido() {
                               onClick={closeDrawer}
                               style={{
                                 alignSelf: 'flex-start', minHeight: 44, display: 'inline-flex', alignItems: 'center',
-                                fontFamily: dahila.fontSans, fontSize: 12, color: dahila.wine600,
+                                fontFamily: dahila.fontSans, fontSize: 14, color: dahila.wine600,
                                 textDecoration: 'underline', textUnderlineOffset: 3,
                               }}
                             >
@@ -322,7 +322,7 @@ export function CartDrawerContenido() {
               // pedirla a medida, la lista privada o preguntar si se puede
               // volver a tejer.
               <>
-                <p style={{ fontFamily: dahila.fontSans, fontSize: 12.5, color: dahila.ink700, margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0, lineHeight: 1.5 }}>
                   {salida.texto}
                 </p>
                 {salida.externo ? (
@@ -342,7 +342,7 @@ export function CartDrawerContenido() {
                   </Link>
                 )}
                 <Link href="/tienda?ya=1" onClick={closeDrawer} style={secondaryLink}>
-                  Ver piezas en stock
+                  Ver las ya tejidas
                 </Link>
               </>
             ) : (
@@ -355,9 +355,9 @@ export function CartDrawerContenido() {
                       suma, y el mensaje de WhatsApp sí ("+ envío según zona").
                       Con envío gratis alcanzado no se agrega; con un cupón
                       recordado tampoco se afirma nada (lo calcula /carrito). */}
-                  <span style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  <span style={{ fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700, }}>
                     Subtotal{!overThreshold && !cuponRecordado && (
-                      <span style={{ textTransform: 'none', letterSpacing: 0, fontSize: 12, color: dahila.ink500 }}> + envío</span>
+                      <span style={{ fontSize: 14, color: dahila.ink700 }}> {envio ? `+ envío a ${envio.depto}, ${formatPrice(envio.costo)}` : envios.length ? `+ envío (${rangoEnvio(envios)})` : '+ envío'}</span>
                     )}
                   </span>
                   <span style={{ fontFamily: dahila.fontDisplay, fontSize: 22, color: dahila.ink900 }}>{formatPrice(cartTotal)}</span>
@@ -365,30 +365,21 @@ export function CartDrawerContenido() {
                 {/* Con el aviso del pedido a la vista, el envío y "Te faltan…"
                     ya no aportan: en un iPhone SE de 4" la lista quedaba en
                     67 px, menos de una fila (NEG-3, 05/11/2026). */}
-                {!avisoVisible && shippingEstimate.trim() && (
-                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700, margin: 0 }}>
-                    <Icon name="truck" size={14} color={dahila.ink500} /> {shippingEstimate}
+                {!avisoVisible && !overThreshold && !envios.length && shippingEstimate.trim() && (
+                  <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0 }}>
+                    <Icon name="truck" size={14} color={dahila.ink700} /> {shippingEstimate}
                   </p>
                 )}
-                {/* Umbral de envío gratis — un renglón honesto, sin barras ni
-                    apuro. Sobre lo pedible: lo agotado no acerca el envío
+                {/* Umbral de envío gratis: una frase y una raya fina, sin apuro. Sobre lo pedible: lo agotado no acerca el envío
                     gratis. Con un cupón recordado no se afirma nada (COR-01):
                     /carrito calcula el umbral sobre el total con el cupón, y el
                     cajón prometía un envío gratis que allá faltaba. */}
                 {!avisoVisible && freeShippingThreshold > 0 && (
                   cuponRecordado ? (
-                    <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, margin: 0 }}>
+                    <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0 }}>
                       Con tu cupón, el total y el envío se calculan en el carrito.
                     </p>
-                  ) : overThreshold ? (
-                    <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: '#1E8449', margin: 0 }}>
-                      ✓ Envío gratis — tu pedido supera los {formatPrice(freeShippingThreshold)}
-                    </p>
-                  ) : (
-                    <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, margin: 0 }}>
-                      Te faltan {formatPrice(freeShippingThreshold - cartTotal)} para el envío gratis
-                    </p>
-                  )
+                  ) : <EnvioGratis id="cajon" total={cartTotal} />
                 )}
                 {pedirDesdeCajon ? (
                   <>
@@ -403,9 +394,17 @@ export function CartDrawerContenido() {
                     )}
                     {/* El sitio sabe que el pedido se armó, no si se mandó (NEG-6). */}
                     {yaEnviadoHace && (
-                      <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700, margin: 0, lineHeight: 1.5 }}>
+                      <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0, lineHeight: 1.5 }}>
                         Ya armaste este pedido hace {yaEnviadoHace}. Si no llegaste a mandárselo a Anush, tocá el botón.
                       </p>
+                    )}
+                    {/* Dos caminos del mismo tamaño y bien distintos (25/12/2026): primero
+                        ver el carrito, que es lo que se vino a hacer; WhatsApp va
+                        abajo, en blanco con el borde verde. */}
+                    {!avisoVisible && (
+                      <Link href="/carrito" onClick={closeDrawer} className="cajon-ver" style={{ ...ctaBtn, background: dahila.ink900, color: '#fff', border: `1px solid ${dahila.ink900}`, textDecoration: 'none' }}>
+                        Ver carrito
+                      </Link>
                     )}
                     {/* Sin el aria-label "Coordinar pedido por WhatsApp…" del
                         botón de /carrito a propósito: las pruebas lo buscan
@@ -421,49 +420,39 @@ export function CartDrawerContenido() {
                       aria-busy={checkingOut}
                       style={{
                         ...ctaBtn,
-                        ...(sentOrder
-                          ? { background: '#fff', color: dahila.whatsapp, border: `1px solid ${dahila.whatsapp}` }
-                          : { background: dahila.whatsapp, color: '#fff', border: 'none' }),
+                        background: '#fff', color: dahila.ink900, border: `1px solid ${dahila.whatsapp}`,
                         cursor: checkingOut ? 'default' : 'pointer',
                         opacity: checkingOut ? 0.7 : 1,
                       }}
                     >
-                      <Icon name="whatsapp-logo" weight="fill" size={18} color={sentOrder ? dahila.whatsapp : '#fff'} />
-                      {checkingOut ? 'Abriendo WhatsApp…' : sentOrder ? 'Abrir WhatsApp de nuevo' : 'Pedir por WhatsApp'}
+                      <Icon name="whatsapp-logo" weight="fill" size={20} color={dahila.whatsapp} />
+                      {checkingOut ? 'Abriendo WhatsApp…' : sentOrder ? 'Abrir WhatsApp de nuevo' : 'Pedir ya por WhatsApp'}
                     </button>
                     {!sentOrder && (
-                      <p style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700, margin: 0, textAlign: 'center', lineHeight: 1.5 }}>
-                        No pagás nada ahora: se abre WhatsApp con tu pedido escrito.
+                      <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0, textAlign: 'center', lineHeight: 1.5 }}>
+                        En los dos casos no pagás nada ahora.
                       </p>
                     )}
-                    {/* Con el aviso a la vista, vaciar va acá abajo en lugar
-                        del link a /carrito: así el pie no crece y las prendas
-                        siguen a la vista en un celular chico (NEG-3). */}
-                    {avisoVisible ? (
+                    {avisoVisible && (
                       <button type="button" onClick={vaciar} style={{ ...secondaryLink, background: 'transparent', border: 'none', padding: 0, cursor: 'pointer' }}>
                         Vaciar el carrito
                       </button>
-                    ) : (
-                      <Link href="/carrito" onClick={closeDrawer} style={secondaryLink}>
-                        Ver carrito (cupón o nota de regalo)
-                      </Link>
                     )}
                   </>
                 ) : (
                   <>
-                    <p style={{ fontFamily: dahila.fontSans, fontSize: 11, color: dahila.ink500, margin: 0 }}>
+                    <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0 }}>
                       Coordinás envío y pago con Anush por WhatsApp.
                     </p>
                     <button
                       onClick={() => { closeDrawer(); router.push('/carrito') }}
                       style={{
                         background: dahila.ink900, color: '#fff', border: 'none',
-                        borderRadius: 12, padding: '15px', cursor: 'pointer',
-                        fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 500,
-                        letterSpacing: '0.06em', textTransform: 'uppercase',
+                        borderRadius: 10, padding: '14px', cursor: 'pointer',
+                        fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 500,
                       }}
                     >
-                      Ver carrito y pedir
+                      Ver carrito
                     </button>
                   </>
                 )}
@@ -487,13 +476,12 @@ const qtyBtn: React.CSSProperties = {
 // El botón verde de WhatsApp, del mismo alto (52 px) que el CTA de la ficha.
 const ctaBtn: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9,
-  width: '100%', minHeight: 52, borderRadius: 12, padding: '0 18px',
-  fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 500,
-  letterSpacing: '0.06em', textTransform: 'uppercase', textAlign: 'center',
+  width: '100%', minHeight: 52, borderRadius: 10, padding: '0 18px',
+  fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 500, textAlign: 'center',
 }
 
 const secondaryLink: React.CSSProperties = {
   alignSelf: 'center', minHeight: 44, display: 'inline-flex', alignItems: 'center',
-  fontFamily: dahila.fontSans, fontSize: 12.5, color: dahila.ink700,
+  fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700,
   textDecoration: 'underline', textUnderlineOffset: 3,
 }

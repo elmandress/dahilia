@@ -8,7 +8,7 @@ import type { SentOrder } from './useWhatsAppCheckout'
 const textBtn: React.CSSProperties = {
   minHeight: 44, display: 'inline-flex', alignItems: 'center', padding: 0,
   background: 'transparent', border: 'none', cursor: 'pointer',
-  fontFamily: dahila.fontSans, fontSize: 12.5, color: dahila.ink700,
+  fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700,
   textDecoration: 'underline', textUnderlineOffset: 3,
 }
 
@@ -46,7 +46,7 @@ export function PedidoEnviado({
     <div className={fijo ? 'cart-fallback' : undefined} role="status" style={{
       display: 'flex', flexDirection: 'column', gap: 2,
       background: '#fff', border: `1px solid ${dahila.borderStrong}`, borderRadius: 12,
-      padding: '4px 4px 0 14px', fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, lineHeight: 1.45,
+      padding: '4px 4px 0 14px', fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700, lineHeight: 1.45,
     }}>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 4 }}>
         <p style={{ margin: 0, padding: '8px 10px 0 0' }}>
@@ -70,7 +70,7 @@ export function PedidoEnviado({
         )}
       </div>
       {copied && (
-        <span style={{ fontSize: 12, lineHeight: 1.5, paddingRight: 10 }}>
+        <span style={{ fontSize: 14, lineHeight: 1.5, paddingRight: 10 }}>
           Pegalo en un chat de WhatsApp con {whatsappLabel || 'Anush'}.
         </span>
       )}

@@ -1,8 +1,9 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import type { CartItem, Product, Discount } from '@/lib/types'
+import type { EnvioDepto } from '@/lib/envio'
 import { getFinalPrice, isUnicoLabel, variantLabel } from '@/lib/types'
 import { track, gaCommerce } from '@/lib/analytics'
 import { summarizeCart, type CartIssue } from '@/lib/cart-summary'
@@ -28,7 +29,7 @@ export function gaCarrito(
 }
 
 /** Desde dónde se agregó (add_to_cart{source}, CRO-04): para saber qué botón vende. */
-export type AddSource = 'ficha_boton' | 'barra_fija' | 'vista_rapida' | 'tarjeta' | 'look' | 'cajon_addon' | 'carrito_addon'
+export type AddSource = 'pared' | 'ficha_boton' | 'barra_fija' | 'vista_rapida' | 'tarjeta' | 'look' | 'cajon_addon' | 'carrito_addon'
 
 interface CartContextType {
   items: CartItemWithProduct[]
@@ -44,6 +45,11 @@ interface CartContextType {
   /** Candidatas de "Sumale un detalle": el mismo pool para el cajón y /carrito. */
   addonCandidates: Product[]
   shippingEstimate: string
+  /** Lo que sale el envío a cada departamento (Configuración). Vacío = se coordina por WhatsApp. */
+  envios: EnvioDepto[]
+  /** El departamento que eligió, con su costo; null si todavía no eligió. */
+  envio: EnvioDepto | null
+  elegirDepto: (depto: string) => void
   /** Umbral de envío gratis en UYU (site_settings.free_shipping_threshold). 0 = apagado. */
   freeShippingThreshold: number
   /** Aviso de lista de espera ("los pedidos nuevos empiezan en agosto"). Vacío = no mostrar. */
@@ -170,10 +176,21 @@ function pingOtherTabs() {
 /** El aviso de error, con una salida que sirva para ESE error. */
 type Toast = { msg: string; linkText: string; href: string; source: string }
 
+const SIN_ENVIOS: EnvioDepto[] = [], DEPTO = 'dahila_departamento', oyentes = new Set<() => void>()
+let deptoEnMemoria = ''
+const oirDepto = (f: () => void) => { oyentes.add(f); return () => { oyentes.delete(f) } }
+const leerDepto = () => { try { return localStorage.getItem(DEPTO) ?? deptoEnMemoria } catch { return deptoEnMemoria } }
+const elegirDepto = (d: string) => {
+  deptoEnMemoria = d
+  try { if (d) localStorage.setItem(DEPTO, d); else localStorage.removeItem(DEPTO) } catch { /* sin memoria: vale por esta visita */ }
+  oyentes.forEach((f) => f())
+}
+
 export function CartProvider({
   children,
   initialDiscounts = [],
   shippingEstimate = '',
+  envios = SIN_ENVIOS,
   freeShippingThreshold = 0,
   queueNote = '',
   whatsappUrl = WHATSAPP_DEFAULT,
@@ -182,6 +199,7 @@ export function CartProvider({
   children: React.ReactNode
   initialDiscounts?: Discount[]
   shippingEstimate?: string
+  envios?: EnvioDepto[]
   freeShippingThreshold?: number
   queueNote?: string
   whatsappUrl?: string
@@ -193,6 +211,9 @@ export function CartProvider({
   // batch/category rules — no flash of an un-discounted total.
   const [discounts] = useState<Discount[]>(initialDiscounts)
   const [isLoading, setIsLoading] = useState(true)
+  // A qué departamento va: se elige una vez y queda en este navegador.
+  const depto = useSyncExternalStore(oirDepto, leerDepto, () => '')
+  const envio = envios.find((x) => x.depto === depto) ?? null
   const [hasMounted, setHasMounted] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
   // El aviso de error. Antes era un booleano con el texto fijo de "agregar":
@@ -572,12 +593,12 @@ export function CartProvider({
 
   const value = useMemo(() => ({
     items, buyableItems: summary.buyable, unavailableItems: summary.unavailable, cartCount, cartTotal,
-    discounts, addonCandidates, shippingEstimate, freeShippingThreshold, queueNote, whatsappUrl, hasMounted, isLoading,
+    discounts, addonCandidates, shippingEstimate, envios, envio, elegirDepto, freeShippingThreshold, queueNote, whatsappUrl, hasMounted, isLoading,
     drawerOpen, addError, openDrawer, closeDrawer, refresh,
     addToCart, updateQty, removeFromCart, clearCart,
   }), [
     items, summary, cartCount, cartTotal,
-    discounts, addonCandidates, shippingEstimate, freeShippingThreshold, queueNote, whatsappUrl, hasMounted, isLoading,
+    discounts, addonCandidates, shippingEstimate, envios, envio, freeShippingThreshold, queueNote, whatsappUrl, hasMounted, isLoading,
     drawerOpen, addError, openDrawer, closeDrawer, refresh,
     addToCart, updateQty, removeFromCart, clearCart,
   ])

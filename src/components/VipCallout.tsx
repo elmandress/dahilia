@@ -40,7 +40,7 @@ function snoozed(): boolean {
   }
 }
 
-export function VipCallout({ dropName = '', dropDate = '' }: { dropName?: string; dropDate?: string }) {
+export function VipCallout({ dropName = '', dropDate = '', activo = true }: { dropName?: string; dropDate?: string; activo?: boolean }) {
   const pathname = usePathname()
   const [show, setShow] = useState(false)
   // Drop ya abierto: se decide con el reloj del navegador al mostrarse (el
@@ -48,10 +48,10 @@ export function VipCallout({ dropName = '', dropDate = '' }: { dropName?: string
   const [live, setLive] = useState(false)
 
   useEffect(() => {
-    if (snoozed()) return
+    if (!activo || snoozed()) return
     const timer = setTimeout(() => { setLive(dropHasLaunched(dropDate)); setShow(true) }, DELAY_MS)
     return () => clearTimeout(timer)
-  }, [dropDate])
+  }, [dropDate, activo])
 
   // Con el bloque de la lista a la vista (home), el popup repetía el mismo
   // formulario encima de él (QA 13/12/2026). Mientras se ve, se esconde; no se

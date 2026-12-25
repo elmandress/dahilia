@@ -391,7 +391,7 @@ export function formatListingPrice(product: Product, batch?: Discount[]): string
  *  que decir. */
 export function leadTimeMessage(product: Product, queueNote: string): { text: string; ready: boolean } | null {
   if (product.status === 'soldout') return null;
-  if (isReadyToShip(product)) return { text: 'En stock: sale sin la espera de los encargos.', ready: true };
+  if (isReadyToShip(product)) return { text: 'Ya tejida: sale sin espera.', ready: true };
   const note = queueNote.trim();
   if (note) return { text: note, ready: false };
   const estimate = readyDateEstimate(product.lead_time_weeks_min, product.lead_time_weeks_max);

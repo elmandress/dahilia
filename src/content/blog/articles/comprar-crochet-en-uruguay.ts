@@ -169,7 +169,7 @@ export const article: Article = {
         },
         {
           q: '¿Hacen envíos al interior?',
-          a: 'Sí, hacemos envíos a todo Uruguay. El costo y el plazo se coordinan por WhatsApp según dónde estés.',
+          a: 'Sí, hacemos envíos a todo Uruguay. El costo está en la ficha de cada prenda y en el carrito.',
         },
       ],
     },

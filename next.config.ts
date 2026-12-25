@@ -69,7 +69,12 @@ const cspHeader = `
   upgrade-insecure-requests;
 `
 
+// Vista previa de Netlify (CONTEXT: production | deploy-preview | branch-deploy):
+// no guarda ni manda nada (src/lib/vista-previa.ts) y no se indexa.
+const vistaPrevia = Boolean(process.env.CONTEXT) && process.env.CONTEXT !== 'production'
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_VISTA_PREVIA: vistaPrevia ? '1' : '' },
   poweredByHeader: false,
   // Tree-shake large packages so only the modules we use are bundled.
   experimental: {
@@ -161,6 +166,7 @@ const nextConfig: NextConfig = {
             value: cspHeader.replace(/\n/g, '').replace(/\s{2,}/g, ' ').trim(),
           },
           { key: 'X-Frame-Options', value: 'DENY' },
+          ...(vistaPrevia ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []),
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },

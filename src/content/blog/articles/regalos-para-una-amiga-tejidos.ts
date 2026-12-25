@@ -95,7 +95,7 @@ export const article: Article = {
         },
         {
           q: '¿Hacen envíos?',
-          a: 'Sí, a todo Uruguay. El costo y el plazo se coordinan por WhatsApp según la zona.',
+          a: 'Sí, a todo Uruguay. El costo está en la ficha de cada prenda y en el carrito.',
         },
       ],
     },

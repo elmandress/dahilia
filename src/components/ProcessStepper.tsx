@@ -27,8 +27,7 @@ export function ProcessStepper({ steps, title = 'Cómo funciona', compact = fals
       padding: '18px 20px', border: `1px solid ${dahila.border}`,
     }}>
       <div className="process-stepper-titulo" style={{
-        fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.18em',
-        textTransform: 'uppercase', color: dahila.ink500, marginBottom: 14,
+        fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 500, color: dahila.ink900, marginBottom: 14,
       }}>
         {title}
       </div>
@@ -44,11 +43,11 @@ export function ProcessStepper({ steps, title = 'Cómo funciona', compact = fals
             </div>
             <div className="process-stepper-texto" style={{ display: 'flex', flexDirection: 'column', gap: 2, paddingTop: 6 }}>
               <span className="process-stepper-label" style={{
-                fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 500,
+                fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 500,
                 color: dahila.ink900,
               }}><span className="process-stepper-num" style={{ color: dahila.wine600 }}>{i + 1}. </span>{step.label}</span>
               <span className="process-stepper-cuerpo" style={{
-                fontFamily: dahila.fontSans, fontSize: 12, fontWeight: 300,
+                fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300,
                 color: dahila.ink700, lineHeight: 1.55,
               }}>{step.body}</span>
             </div>

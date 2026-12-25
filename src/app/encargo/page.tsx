@@ -2,7 +2,8 @@ import { jsonLdScript } from '@/lib/json-ld'
 import type { Metadata } from 'next'
 import { createClient } from '@/lib/supabase/public'
 import EncargoForm from './EncargoForm'
-import { getCatalog } from '@/lib/catalog'
+import { getCatalog, getTestimonials } from '@/lib/catalog'
+import { opinionPara } from '@/lib/testimonios'
 import { ENCARGO_FAQ } from './faq'
 import { getEncargosCuposState } from '@/components/EncargosDisponibles'
 import { OG_BASE } from '@/lib/og'
@@ -92,7 +93,7 @@ export default async function EncargoPage() {
 
   // Prendas que pueden llegar como referencia desde su ficha (?desde=slug).
   // Salen del catálogo en caché: no suman consultas a la base.
-  const [{ products, categories, source, discounts }, yarns, productYarns] = await Promise.all([getCatalog(), getYarns(), getProductYarns()])
+  const [{ products, categories, source, discounts }, yarns, productYarns, testimonios] = await Promise.all([getCatalog(), getYarns(), getProductYarns(), getTestimonials()])
   const activas = new Set(yarns.map((y) => y.id))
 
   // El armador: las prendas por categoría, con el precio de lista de la tienda
@@ -137,6 +138,7 @@ export default async function EncargoPage() {
         dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd) }}
       />
       <EncargoForm
+        opinion={opinionPara(testimonios, 'medida')}
         porWhatsApp={source === 'snapshot'}
         whatsappUrl={whatsappUrl}
         prendas={prendas}

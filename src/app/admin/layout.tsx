@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import AdminChrome from './AdminChrome'
+import { ayudantePrendido } from '@/lib/asistente/modelos'
 
 export const metadata: Metadata = {
   title: 'Admin',
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <AdminChrome>{children}</AdminChrome>
+  return <AdminChrome ayudante={ayudantePrendido()}>{children}</AdminChrome>
 }

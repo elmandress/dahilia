@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getCatalog, getTestimonials } from '@/lib/catalog'
-import type { Testimonial } from '@/components/TestimonialsStrip'
+import { opinionPara } from '@/lib/testimonios'
 import CarritoClient from './CarritoClient'
 
 export const revalidate = 3600
@@ -10,15 +10,6 @@ export const metadata: Metadata = {
   description: 'Revisá tu selección y coordiná el pedido por WhatsApp.',
   alternates: { canonical: '/carrito' },
   robots: { index: false, follow: false },
-}
-
-// Una clienta real pegada al botón de WhatsApp (13/12/2026): la ficha ya tiene
-// una, pero el carrito, que es donde se decide escribir, no tenía ninguna
-// prueba social. La primera del orden que eligió Anush en /admin/testimonios,
-// prefiriendo una corta: en el resumen no entra un párrafo.
-function pickCartTestimonial(list: Testimonial[]): Testimonial | null {
-  const usable = list.filter((t) => t.text?.trim() && t.author?.trim())
-  return usable.find((t) => t.text.trim().length <= 180) ?? usable[0] ?? null
 }
 
 export default async function CarritoPage() {
@@ -40,8 +31,8 @@ export default async function CarritoPage() {
       whatsappLabel={settings.contact_whatsapp || '+598 99 850 073'}
       featuredProducts={featured}
       discounts={discounts}
-      testimonial={pickCartTestimonial(testimonios)}
-      totalTestimonios={testimonios.length}
+      // Pegada al botón de pedir: la que habla de la atención, que es la duda de ese momento.
+      testimonial={opinionPara(testimonios, 'carrito')}
     />
   )
 }

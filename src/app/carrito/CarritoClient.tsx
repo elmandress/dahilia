@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useCart, gaCarrito } from '@/components/CartProvider'
-import { dahila, Eyebrow, Button, Icon } from '@/components/ui/Primitives'
+import { dahila, Button, Icon } from '@/components/ui/Primitives'
 import {
   getPrimaryPhoto, formatPrice, getEffectivePrice, getFinalPrice, BLUR_DATA_URL,
   formatListingPrice, isReadyToShip, getPrimaryPhotoAlt, isUnicoLabel, variantLabel,
@@ -19,8 +19,11 @@ import { PedidoEnviado } from '@/components/checkout/PedidoEnviado'
 import { PriceBlock } from '@/components/ui/PriceBlock'
 import { ImagenConRespaldo } from '@/components/ui/ImagenConRespaldo'
 import { SITE_URL } from '@/lib/env'
+import { rangoEnvio } from '@/lib/envio'
+import { EnvioDepto } from '@/components/EnvioDepto'
+import { EnvioGratis } from '@/components/EnvioGratis'
+import { Cita } from '@/components/Cita'
 import { track } from '@/lib/analytics'
-import { PreguntaFreno } from '@/components/PreguntaFreno'
 import type { Testimonial } from '@/components/TestimonialsStrip'
 
 interface Props {
@@ -31,7 +34,6 @@ interface Props {
   discounts?: Discount[]
   /** Una clienta real para mostrar junto al botón (page.tsx); null = no se muestra. */
   testimonial?: Testimonial | null
-  totalTestimonios?: number
 }
 
 // El botón verde de WhatsApp del resumen; después de mandar el pedido pasa a
@@ -42,31 +44,29 @@ const ctaSecondary: React.CSSProperties = { background: '#fff', color: dahila.wh
 // la barra fija del celular.
 const ctaSalida: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10,
-  borderRadius: 12, padding: '16px 22px', minHeight: 52, textDecoration: 'none',
-  fontFamily: dahila.fontSans, fontSize: 13.5, fontWeight: 500, letterSpacing: '0.04em',
-  textTransform: 'uppercase', textAlign: 'center', width: '100%', boxSizing: 'border-box',
+  borderRadius: 10, padding: '14px 22px', minHeight: 52, textDecoration: 'none',
+  fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 500, textAlign: 'center', width: '100%', boxSizing: 'border-box',
 }
 const ctaBarra: React.CSSProperties = {
   flex: 1,
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
   borderRadius: 10, padding: '14px 18px', textDecoration: 'none',
-  fontFamily: dahila.fontSans, fontSize: 12.5, fontWeight: 500,
-  letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'center',
+  fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500, textAlign: 'center',
 }
 
 // El camino al encargo a medida (13/12/2026): quien no encuentra su color o su
 // talle se iba del carrito sin salida. Discreto y fuera del resumen: no compite
 // con el botón de WhatsApp.
 const linkEncargo: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', minHeight: 44,
-  fontFamily: dahila.fontSans, fontSize: 13, color: dahila.wine600,
+  display: 'inline-flex', alignItems: 'center', minHeight: 44, whiteSpace: 'nowrap',
+  fontFamily: dahila.fontSans, fontSize: 15, color: dahila.wine600,
   textDecoration: 'underline', textUnderlineOffset: 3,
 }
 
-export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProducts = [], discounts: serverDiscounts = [], testimonial = null, totalTestimonios = 0 }: Props) {
+export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProducts = [], discounts: serverDiscounts = [], testimonial = null }: Props) {
   const {
     items, buyableItems: buyable, unavailableItems, cartTotal: subtotal, cartCount, addonCandidates,
-    removeFromCart, updateQty, addToCart, clearCart, refresh, isLoading, discounts, shippingEstimate, freeShippingThreshold, queueNote,
+    removeFromCart, updateQty, addToCart, clearCart, refresh, isLoading, discounts, shippingEstimate, envios, envio, freeShippingThreshold, queueNote,
   } = useCart()
   const [giftNote, setGiftNote] = useState('')
   const [showGiftNote, setShowGiftNote] = useState(false)
@@ -147,6 +147,8 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
   // Con envío gratis el total es todo; si no, el envío va aparte y se dice al
   // lado del número, también en la barra del celular.
   const envioIncluido = freeShipping || overThreshold
+  // Con el departamento elegido, el envío se suma acá mismo: el total es el que paga.
+  const envioSuma = envioIncluido || buyable.length === 0 ? 0 : envio?.costo ?? 0
 
   // Mismo pool y misma regla que el cajón (QA-06, CRO-11): un toque solo si no
   // hay variante que elegir, y solo piezas en stock si todo lo pedible lo está.
@@ -199,7 +201,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
   // ventana en blanco con cupón, código estable y reapertura sin duplicar.
   const { checkout, checkingOut, sentOrder, recienEnviado, clearSent, copyOrder, copied, yaEnviadoHace } = useWhatsAppCheckout({
     buyable, discounts, subtotal, total, couponDiscount, freeShipping, overThreshold, freeShippingThreshold,
-    coupon, giftNote, whatsappUrl, desde: 'carrito',
+    coupon, giftNote, whatsappUrl, desde: 'carrito', envio, rango: envios.length ? rangoEnvio(envios) : undefined,
     onCouponLost: (msg) => {
       clearCoupon()
       setCouponError(msg)
@@ -280,22 +282,21 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
   // Vacío también si lo único que quedó son filas sin prenda (no hay con qué dibujarlas).
   if (buyable.length === 0 && unavailableItems.length === 0) {
     return (
-      <div key="vacio" style={{ maxWidth: 880, margin: '0 auto', padding: '80px 24px' }}>
+      <div key="vacio" className="carrito-pagina" style={{ maxWidth: 880, margin: '0 auto', padding: '80px 24px' }}>
         <div style={{ textAlign: 'center', marginBottom: featuredProducts.length > 0 ? 56 : 0 }}>
           <div style={{ marginBottom: 20, color: dahila.ink300 }}>
             <Icon name="shopping-bag" size={44} />
           </div>
-          <Eyebrow>Tu carrito</Eyebrow>
           <h1 style={{
             fontFamily: dahila.fontDisplay, fontWeight: 300,
             fontSize: 'clamp(28px, 4vw, 40px)', lineHeight: 1.1, letterSpacing: '-0.02em',
             color: dahila.ink900, margin: '14px 0 12px',
           }}>Está vacío.</h1>
-          <p style={{ fontFamily: dahila.fontSans, fontWeight: 300, fontSize: 15, color: dahila.ink700, marginBottom: 28 }}>
+          <p style={{ fontFamily: dahila.fontSans, fontWeight: 300, fontSize: 17, color: dahila.ink700, marginBottom: 28 }}>
             Todavía no agregaste nada. Mirá lo que hay disponible.
           </p>
           <Button variant="primary" href="/tienda">Ir a la tienda</Button>
-          <p style={{ margin: '14px 0 0', fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700 }}>
+          <p style={{ margin: '14px 0 0', fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700 }}>
             ¿Tenés algo en mente que no está?{' '}
             <Link href="/encargo#armar" onClick={() => track('encargo_click', { source: 'carrito_vacio' })} style={linkEncargo}>
               Te lo tejo a medida
@@ -306,8 +307,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
         {featuredProducts.length > 0 && (
           <div style={{ marginTop: 64 }}>
             <p style={{
-              fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.18em',
-              textTransform: 'uppercase', color: dahila.ink500, textAlign: 'center', marginBottom: 28,
+              fontFamily: dahila.fontSans, fontSize: 16, color: dahila.ink700, textAlign: 'center', marginBottom: 20,
             }}>Algunas piezas que te pueden gustar</p>
             <div style={{
               display: 'grid',
@@ -342,10 +342,10 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                         style={{ objectFit: 'cover' }}
                       />
                     </div>
-                    <div style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 14, color: dahila.ink900, lineHeight: 1.3 }}>
+                    <div style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 16, color: dahila.ink900, lineHeight: 1.3 }}>
                       {p.name}
                     </div>
-                    <div style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700 }}>
+                    <div style={{ fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700 }}>
                       {price}
                     </div>
                   </Link>
@@ -359,11 +359,10 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
   }
 
   return (
-    <div key="con-piezas" style={{ maxWidth: 1120, margin: '0 auto', padding: '40px 24px 80px' }}>
-      <Eyebrow>Tu pedido</Eyebrow>
+    <div key="con-piezas" className="carrito-pagina" style={{ maxWidth: 1120, margin: '0 auto', padding: '32px 24px 80px' }}>
       <h1 style={{
-        fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 'clamp(32px, 5vw, 48px)',
-        lineHeight: 1.05, letterSpacing: '-0.02em', color: dahila.ink900, margin: '12px 0 40px',
+        fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 'clamp(30px, 3.4vw, 40px)',
+        lineHeight: 1.05, letterSpacing: '-0.02em', color: dahila.ink900, margin: '0 0 28px',
       }}>Tu carrito</h1>
 
       {/* Dos columnas en desktop (≥900px): piezas a la izquierda, resumen
@@ -396,10 +395,10 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                 <ImagenConRespaldo slug={item.product.slug} src={photo} alt={item.product.name} fill sizes="90px" style={{ objectFit: 'cover' }} />
               </div>
               <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ fontFamily: dahila.fontDisplay, fontSize: 18, color: issue ? dahila.ink500 : dahila.ink900, lineHeight: 1.2 }}>
+                <div style={{ fontFamily: dahila.fontDisplay, fontSize: 18, color: issue ? dahila.ink700 : dahila.ink900, lineHeight: 1.2 }}>
                   {item.product.name}
                 </div>
-                <div style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700 }}>
+                <div style={{ fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700 }}>
                   {/* "Modelo: Lisas" cuando las variantes no son talles (VIS-M4). */}
                   {isUnicoLabel(item.size) ? 'Talle único' : `${variantLabel(item.product.sizes)}: ${item.size}`}
                 </div>
@@ -411,7 +410,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                   </div>
                 )}
                 {issue ? (
-                  <div role="status" style={{ marginTop: 2, fontFamily: dahila.fontSans, fontSize: 12, fontWeight: 500, color: '#B6314A' }}>
+                  <div role="status" style={{ marginTop: 2, fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500, color: '#B6314A' }}>
                     {issue === 'talle-inexistente' ? (
                       <>
                         Ese {variantLabel(item.product.sizes) === 'Modelo' ? 'modelo' : 'talle'} cambió:{' '}
@@ -427,14 +426,14 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                 ) : plazo?.ready ? (
                   // Pieza ya tejida: no le aplica ni la cola ni el "se teje al
                   // encargar" (mismo criterio que la ficha).
-                  <div style={{ marginTop: 2, fontFamily: dahila.fontSans, fontSize: 11, fontWeight: 500, color: dahila.wine600 }}>
+                  <div style={{ marginTop: 2, fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 500, color: dahila.wine600 }}>
                     {plazo.text}
                   </div>
                 ) : plazo && (
                   <div style={{
                     display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 2,
                     // ink500 y no el gris viejo, que daba 3,7:1 sobre blanco (VIS-20).
-                    fontFamily: 'var(--font-sans)', fontSize: 11, color: dahila.ink500,
+                    fontFamily: 'var(--font-sans)', fontSize: 14, color: dahila.ink700,
                   }}>
                     <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4"/>
@@ -464,7 +463,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                       display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     }}
                   ><Icon name="minus" size={12} /></button>
-                  <span style={{ fontFamily: dahila.fontSans, fontSize: 14, minWidth: 16, textAlign: 'center' }}>{item.qty}</span>
+                  <span style={{ fontFamily: dahila.fontSans, fontSize: 16, minWidth: 16, textAlign: 'center' }}>{item.qty}</span>
                   <button
                     onClick={() => updateQty(item.id, item.qty + 1)}
                     aria-label="Sumar uno"
@@ -482,7 +481,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                 )}
 
                 <button onClick={() => removeFromCart(item.id)} style={{
-                  background: 'transparent', border: 'none', cursor: 'pointer', color: dahila.ink500, padding: 8,
+                  background: 'transparent', border: 'none', cursor: 'pointer', color: dahila.ink700, padding: 8,
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                 }} aria-label="Eliminar">
                   <Icon name="x" size={18} />
@@ -501,10 +500,9 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
       {addonSuggestions.length > 0 && !todoNoDisponible && (
         <section aria-label="Piezas chicas para sumar" style={{ marginTop: 22 }}>
           <p style={{
-            fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.2em',
-            textTransform: 'uppercase', color: dahila.ink500, margin: '0 0 12px',
+            fontFamily: dahila.fontSans, fontSize: 16, fontWeight: 500, color: dahila.ink900, margin: '0 0 12px',
           }}>
-            Sumale un detalle · viaja en el mismo envío
+            Viajan en el mismo envío
           </p>
           <div className="cart-addons" style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
             {addonSuggestions.map((p) => {
@@ -521,9 +519,9 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                   </Link>
                   <div style={{ minWidth: 0 }}>
                     <Link href={`/tienda/${p.slug}`} style={{
-                      fontFamily: dahila.fontDisplay, fontSize: 14, color: dahila.ink900,
+                      fontFamily: dahila.fontDisplay, fontSize: 16, color: dahila.ink900,
                       textDecoration: 'none', display: 'block', lineHeight: 1.2, padding: '4px 0',
-                      overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 150,
+                      overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 190,
                     }}>
                       {p.name}
                     </Link>
@@ -535,9 +533,9 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                         style={{
                           // 44 px como el "Elegir" de al lado: con alturas distintas
                           // los nombres quedaban desalineados en desktop (QA 13/12).
-                          display: 'inline-flex', alignItems: 'center', minHeight: 44,
+                          display: 'inline-flex', alignItems: 'center', minHeight: 44, whiteSpace: 'nowrap',
                           background: 'transparent', border: 'none', padding: 0, cursor: justAdded ? 'default' : 'pointer',
-                          fontFamily: dahila.fontSans, fontSize: 12,
+                          fontFamily: dahila.fontSans, fontSize: 14,
                           color: justAdded ? '#1E8449' : dahila.wine600,
                           textDecoration: justAdded ? 'none' : 'underline', textUnderlineOffset: 3,
                         }}
@@ -548,9 +546,9 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                       // 44 px de alto: un <a> no entra en la regla táctil de
                       // globals.css (solo botones) y medía 28 px (RSAM-6).
                       <Link href={`/tienda/${p.slug}`} style={{
-                        fontFamily: dahila.fontSans, fontSize: 12, color: dahila.wine600,
+                        fontFamily: dahila.fontSans, fontSize: 14, color: dahila.wine600,
                         textDecoration: 'underline', textUnderlineOffset: 3,
-                        display: 'inline-flex', alignItems: 'center', minHeight: 44,
+                        display: 'inline-flex', alignItems: 'center', minHeight: 44, whiteSpace: 'nowrap',
                       }}>
                         {`Elegir · ${action.from ? 'desde ' : ''}${formatPrice(action.desde)}`}
                       </Link>
@@ -565,9 +563,8 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
 
       {/* Reassurance strip */}
       <div style={{
-        display: 'flex', flexWrap: 'wrap', gap: 18,
+        display: 'flex', flexWrap: 'wrap', gap: '10px 24px',
         marginTop: 28, paddingTop: 20, borderTop: `1px solid ${dahila.border}`,
-        justifyContent: 'center',
       }}>
         {[
           ['truck', shippingEstimate.trim() || 'Envío a todo Uruguay'],
@@ -576,40 +573,22 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
         ].map(([icon, txt]) => (
           <span key={txt} style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500,
+            fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700,
           }}>
-            <Icon name={icon} size={15} color={dahila.ink500} /> {txt}
+            <Icon name={icon} size={15} color={dahila.ink700} /> {txt}
           </span>
         ))}
       </div>
 
       <p style={{
-        margin: '14px 0 0', textAlign: 'center',
-        fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, lineHeight: 1.5,
+        margin: '14px 0 0',
+        fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700, lineHeight: 1.5,
       }}>
         ¿Querías otro color, otro talle o algo que no está en la tienda?{' '}
         <Link href="/encargo#armar" onClick={() => track('encargo_click', { source: 'carrito' })} style={linkEncargo}>
           Te lo tejo a medida
         </Link>
       </p>
-
-      {/* Por qué no manda el pedido (13/12/2026): en un toque, con una respuesta
-          real (lo que ya dicen /info y /terminos). */}
-      <div style={{ marginTop: 18 }}>
-        <PreguntaFreno
-          contexto="carrito"
-          titulo="¿Qué te falta para mandar el pedido?"
-          activo={buyable.length > 0 && !avisoVisible}
-          esperaMs={40_000}
-          opciones={[
-            { valor: 'envio', label: 'Saber el envío', respuesta: 'Te paso el costo exacto según tu zona en el primer mensaje. Mandar el pedido no te compromete a nada.' },
-            { valor: 'pago', label: 'Cómo se paga', respuesta: 'No pagás nada ahora: primero te confirmo todo por WhatsApp y después coordinamos el pago.', link: { href: '/info', texto: 'Ver formas de pago' } },
-            { valor: 'plazo', label: 'El plazo', respuesta: 'Cada prenda muestra su plazo arriba. Si la necesitás para una fecha, contámela en el mensaje.' },
-            { valor: 'talle', label: 'El talle', respuesta: 'Si dudás entre dos, mandame tus medidas en el mensaje y lo ajusto.', link: { href: '/blog/que-talle-de-prenda-tejida-me-queda', texto: 'Cómo medirte' } },
-            { valor: 'mirando', label: 'Solo estoy mirando', respuesta: '¡Dale! Tu carrito queda guardado en este navegador.' },
-          ]}
-        />
-      </div>
 
       </div>{/* /cart-main */}
 
@@ -622,10 +601,9 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           borderRadius: 14, padding: '22px 22px 24px',
         }}
       >
-        <h2 style={{
-          fontFamily: dahila.fontSans, fontSize: 11, fontWeight: 400,
-          letterSpacing: '0.2em', textTransform: 'uppercase',
-          color: dahila.ink500, margin: 0,
+        <h2 className="carrito-resumen" style={{
+          fontFamily: dahila.fontSans, fontSize: 16, fontWeight: 500,
+          color: dahila.ink900, margin: 0,
         }}>Resumen</h2>
 
         {salida ? (
@@ -633,7 +611,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           // siempre "volver a tejer", también con la prenda a la venta y solo
           // el talle renombrado.
           <>
-            <p style={{ margin: 0, fontFamily: dahila.fontSans, fontSize: 13.5, color: dahila.ink700, lineHeight: 1.55 }}>
+            <p style={{ margin: 0, fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700, lineHeight: 1.55 }}>
               {salida.texto}
             </p>
             {salida.externo ? (
@@ -654,9 +632,9 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             )}
             <Link href="/tienda?ya=1" style={{
               alignSelf: 'center', minHeight: 44, display: 'inline-flex', alignItems: 'center',
-              fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, textDecoration: 'underline', textUnderlineOffset: 3,
+              fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700, textDecoration: 'underline', textUnderlineOffset: 3,
             }}>
-              Ver piezas en stock
+              Ver las ya tejidas
             </Link>
           </>
         ) : (
@@ -666,7 +644,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           {coupon ? (
             <div style={{
               display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap',
-              fontFamily: dahila.fontSans, fontSize: 13,
+              fontFamily: dahila.fontSans, fontSize: 15,
             }}>
               <span style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -681,12 +659,12 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
               </span>
               <button type="button" onClick={clearCoupon} style={{
                 background: 'transparent', border: 'none', cursor: 'pointer', padding: 4,
-                fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, textDecoration: 'underline',
+                fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, textDecoration: 'underline',
               }}>
                 Quitar
               </button>
               {couponEffect?.blocked && (
-                <span role="alert" style={{ width: '100%', fontSize: 12, color: '#7a1e2f' }}>
+                <span role="alert" style={{ width: '100%', fontSize: 14, color: '#7a1e2f' }}>
                   {couponEffect.blocked}
                 </span>
               )}
@@ -697,11 +675,11 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
               onClick={() => setShowCoupon(true)}
               style={{
                 background: 'transparent', border: 'none', cursor: 'pointer', padding: 0,
-                fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink500,
+                fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700,
                 display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'underline',
               }}
             >
-              <Icon name="tag" size={14} color={dahila.ink500} />
+              <Icon name="tag" size={14} color={dahila.ink700} />
               ¿Tenés un cupón?
             </button>
           ) : (
@@ -715,17 +693,17 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                   aria-label="Código de cupón"
                   autoFocus
                   style={{
-                    fontFamily: dahila.fontSans, fontSize: 13, letterSpacing: '0.08em',
+                    fontFamily: dahila.fontSans, fontSize: 15, letterSpacing: '0.08em',
                     color: dahila.ink900, background: '#fff',
                     border: `1px solid ${dahila.borderStrong}`, borderRadius: 8,
-                    padding: '10px 12px', width: 150, textTransform: 'uppercase',
+                    padding: '10px 12px', width: 150,
                   }}
                 />
                 <Button variant="secondary" size="sm" onClick={applyCoupon} disabled={couponPending}>
                   {couponPending ? '...' : 'Aplicar'}
                 </Button>
                 <button type="button" onClick={() => { setShowCoupon(false); setCouponError(null) }} aria-label="Cerrar cupón" style={{
-                  background: 'transparent', border: 'none', cursor: 'pointer', color: dahila.ink500, padding: 4,
+                  background: 'transparent', border: 'none', cursor: 'pointer', color: dahila.ink700, padding: 4,
                 }}>
                   <Icon name="x" size={16} />
                 </button>
@@ -735,59 +713,67 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           {/* Fuera del formulario: el aviso de que el cupón dejó de valer al
               pedir llega con el formulario cerrado, y adentro no se veía. */}
           {!coupon && couponError && (
-            <span role="alert" style={{ fontFamily: dahila.fontSans, fontSize: 12, color: '#7a1e2f', maxWidth: 300 }}>
+            <span role="alert" style={{ fontFamily: dahila.fontSans, fontSize: 14, color: '#7a1e2f', maxWidth: 300 }}>
               {couponError}
             </span>
           )}
         </div>
 
+        {/* A dónde va: con eso el total ya es el que se paga. */}
+        {buyable.length > 0 && <EnvioDepto conCosto={false} />}
+
         <div className="cart-totals" style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%' }}>
-          {couponDiscount > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700 }}>
-              <span>Subtotal</span>
+          {(couponDiscount > 0 || envioSuma > 0) && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700 }}>
+              <span>Prendas</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
           )}
           {couponDiscount > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: dahila.fontSans, fontSize: 13, color: '#1E8449' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: dahila.fontSans, fontSize: 15, color: '#1E8449' }}>
               <span>Cupón {coupon?.code}</span>
               <span>−{formatPrice(couponDiscount)}</span>
             </div>
           )}
+          {envioSuma > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700 }}>
+              <span>Envío a {envio?.depto}</span>
+              <span>{formatPrice(envioSuma)}</span>
+            </div>
+          )}
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-            borderTop: `1px solid ${dahila.border}`, paddingTop: 10, marginTop: couponDiscount > 0 ? 4 : 0,
+            borderTop: `1px solid ${dahila.border}`, paddingTop: 10, marginTop: couponDiscount > 0 || envioSuma > 0 ? 4 : 0,
           }}>
             <span style={{
-              fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700,
-              textTransform: 'uppercase', letterSpacing: '0.06em',
-            }}>
-              Total{!envioIncluido && (
-                <span style={{ textTransform: 'none', letterSpacing: 0, fontSize: 12, color: dahila.ink500 }}> + envío</span>
+              fontFamily: dahila.fontSans, fontSize: 16, color: dahila.ink700,
+              }}>
+              Total{!envioIncluido && !envioSuma && (
+                <span style={{ fontSize: 14, color: dahila.ink700 }}> + envío</span>
               )}
             </span>
             <span style={{ fontFamily: dahila.fontDisplay, fontSize: 24, color: dahila.ink900 }}>
-              {formatPrice(total)}
+              {formatPrice(total + envioSuma)}
             </span>
           </div>
           {freeShipping ? (
-            <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: '#1E8449' }}>
+            <span style={{ fontFamily: dahila.fontSans, fontSize: 14, color: '#1E8449' }}>
               Tu cupón incluye envío gratis
             </span>
-          ) : overThreshold ? (
-            <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: '#1E8449' }}>
-              ✓ Envío gratis: tu pedido supera los {formatPrice(freeShippingThreshold)}
-            </span>
-          ) : missingForFree > 0 ? (
-            <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700 }}>
-              Te faltan {formatPrice(missingForFree)} para el envío gratis.{' '}
-              {shippingHasCost ? `${shippingFrase}.` :'El envío lo coordinamos por WhatsApp según tu zona.'}
-            </span>
+          ) : overThreshold || missingForFree > 0 ? (
+            <>
+              <EnvioGratis id="carrito" total={total} />
+              {!overThreshold && !envioSuma && !envios.length && (
+                <span style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700 }}>
+                  {shippingHasCost ? `${shippingFrase}.` : 'El envío lo coordinamos por WhatsApp según tu zona.'}
+                </span>
+              )}
+            </>
           ) : (
-            <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700 }}>
+            <span style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700 }}>
               {/* El envío se coordina por WhatsApp según la zona (04/11/2026):
                   "Se suma al total" afirmaba algo que no siempre es así. */}
-              {shippingHasCost
+              {envioSuma ? 'El envío ya está sumado.' : shippingHasCost
                 ? `${shippingFrase}. Lo coordinamos por WhatsApp.`
                 : 'El envío lo coordinamos por WhatsApp según tu zona.'}
             </span>
@@ -802,17 +788,17 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
               onClick={() => setShowGiftNote(true)}
               style={{
                 background: 'transparent', border: 'none', cursor: 'pointer', padding: 0,
-                fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink500,
+                fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700,
                 display: 'inline-flex', alignItems: 'center', gap: 6,
                 textDecoration: 'underline',
               }}
             >
-              <Icon name="gift" size={14} color={dahila.ink500} />
+              <Icon name="gift" size={14} color={dahila.ink700} />
               Es un regalo: agregar nota
             </button>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <label style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: dahila.ink500 }}>
+              <label style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700 }}>
                 Nota de regalo
               </label>
               <textarea
@@ -822,7 +808,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                 onChange={(e) => setGiftNote(e.target.value)}
                 placeholder='Ej: "Con cariño para vos 🧶"'
                 style={{
-                  fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 300, color: dahila.ink900,
+                  fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, color: dahila.ink900,
                   background: '#fff', border: `1px solid ${dahila.borderStrong}`,
                   borderRadius: 8, padding: '10px 12px', resize: 'none',
                   width: '100%', boxSizing: 'border-box',
@@ -833,7 +819,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                 onClick={() => { setShowGiftNote(false); setGiftNote('') }}
                 style={{
                   background: 'transparent', border: 'none', cursor: 'pointer', padding: 0,
-                  fontFamily: dahila.fontSans, fontSize: 11, color: dahila.ink500, alignSelf: 'flex-start',
+                  fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, alignSelf: 'flex-start',
                   textDecoration: 'underline',
                 }}
               >
@@ -848,7 +834,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             afirmar que salió: el sitio sabe que se armó, no si se mandó, y en
             el navegador de Instagram a veces WhatsApp no abre (NEG-6). */}
         {yaEnviadoHace && (
-          <p style={{ margin: 0, fontFamily: dahila.fontSans, fontSize: 12.5, color: dahila.ink700, lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, lineHeight: 1.5 }}>
             Ya armaste este pedido hace {yaEnviadoHace}. Si no llegaste a mandárselo a Anush, tocá el botón.
           </p>
         )}
@@ -863,13 +849,11 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           style={{
             display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 10,
             ...(sentOrder ? ctaSecondary : ctaGreen),
-            borderRadius: 12,
+            borderRadius: 10,
             padding: '16px 28px',
             fontFamily: dahila.fontSans,
-            fontSize: 14,
+            fontSize: 16,
             fontWeight: 500,
-            letterSpacing: '0.06em',
-            textTransform: 'uppercase',
             cursor: checkingOut ? 'default' : 'pointer',
             opacity: checkingOut ? 0.7 : 1,
             width: '100%',
@@ -897,7 +881,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             es la frase que baja el miedo a escribir, tiene que leerse bien. */}
         <p style={{
           margin: 0, textAlign: 'center',
-          fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700, lineHeight: 1.5,
+          fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, lineHeight: 1.5,
         }}>
           No pagás nada ahora: se abre WhatsApp con tu pedido ya escrito y coordinamos {sinTalles ? 'envío y pago' : 'talle, envío y pago'}.
         </p>
@@ -906,24 +890,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             ficha: una clienta real de /admin/testimonios. Se esconde con el
             aviso del pedido enviado a la vista: ya no es momento de convencer. */}
         {testimonial && !avisoVisible && (
-          <figure style={{ margin: 0, padding: '2px 0 2px 12px', borderLeft: `2px solid ${dahila.rose200}` }}>
-            <div style={{
-              fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.22em',
-              textTransform: 'uppercase', color: dahila.ink500, marginBottom: 4,
-            }}>
-              Lo que dicen de Dahila
-            </div>
-            <blockquote style={{
-              margin: 0, fontFamily: dahila.fontSerif, fontStyle: 'italic', fontWeight: 300,
-              fontSize: 14, lineHeight: 1.5, color: dahila.ink700,
-            }}>
-              “{testimonial.text.trim()}”
-            </blockquote>
-            <figcaption style={{ marginTop: 4, fontFamily: dahila.fontSans, fontSize: 11, color: dahila.ink500 }}>
-              {testimonial.author.trim()}{testimonial.location?.trim() ? `, ${testimonial.location.trim()}` : ''}
-              {totalTestimonios > 1 && ` · una de ${totalTestimonios} clientas`}
-            </figcaption>
-          </figure>
+          <Cita t={testimonial} />
         )}
 
         {/* Después del clic: el pedido con su código, y una salida visible por
@@ -955,10 +922,10 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             display: 'flex', alignItems: 'flex-start', gap: 8,
             background: '#fff', border: `1px solid ${dahila.border}`,
             borderRadius: 10, padding: '10px 14px',
-            fontFamily: dahila.fontSans, fontSize: 12.5, color: dahila.ink700, lineHeight: 1.5,
+            fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, lineHeight: 1.5,
           }}>
             <span style={{ flexShrink: 0, marginTop: 1 }}>
-              <Icon name="arrow-clockwise" size={15} color={dahila.ink500} />
+              <Icon name="arrow-clockwise" size={15} color={dahila.ink700} />
             </span>
             <span>{queueNote}</span>
           </div>
@@ -972,12 +939,12 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
         <ol className="cart-steps" style={{
           listStyle: 'none', margin: 0, padding: 0,
           display: 'flex', flexDirection: 'column', gap: 5,
-          fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500, lineHeight: 1.5,
+          fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, lineHeight: 1.5,
         }}>
-          <li>1 · {todoEnStock ? 'Anush te confirma y te pasa el envío a tu zona.' : 'Anush te confirma disponibilidad y fecha estimada.'}</li>
+          <li>1 · {todoEnStock ? envio || envios.length ? 'Anush te confirma el pedido.' : 'Anush te confirma y te pasa el envío a tu zona.' : 'Anush te confirma disponibilidad y fecha estimada.'}</li>
           <li>2 · Elegís cómo pagar (transferencia o Mercado Pago) y cómo recibirlo.</li>
           <li style={{ marginTop: 4 }}>
-            <Link href="/info" style={{ color: dahila.ink500 }}>¿Dudas? Mirá envíos, pagos y cuidados →</Link>
+            <Link href="/info" style={{ color: dahila.ink700 }}>¿Dudas? Mirá envíos, pagos y cuidados →</Link>
           </li>
         </ol>
         )}
@@ -988,11 +955,11 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             style={{
               alignSelf: 'flex-start', background: 'transparent', border: 'none', cursor: 'pointer',
               padding: 0, minHeight: 44, marginTop: -8, display: 'inline-flex', alignItems: 'center', gap: 6,
-              fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500,
+              fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700,
               textDecoration: 'underline', textUnderlineOffset: 3,
             }}
           >
-            <Icon name="share-network" size={14} color={dahila.ink500} />
+            <Icon name="share-network" size={14} color={dahila.ink700} />
             Mandar o guardar mi carrito
           </button>
         )}
@@ -1022,16 +989,16 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
         ) : (
           <>
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15, minWidth: 0 }}>
-              <span style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: dahila.ink500 }}>
-                Total
+              <span style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700 }}>
+                Total{envioIncluido ? ', envío gratis' : envioSuma ? ' con envío' : ' + envío'}
               </span>
               <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 20, color: dahila.ink900 }}>
-                {formatPrice(total)}
+                {formatPrice(total + envioSuma)}
               </span>
               {/* La duda que frena el botón, pegada al botón: el "no pagás nada
                   ahora" del resumen queda ~2 pantallas más abajo en el celular. */}
-              <span style={{ fontFamily: dahila.fontSans, fontSize: 11, color: dahila.ink500, marginTop: 2 }}>
-                {envioIncluido ? 'envío gratis' : '+ envío'} · sin pagar ahora
+              <span style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700, marginTop: 2 }}>
+                sin pagar ahora
               </span>
             </div>
             <button
@@ -1046,8 +1013,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
                 ...(sentOrder ? ctaSecondary : ctaGreen),
                 borderRadius: 10, padding: '14px 12px', cursor: checkingOut ? 'default' : 'pointer',
                 opacity: checkingOut ? 0.7 : 1,
-                fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 500,
-                letterSpacing: '0.04em', textTransform: 'uppercase',
+                fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 500,
               }}
             >
               <Icon name="whatsapp-logo" weight="fill" size={18} color={sentOrder ? dahila.whatsapp : '#fff'} />

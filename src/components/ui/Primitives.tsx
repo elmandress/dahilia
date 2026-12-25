@@ -30,8 +30,9 @@ export function Button({ variant = 'primary', size = 'md', children, onClick, fu
   const base: React.CSSProperties = {
     fontFamily: dahila.fontSans,
     fontWeight: 400,
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase',
+    // Como se escribe y a 14–17 px (24/12/2026): en mayúsculas a 11–13 px eran
+    // lo más chico de la pantalla siendo lo que hay que tocar.
+    letterSpacing: '0.01em',
     border: '1px solid transparent',
     cursor: disabled ? 'not-allowed' : 'pointer',
     // Por propiedad y no 'all' (VIS-19): 'all' animaba sin querer ancho y
@@ -43,9 +44,9 @@ export function Button({ variant = 'primary', size = 'md', children, onClick, fu
     opacity: disabled ? 0.7 : 1,
   }
   const sizes = {
-    sm: { padding: '9px 16px', fontSize: 11, borderRadius: 8 },
-    md: { padding: '13px 22px', fontSize: 12, borderRadius: 10 },
-    lg: { padding: '16px 28px', fontSize: 13, borderRadius: 12 },
+    sm: { padding: '9px 16px', fontSize: 14, borderRadius: 8 },
+    md: { padding: '12px 22px', fontSize: 16, borderRadius: 10 },
+    lg: { padding: '15px 26px', fontSize: 17, borderRadius: 12 },
   }
   const variants = {
     primary: {

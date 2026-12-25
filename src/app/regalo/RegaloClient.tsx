@@ -6,6 +6,8 @@ import { dahila, Eyebrow, Icon } from '@/components/ui/Primitives'
 import { formatPrice } from '@/lib/types'
 import { parseMoneyUYU } from '@/lib/parse-money'
 import { waLink, WHATSAPP_DEFAULT } from '@/lib/whatsapp'
+import { Cita } from '@/components/Cita'
+import type { Opinion } from '@/lib/testimonios'
 import { track } from '@/lib/analytics'
 import { REGALO_FAQ } from './faq'
 
@@ -28,7 +30,8 @@ const labelText: React.CSSProperties = {
   textTransform: 'uppercase', color: dahila.ink500,
 }
 
-export function RegaloClient({ whatsappUrl, suggestions, sinTalle }: {
+export function RegaloClient({ whatsappUrl, suggestions, sinTalle, opinion = null }: {
+  opinion?: Opinion | null
   whatsappUrl: string
   suggestions: GiftSuggestion[]
   /** Grilla de piezas sin talle y en stock (la arma el servidor). */
@@ -218,6 +221,7 @@ export function RegaloClient({ whatsappUrl, suggestions, sinTalle }: {
               Completá el monto, para quién y de parte de quién.
             </span>
           )}
+          {opinion && <Cita t={opinion} />}
         </div>
 
         {/* Vista previa de la tarjeta */}

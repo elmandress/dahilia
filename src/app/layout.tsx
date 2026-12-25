@@ -1,3 +1,4 @@
+import { chatPrendido } from '@/lib/asistente/modelos'
 import { jsonLdScript } from '@/lib/json-ld'
 import type { Metadata, Viewport } from 'next'
 import { Fraunces, Inter } from 'next/font/google'
@@ -8,6 +9,7 @@ import { BackToTop } from '@/components/BackToTop'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { WhatsAppFloat } from '@/components/WhatsAppFloat'
+import { AsistenteChat } from '@/components/AsistenteChat'
 import { VipCallout } from '@/components/VipCallout'
 import { AnalyticsScript } from '@/components/AnalyticsScript'
 import { ClarityScript } from '@/components/ClarityScript'
@@ -21,7 +23,7 @@ import { getCatalog } from '@/lib/catalog'
 import { isReadyToShip, getListingPrice } from '@/lib/types'
 import { ADDON_MAX_UYU } from '@/lib/addons'
 import { parseMoneyUYU } from '@/lib/parse-money'
-import { lineaEnvio } from '@/lib/envio'
+import { envioPorDepto, lineaEnvio } from '@/lib/envio'
 import './globals.css'
 
 export const viewport: Viewport = {
@@ -216,6 +218,7 @@ export default async function RootLayout({
     return (col.published && !col.unlisted) || (!col.published && col.coming_soon)
   })
   // Con montos cargados en Configuración, la línea se arma con ellos (lib/envio).
+  const envios = envioPorDepto(settings)
   const shippingEstimate = lineaEnvio(settings) ?? settings.shipping_estimate ?? ''
   // Umbral de envío gratis (UYU). Vacío o no numérico = apagado. Lo fija la
   // dueña en Configuración; carrito y drawer muestran cuánto falta para llegar.
@@ -294,7 +297,7 @@ export default async function RootLayout({
       </head>
       <body>
         <a href="#contenido" className="skip-link">Saltar al contenido</a>
-        <CartProvider initialDiscounts={discounts} shippingEstimate={shippingEstimate} freeShippingThreshold={freeShippingThreshold} queueNote={queueNote} whatsappUrl={waUrl} addonCandidates={addonCandidates}>
+        <CartProvider initialDiscounts={discounts} shippingEstimate={shippingEstimate} envios={envios} freeShippingThreshold={freeShippingThreshold} queueNote={queueNote} whatsappUrl={waUrl} addonCandidates={addonCandidates}>
           <FavoritesProvider>
             <Header
               promo={promo}
@@ -316,10 +319,17 @@ export default async function RootLayout({
             <CartDrawer />
             <BackToTop />
             <WhatsAppFloat enabled={waEnabled} waUrl={waUrl} />
+            {chatPrendido(catalog.settings) && catalog.source !== 'snapshot' && (
+              <AsistenteChat enabled waUrl={waUrl} />
+            )}
             {catalog.source !== 'snapshot' && (
               <VipCallout
                 dropName={catalog.settings.drop_enabled !== 'false' ? (catalog.settings.drop_name ?? '').trim() : ''}
                 dropDate={catalog.settings.drop_date ?? ''}
+                // Apagado salvo que Anush lo prenda (24/12/2026): a los 12 s
+                // tapaba la prenda en el celular. La lista vive en la portada,
+                // al pie de la ficha, en el pie de página y en /vip.
+                activo={catalog.settings.vip_popup_enabled === 'true'}
               />
             )}
           </FavoritesProvider>

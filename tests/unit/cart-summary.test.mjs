@@ -90,8 +90,8 @@ test('resolverTalle: valida contra todas las filas', () => {
 })
 
 test('plazoLinea: en stock, se teje al encargar o nada con cola', () => {
-  assert.deepEqual(plazoLinea(P({ lead_time_weeks_min: 0 }), ''), { text: 'En stock: sale sin la espera de los encargos', ready: true })
-  assert.deepEqual(plazoLinea(P({ lead_time_weeks_min: 0 }), 'Los encargos nuevos empiezan en agosto'), { text: 'En stock: sale sin la espera de los encargos', ready: true })
+  assert.deepEqual(plazoLinea(P({ lead_time_weeks_min: 0 }), ''), { text: 'Ya tejida: sale sin espera', ready: true })
+  assert.deepEqual(plazoLinea(P({ lead_time_weeks_min: 0 }), 'Los encargos nuevos empiezan en agosto'), { text: 'Ya tejida: sale sin espera', ready: true })
   const encargo = plazoLinea(P({ lead_time_weeks_min: 2, lead_time_weeks_max: 3 }), '')
   assert.equal(encargo.ready, false)
   assert.match(encargo.text, /^Se teje al encargar: lista entre el \d+ de \S+ y el \d+ de \S+$/)

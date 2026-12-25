@@ -21,6 +21,7 @@ import { createClient } from '@/lib/supabase/public'
 import { FOTOS_RESPALDO } from '@/lib/fotos-respaldo'
 import { componerCatalogo, type CatalogCore, type CatalogExtra, type LastGood } from '@/lib/catalog-fallback'
 import type { Testimonial } from '@/components/TestimonialsStrip'
+import { conBase } from '@/lib/ajustes-base'
 import snapshot from '@/lib/catalog-snapshot.json'
 
 export type CatalogSource = 'live' | 'snapshot'
@@ -73,7 +74,7 @@ export function getSnapshotData(): {
     products: SNAPSHOT_PRODUCTS,
     categories: SNAPSHOT.categories,
     discounts: SNAPSHOT.discounts,
-    settings: SNAPSHOT.settings,
+    settings: conBase(SNAPSHOT.settings),
   }
 }
 
@@ -111,7 +112,7 @@ function snapshotCatalog(): Catalog {
     categories: SNAPSHOT.categories,
     colors: SNAPSHOT.colors,
     discounts: SNAPSHOT.discounts,
-    settings: SNAPSHOT.settings,
+    settings: conBase(SNAPSHOT.settings),
     collections: [],
     source: 'snapshot',
   }
@@ -222,7 +223,7 @@ const fetchSettingsCached = unstable_cache(
     const settings = ((settingsRes.data ?? []) as Array<{ key: string; value: string }>)
       .reduce<Record<string, string>>((acc, r) => ({ ...acc, [r.key]: String(r.value ?? '') }), {})
 
-    return { discounts: (discountsRes.data ?? []) as Discount[], settings }
+    return { discounts: (discountsRes.data ?? []) as Discount[], settings: conBase(settings) }
   },
   ['catalog-settings'],
   { revalidate: CATALOG_TTL_SECONDS, tags: [CATALOG_TAG] }

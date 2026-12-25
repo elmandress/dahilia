@@ -152,6 +152,9 @@ function abrirWhatsApp(url: string, pending: Window | null) {
 }
 
 export interface WhatsAppCheckoutInput {
+  /** A dónde va y cuánto sale: va en el mensaje, sumado al total. */
+  envio?: { depto: string; costo: number } | null
+  rango?: string
   /** Solo lo pedible (summarizeCart). */
   buyable: Buyable[]
   discounts: Discount[]
@@ -177,7 +180,7 @@ export interface WhatsAppCheckoutInput {
  */
 export function useWhatsAppCheckout({
   buyable, discounts, subtotal, total, couponDiscount, freeShipping, overThreshold, freeShippingThreshold,
-  coupon, giftNote, whatsappUrl, desde, onCouponLost,
+  coupon, giftNote, whatsappUrl, desde, onCouponLost, envio = null, rango,
 }: WhatsAppCheckoutInput) {
   // Guarda contra doble-submit: un doble tap antes de que responda el canje
   // del cupón podía disparar dos redenciones en carrera y dos filas en el log
@@ -281,6 +284,7 @@ export function useWhatsAppCheckout({
       giftNote: note,
       coupon: coupon ? { code: coupon.code, discount: couponDiscount, freeShipping } : null,
       freeShippingOver: overThreshold ? freeShippingThreshold : null,
+      envio, rango,
       trackingCode: code,
     })
     const url = waLink(whatsappUrl, message) ?? waLink(WHATSAPP_DEFAULT, message)!

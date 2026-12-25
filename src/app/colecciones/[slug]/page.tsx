@@ -1,4 +1,5 @@
 import { jsonLdScript } from '@/lib/json-ld'
+import { LugarAsistente } from '@/components/ovillos/lugares'
 import type { Metadata } from 'next'
 import { notFound, unstable_rethrow } from 'next/navigation'
 import Link from 'next/link'
@@ -241,6 +242,7 @@ export default async function ColeccionPage({ params }: { params: Promise<{ slug
           ))}
         </div>
       )}
+      <LugarAsistente style={{ marginTop: 56 }} />
 
       {/* Cómo usarlas: las notas del blog de estas mismas prendas, debajo de
           la grilla (SEO-06). Mismo formato que "Antes de elegir" en las

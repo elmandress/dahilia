@@ -18,6 +18,10 @@ export interface WhatsAppMessageOptions {
   coupon?: { code: string; discount: number; freeShipping: boolean } | null
   /** Umbral de envío gratis alcanzado (monto en UYU); null si no aplica. */
   freeShippingOver?: number | null
+  /** El departamento elegido y su costo; null si no eligió. */
+  envio?: { depto: string; costo: number } | null
+  /** "UYU 200 a 360": lo que se dice si no eligió. */
+  rango?: string
   /** Código de seguimiento (PED-XXXXXX): la clienta lo usa en /pedido. */
   trackingCode?: string
 }
@@ -32,7 +36,7 @@ export function buildWhatsAppMessage(
   items: BuyableItem[],
   discounts: Discount[],
   total: number,
-  { siteUrl, giftNote, coupon, freeShippingOver, trackingCode }: WhatsAppMessageOptions
+  { siteUrl, giftNote, coupon, freeShippingOver, envio: destino, rango, trackingCode }: WhatsAppMessageOptions
 ): string {
   const pedibles = items.filter((i) => !!i.product && cartItemIssue(i) === null)
   const lines: string[] = []
@@ -51,7 +55,7 @@ export function buildWhatsAppMessage(
     if (!isUnicoLabel(item.size)) lines.push(`   • ${variantLabel(item.product.sizes)}: ${item.size}`)
     lines.push(`   • Cantidad: ${item.qty}`)
     // Anush sabe de entrada que no hay que tejerla.
-    if (isReadyToShip(item.product)) lines.push('   • En stock')
+    if (isReadyToShip(item.product)) lines.push('   • Ya tejida')
     if (discounted) {
       lines.push(`   • Precio unitario: ${formatPrice(unit)} (antes ${formatPrice(list)})`)
     }
@@ -71,7 +75,10 @@ export function buildWhatsAppMessage(
   // Sin envío gratis, el total es de las prendas: que el envío no aparezca
   // como sorpresa recién en el chat (recorridos 04/11/2026).
   const envioGratis = !!coupon?.freeShipping || !!freeShippingOver
-  lines.push(envioGratis ? `Total: ${formatPrice(total)}` : `Total de las prendas: ${formatPrice(total)} (+ envío según zona)`)
+  if (envioGratis) lines.push(`Total: ${formatPrice(total)}`)
+  else if (destino) {
+    lines.push(`Prendas: ${formatPrice(total)}`, `Envío a ${destino.depto}: ${formatPrice(destino.costo)}`, `Total: ${formatPrice(total + destino.costo)}`)
+  } else lines.push(`Total de las prendas: ${formatPrice(total)} (+ envío${rango ? ` de ${rango}, según el departamento` : ' según zona'})`)
   if (giftNote) {
     lines.push('')
     lines.push(`🎁 Nota de regalo: "${giftNote}"`)
@@ -85,11 +92,12 @@ export function buildWhatsAppMessage(
   // coordina cómo llega.
   // Renglón para completar (13/12/2026): con la zona en el primer mensaje,
   // Anush contesta el costo de envío sin una vuelta más de chat.
-  lines.push('Mi zona / barrio: ')
+  if (destino && envioGratis) lines.push(`Va a: ${destino.depto}`)
+  lines.push(destino ? 'Mi dirección o barrio: ' : rango ? 'Mi departamento y barrio: ' : 'Mi zona / barrio: ')
   const todoEnStock = pedibles.every((i) => isReadyToShip(i.product))
-  const envio = envioGratis ? 'cómo coordinamos el envío' : 'el costo de envío a mi zona'
+  const envio = envioGratis || destino ? 'cómo coordinamos el envío' : 'el costo de envío a mi zona'
   lines.push(todoEnStock
-    ? `¿Me ${envioGratis ? 'decís' : 'pasás'} ${envio} y cómo te pago? ¡Gracias!`
+    ? `¿Me ${envioGratis || destino ? 'decís' : 'pasás'} ${envio} y cómo te pago? ¡Gracias!`
     : `¿Me confirmás el plazo, ${envio} y cómo te pago? ¡Gracias!`)
   if (trackingCode) {
     // Al final, para no tapar el pedido. Le sirve a Anush para ubicarlo en

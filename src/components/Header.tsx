@@ -32,9 +32,8 @@ const NAV_ITEMS = [
   { id: '/colecciones', label: 'Colecciones' },
   { id: '/ofertas',     label: 'Ofertas', accent: true },
   { id: '/encargo',     label: 'A medida' },
-  // 12/10/2026: la tarjeta de regalo no se encontraba (ni el equipo sabía que
-  // existía). Gift cards: entrada fija en el menú principal (Blackhawk/NAPCO).
-  { id: '/regalo',      label: 'Regalos' },
+  // "Regalos" salió de acá (25/12/2026, pedido de SIAR): la tarjeta de regalo
+  // sigue en el menú de Tienda, en el pie y donde alguien pregunta si es regalo.
   { id: '/blog',        label: 'Notas' },
   { id: '/tejedoras',   label: 'Tejé con Dahila' },
   { id: '/contacto',    label: 'Contacto' },
@@ -322,7 +321,7 @@ export function Header({
           </Link>
 
           {/* Center-left: horizontal nav (desktop) */}
-          <nav className="nav-desktop" aria-label="Principal" style={{ display: 'flex', gap: 26, flex: 1 }}>
+          <nav className="nav-desktop" aria-label="Principal" style={{ display: 'flex', alignItems: 'center', gap: 26, flex: 1 }}>
             {navItems.map((it) => {
               const base = it.id.split('?')[0]
               const on = !it.id.includes('?') && pathname === base
@@ -391,6 +390,14 @@ export function Header({
                       width: 'clamp(110px, 32vw, 160px)',
                     }}
                   />
+                  {/* Buscar con una foto: la mira el asistente. Solo se ve si está prendido (globals.css, .ac-buscar). */}
+                  <label className="ac-buscar" title="Buscar con una foto">
+                    <Icon name="camera" size={20} color={dahila.wine600} />
+                    <input type="file" accept="image/*" aria-label="Buscar con una foto" onChange={(e) => {
+                      const f = e.target.files?.[0]; e.target.value = ''
+                      if (f) { window.dispatchEvent(new CustomEvent('dahila:foto', { detail: f })); closeSearch() }
+                    }} />
+                  </label>
                   <button type="button" onClick={closeSearch} style={{ ...iconBtn, padding: 2 }} aria-label="Cerrar búsqueda">
                     <Icon name="x" size={16}/>
                   </button>
@@ -428,7 +435,7 @@ export function Header({
                             onClick={() => { setShowSearch(false); setSearchVal('') }}
                             style={{ display: 'flex', alignItems: 'center', minHeight: 44, color: dahila.ink900, textDecoration: 'underline', textUnderlineOffset: 3 }}
                           >
-                            Ver lo que está en stock ({readyToShipCount})
+                            Ver las ya tejidas ({readyToShipCount})
                           </Link>
                         )}
                       </div>
@@ -469,6 +476,10 @@ export function Header({
                         </button>
                       </>
                     )}
+                    {/* Aparte del buscador de siempre, para quien quiera. Solo se ve si el asistente está prendido (globals.css, .ac-lupa). */}
+                    <button type="button" className="ac-lupa" onClick={() => { window.dispatchEvent(new CustomEvent('dahila:preguntar', { detail: searchVal.trim() })); closeSearch() }}>
+                      <i aria-hidden="true" /><span><b>¿No lo encontrás? Preguntale a la IA</b>«{searchVal.trim()}»</span>
+                    </button>
                   </div>
                 )}
               </div>
@@ -574,7 +585,7 @@ export function Header({
                   <li>
                     <Link href="/tienda?ya=1" onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: dahila.ink900, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                       <span aria-hidden style={{ width: 7, height: 7, borderRadius: 999, background: '#1E8449' }} />
-                      En stock, sin espera
+                      Ya tejidas
                       <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500 }}>({readyToShipCount})</span>
                     </Link>
                   </li>
@@ -713,7 +724,7 @@ export function Header({
                         letterSpacing: '0.03em', display: 'inline-flex', alignItems: 'center', gap: 8,
                       }}>
                         <span aria-hidden style={{ width: 7, height: 7, borderRadius: 999, background: '#1E8449' }} />
-                        En stock, sin espera ({readyToShipCount})
+                        Ya tejidas ({readyToShipCount})
                       </Link>
                     )}
                     {megaCategories.map((c) => (

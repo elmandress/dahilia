@@ -20,8 +20,8 @@ import { botImageUrl } from '@/lib/media'
 import { COMPLEMENT_PREFS } from '@/lib/complements'
 import { slugRedirectTarget } from '@/lib/slug'
 import { getCategoryGuides } from '@/content/blog'
-import type { Testimonial } from '@/components/TestimonialsStrip'
 import { resolveReels } from '@/lib/reels'
+import { opinionDePrenda } from '@/lib/testimonios'
 import { lineaEnvio } from '@/lib/envio'
 
 export const revalidate = 3600
@@ -396,16 +396,6 @@ async function ProductPage({ slug }: { slug: string }) {
   const shippingEstimate = lineaEnvio(settings) ?? getSetting('shipping_estimate')
   // Aviso de lista de espera (misma semántica que el layout: ON salvo 'false').
   const queueNote = getSetting('queue_note_enabled') !== 'false' ? (getSetting('queue_note_text') ?? '').trim() : ''
-  const trustItems = [
-    { icon: 'truck',         text: getSetting('pdp_trust_1')?.trim() || 'Envío a todo Uruguay' },
-    { icon: 'hand-heart',    text: getSetting('pdp_trust_2')?.trim() || 'Hecho a mano' },
-    { icon: 'whatsapp-logo', text: getSetting('pdp_trust_3')?.trim() || 'Coordinás por WhatsApp' },
-    // "¿Cuándo y cómo pago?" estaba contestado tres pantallas más abajo, en la
-    // lista de detalles. Es la duda que frena el botón, así que vive al lado
-    // del botón (05/10/2026). Dice lo mismo que el carrito: no se cobra nada
-    // hasta que está todo confirmado por WhatsApp.
-    { icon: 'sparkle', text: getSetting('pdp_trust_4')?.trim() || 'Pagás recién al confirmar' },
-  ].filter((t) => t.text.length > 0)
   const encargosCupos = getEncargosCuposState({
     encargos_cupos_enabled: getSetting('encargos_cupos_enabled') || '',
     encargos_cupos_total: getSetting('encargos_cupos_total') || '',
@@ -492,7 +482,7 @@ async function ProductPage({ slug }: { slug: string }) {
   // real, cerca del botón. Si la base falla (o ya se está sirviendo el
   // snapshot), la ficha sale igual, sin testimonio.
   const testimonios = isSnapshot ? [] : await getTestimonials()
-  const testimonial = pickTestimonial(testimonios, product)
+  const testimonial = opinionDePrenda(testimonios, product)
 
   const photo = getPrimaryPhoto(product)
   // Full image set → richer Product structured data (Google can show several).
@@ -706,10 +696,10 @@ async function ProductPage({ slug }: { slug: string }) {
         whatsappUrl={whatsappUrl}
         shippingEstimate={shippingEstimate}
         queueNote={queueNote}
-        trustItems={trustItems}
         makerName={getSetting('maker_name') || 'Anush'}
         makerBio={getSetting('maker_bio') || ''}
         makerPhoto={getSetting('maker_photo_url') || ''}
+        fotoAnush={getSetting('maker_photo_url')?.trim() || getSetting('about_image_url')?.trim() || ''}
         processEnabled={getSetting('pdp_process_enabled') === 'true'}
         processSteps={[
           { icon: getSetting('pdp_process_step_1_icon') || 'chat-text',  label: getSetting('pdp_process_step_1_label') || 'Armás tu idea', body: getSetting('pdp_process_step_1_body') || 'Prenda, lana, colores y talle, con tu foto si tenés.' },
@@ -724,41 +714,15 @@ async function ProductPage({ slug }: { slug: string }) {
         navidadEncargoHasta={getSetting('navidad_enabled') !== 'false' ? getSetting('navidad_encargo_hasta') : undefined}
         navidadStockHasta={getSetting('navidad_enabled') !== 'false' ? getSetting('navidad_stock_hasta') : undefined}
         giftEnabled={getSetting('regalo_enabled') !== 'false'}
+        medidas={getSetting(`medidas:${product.slug}`) ?? ''}
+        medidasPendientes={getSetting('medidas_pendientes') === 'true'}
+        envioNota={getSetting('envio_nota') ?? ''}
         clientPhotos={testimonios.filter((t) => t.product_id === product.id && t.photo_url?.trim())}
         // Con la base caída el carrito no puede guardar nada: la ficha toma el
         // pedido por WhatsApp en vez de fallar al tocar "Agregar".
       />
     </div>
   )
-}
-
-// El testimonio que nombra el mismo tipo de prenda ("el sweater", "las
-// bufandas", "el set"), comparando palabra por palabra en singular. Si ninguno
-// la nombra, uno fijo por ficha (según el slug) para que no se repita el mismo
-// en todas. Son opiniones de la tienda, no del producto: por eso no van al
-// JSON-LD como Review.
-function pickTestimonial(list: Testimonial[], product: Product): Testimonial | null {
-  const usable = list.filter((t) => t.text?.trim() && t.author?.trim())
-  if (usable.length === 0) return null
-  // Una clienta que compró ESTA prenda gana siempre (product_id, cargado
-  // desde /admin/testimonios).
-  const own = usable.find((t) => t.product_id === product.id)
-  if (own) return own
-  const words = (s: string) =>
-    s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '')
-      .split(/[^a-z0-9]+/)
-      .filter((w) => w.length >= 3)
-      .map((w) => w.replace(/(?<=[rldnz])es$/, '').replace(/s$/, ''))
-  const kind = new Set(words(`${product.category?.slug ?? ''} ${product.name}`))
-  const match = usable.find((t) => words(t.text).some((w) => kind.has(w)))
-  if (match) return match
-  // Sin coincidencia, uno que no nombre otra prenda: "las bikinis" en la ficha
-  // de un bolso restaba más de lo que sumaba (recorridos 04/11/2026).
-  const PRENDAS = /sweater|buzo|bikini|falda|pollera|bufanda|calentador|chaleco|cortina|cardigan|top|bolso|cartera|gorro|manta|poncho|manguita|vestido/i
-  const neutral = usable.filter((t) => !PRENDAS.test(t.text.normalize('NFD').replace(/\p{Diacritic}/gu, '')))
-  const pool = neutral.length > 0 ? neutral : usable
-  const seed = [...product.slug].reduce((n, c) => n + c.charCodeAt(0), 0)
-  return pool[seed % pool.length]
 }
 
 // ─── Entry point ─────────────────────────────────────────────────────────────

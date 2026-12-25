@@ -92,7 +92,7 @@ export const article: Article = {
     {
       type: 'callout',
       title: 'Envíos',
-      text: 'Hacemos envíos a todo Uruguay. El costo y el plazo se coordinan por WhatsApp según la zona.',
+      text: 'Hacemos envíos a todo Uruguay. El costo está en la ficha de cada prenda y en el carrito.',
     },
     {
       type: 'p',

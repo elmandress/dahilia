@@ -255,7 +255,7 @@ export function DropTeaser({ name, dateIso, teaser, imageUrl, collectionHref, ha
                     letterSpacing: '0.06em', textTransform: 'uppercase',
                   }}
                 >
-                  Ver en stock
+                  Ver ya tejidas
                 </Link>
               )}
             </div>
