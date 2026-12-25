@@ -233,7 +233,7 @@ export default function CategoriasAdminPage() {
             </div>
 
             <div className="admin-field">
-              <label>Slug (automático)</label>
+              <label>Dirección en la web (se arma sola)</label>
               <input
                 type="text"
                 value={slug}

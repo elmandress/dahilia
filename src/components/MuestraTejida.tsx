@@ -2,9 +2,12 @@
 // dibujado, liso, a rayas o de cuadraditos, que son las tres cosas que Anush ya
 // tejió. Es un dibujo y se dice: la foto de la lana real la manda ella.
 export type Dibujo = 'liso' | 'calado' | 'rayas' | 'cuadraditos'
-export const DIBUJOS: [Dibujo, string][] = [['liso', 'Cerrado'], ['calado', 'Calado'], ['rayas', 'A rayas'], ['cuadraditos', 'Cuadritos']]
+export const DIBUJOS: [Dibujo, string, string][] = [['liso', 'Cerrado', 'Parejo, sin agujeritos'], ['calado', 'Calado', 'Abierto y fresco'], ['rayas', 'A rayas', 'Un color por franja'], ['cuadraditos', 'Cuadritos', 'Los granny, con varios colores']]
 /** El punto de cerca, de prendas que Anush ya tejió: Top Roma, Sweater net, Bolso Margot y Chaleco grannys. */
 export const FOTO_TEJIDO: Record<Dibujo, string> = { liso: '/pj/h/t-cerrado.webp', calado: '/pj/h/t-calado.webp', rayas: '/pj/h/t-rayas.webp', cuadraditos: '/pj/h/t-cuadraditos.webp' }
+
+/** El dibujo que mejor cuenta esa prenda con esos colores, hasta que ella elija otro. */
+export const dibujoPara = (nombre: string, colores: number): Dibujo => (/granny|cuadrad/i.test(nombre) ? 'cuadraditos' : /\bnet\b/i.test(nombre) ? 'calado' : colores > 1 ? 'rayas' : 'liso')
 
 const VACIO = '#E4DACB'
 const mezcla = (hex: string, con: number, k: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + con * k).toString(16).padStart(2, '0')).join('')}`
@@ -68,10 +71,10 @@ function Cuadradito({ x, y, l, colores }: { x: number; y: number; l: number; col
 export function MuestraTejida({ colores, dibujo }: { colores: string[]; dibujo: Dibujo }) {
   const C = colores.length ? colores : [VACIO, mezcla(VACIO, 255, 0.35)]
   return (
-    <div className="muestra-marco"><svg viewBox="0 0 336 336" role="img" aria-label="Dibujo de un tejido con los colores que elegiste" className="muestra-dibujo">
+    <div className="muestra-marco"><svg viewBox="0 0 336 336" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Dibujo de un tejido con los colores que elegiste" className="muestra-dibujo">
       {dibujo === 'cuadraditos'
         ? <>{Array.from({ length: 9 }, (_, i) => <Cuadradito key={i} x={(i % 3) * 112} y={Math.floor(i / 3) * 112} l={112} colores={C.map((_, j) => C[(j + (C.length > 2 && i % 2 ? 1 : 0)) % C.length])} />)}</>
-        : dibujo === 'calado' ? <Red colores={C} /> : <Puntos cols={14} filas={18} de={(f) => (dibujo === 'liso' ? C[0] : C[Math.floor(f / 3) % C.length])} />}
+        : dibujo === 'calado' ? <Red colores={C} /> : <Puntos cols={14} filas={18} de={(f) => (dibujo === 'liso' ? C[Math.floor((f * C.length) / 18)] : C[Math.floor(f / 3) % C.length])} />}
     </svg></div>
   )
 }

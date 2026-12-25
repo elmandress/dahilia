@@ -1,5 +1,6 @@
+import { unstable_cache } from 'next/cache'
 import { SUPABASE_URL } from '@/lib/env'
-import { EXT_FOTO } from '@/lib/media'
+import { EXT_FOTO, EXT_VIDEO } from '@/lib/media'
 
 // Las fotos de la tienda, servidas desde dahila.uy/media/<ruta del storage>.
 //
@@ -32,12 +33,74 @@ function fallo(status: number, segundosEnCdn: number): Response {
   })
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ path: string[] }> }) {
+// ── Videos (25/12/2026) ──────────────────────────────────────
+// El reproductor los pide de a partes (Range), y el iPhone ni arranca si el
+// servidor no sabe contestar así. Se entregan de a 1 MB, y cada parte se baja
+// UNA vez de Supabase y queda en el caché del sitio: sin eso, cinco videos por
+// visita agotaban la cuota gratis en unos cientos de visitas. En el deploy
+// siguiente el archivo ya está en public/media (scripts/fotos.mjs) y no pasa
+// más por acá.
+const PARTE = 1024 * 1024
+const parteDeVideo = unstable_cache(
+  async (ruta: string, n: number): Promise<{ b64: string; total: number }> => {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/public/media/${ruta}`, {
+      headers: { Range: `bytes=${n * PARTE}-${(n + 1) * PARTE - 1}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8_000),
+    })
+    const total = Number(/\/(\d+)$/.exec(res.headers.get('content-range') ?? '')?.[1])
+    // Se tira para que un error no quede guardado un año.
+    if (res.status !== 206 || !total || !/^video\//.test(res.headers.get('content-type') ?? '')) throw new Error(`video ${res.status}`)
+    return { b64: Buffer.from(await res.arrayBuffer()).toString('base64'), total }
+  },
+  ['media-video'],
+  { revalidate: UN_ANIO },
+)
+
+async function video(req: Request, ruta: string): Promise<Response> {
+  const rango = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') ?? '')
+  try {
+    let desde = rango?.[1] ? Number(rango[1]) : 0
+    // "bytes=-500": los últimos 500. Hace falta saber el largo antes.
+    if (rango && !rango[1] && rango[2]) desde = Math.max(0, (await parteDeVideo(ruta, 0)).total - Number(rango[2]))
+    const n = Math.floor(desde / PARTE)
+    const { b64, total } = await parteDeVideo(ruta, n)
+    const headers = new Headers({
+      'Content-Type': 'video/mp4',
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': `public, max-age=${UN_ANIO}, immutable`,
+      // El CDN no guarda partes sueltas: podría darle a uno el pedazo de otro.
+      'Netlify-CDN-Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+    })
+    if (rango) {
+      const hasta = Math.min(rango[1] && rango[2] ? Number(rango[2]) : total - 1, (n + 1) * PARTE - 1, total - 1)
+      if (desde > hasta) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${total}`, 'Cache-Control': 'no-store' } })
+      headers.set('Content-Range', `bytes ${desde}-${hasta}/${total}`)
+      headers.set('Content-Length', String(hasta - desde + 1))
+      return new Response(new Uint8Array(Buffer.from(b64, 'base64').subarray(desde - n * PARTE, hasta - n * PARTE + 1)), { status: 206, headers })
+    }
+    // Entero (lo pide el build para copiarlo): las partes, una atrás de otra.
+    let i = 0
+    headers.set('Content-Length', String(total))
+    return new Response(new ReadableStream<Uint8Array>({
+      async pull(c) {
+        if (i * PARTE >= total) return c.close()
+        c.enqueue(new Uint8Array(Buffer.from((await parteDeVideo(ruta, i++)).b64, 'base64')))
+      },
+    }), { status: 200, headers })
+  } catch {
+    return fallo(404, 60)
+  }
+}
+
+export async function GET(req: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params
   const archivo = path?.[path.length - 1] ?? ''
-  if (!path?.length || path.length > 6 || !path.every((s) => SEGMENTO.test(s)) || !EXT_FOTO.test(archivo)) {
+  if (!path?.length || path.length > 6 || !path.every((s) => SEGMENTO.test(s)) || !(EXT_FOTO.test(archivo) || EXT_VIDEO.test(archivo))) {
     return fallo(404, 300)
   }
+  if (EXT_VIDEO.test(archivo)) return video(req, path.join('/'))
 
   let origen: Response
   try {

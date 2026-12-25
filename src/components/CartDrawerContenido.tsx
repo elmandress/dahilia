@@ -347,6 +347,17 @@ export function CartDrawerContenido() {
               </>
             ) : (
               <>
+                {/* Umbral de envío gratis: una frase y una raya fina, sin apuro. Sobre lo pedible: lo agotado no acerca el envío
+                    gratis. Con un cupón recordado no se afirma nada (COR-01):
+                    /carrito calcula el umbral sobre el total con el cupón, y el
+                    cajón prometía un envío gratis que allá faltaba. */}
+                {!avisoVisible && freeShippingThreshold > 0 && (
+                  cuponRecordado ? (
+                    <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0 }}>
+                      Con tu cupón, el total y el envío se calculan en el carrito.
+                    </p>
+                  ) : <EnvioGratis id="cajon" total={cartTotal} />
+                )}
                 {/* "Subtotal" y no "Total": el cupón vive en /carrito, y con
                     cupón los dos números serían distintos. */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -369,17 +380,6 @@ export function CartDrawerContenido() {
                   <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0 }}>
                     <Icon name="truck" size={14} color={dahila.ink700} /> {shippingEstimate}
                   </p>
-                )}
-                {/* Umbral de envío gratis: una frase y una raya fina, sin apuro. Sobre lo pedible: lo agotado no acerca el envío
-                    gratis. Con un cupón recordado no se afirma nada (COR-01):
-                    /carrito calcula el umbral sobre el total con el cupón, y el
-                    cajón prometía un envío gratis que allá faltaba. */}
-                {!avisoVisible && freeShippingThreshold > 0 && (
-                  cuponRecordado ? (
-                    <p style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, margin: 0 }}>
-                      Con tu cupón, el total y el envío se calculan en el carrito.
-                    </p>
-                  ) : <EnvioGratis id="cajon" total={cartTotal} />
                 )}
                 {pedirDesdeCajon ? (
                   <>

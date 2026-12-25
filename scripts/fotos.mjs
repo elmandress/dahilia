@@ -35,8 +35,8 @@ const CALIDAD = 82
 const PRESUPUESTO_MS = EN_BUILD ? 150_000 : 15 * 60_000
 const EN_PARALELO = 6
 
-// Mismos criterios que fotoLocal() en src/lib/media.ts.
-const URL_STORAGE = /https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/media\/([A-Za-z0-9][A-Za-z0-9._\-/]*?\.(?:jpe?g|png|webp|gif|avif))(?![A-Za-z0-9._\-/])/gi
+// Mismos criterios que fotoLocal() y videoLocal() en src/lib/media.ts.
+const URL_STORAGE = /https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/media\/([A-Za-z0-9][A-Za-z0-9._\-/]*?\.(?:jpe?g|png|webp|gif|avif|mp4))(?![A-Za-z0-9._\-/])/gi
 
 function rutasEn(texto) {
   const out = new Set()
@@ -130,8 +130,8 @@ async function main() {
       try {
         const res = await fetch(`${SITIO}/media/${ruta}`, { signal: AbortSignal.timeout(20_000) })
         const tipo = res.headers.get('content-type') ?? ''
-        if (!res.ok || !tipo.startsWith('image/')) { fallidas.push(`${ruta} (${res.status})`); continue }
-        const foto = await achicar(Buffer.from(await res.arrayBuffer()))
+        if (!res.ok || !tipo.startsWith(ruta.endsWith('.mp4') ? 'video/' : 'image/')) { fallidas.push(`${ruta} (${res.status})`); continue }
+        const crudo = Buffer.from(await res.arrayBuffer()), foto = ruta.endsWith('.mp4') ? crudo : await achicar(crudo)
         const destino = path.join(DESTINO, ruta)
         await mkdir(path.dirname(destino), { recursive: true })
         await writeFile(destino, foto)

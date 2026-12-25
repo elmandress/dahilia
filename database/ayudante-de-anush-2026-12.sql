@@ -1,6 +1,8 @@
 -- ============================================================
--- Dahila Crochet · Ayudante de Anush (asistente-panel-2026-12.sql)
+-- Dahila Crochet · Prender el ayudante de Anush (ayudante-de-anush-2026-12.sql)
+-- Es uno solo: reemplaza a asistente-panel y asistente-cobros, que no hace falta correr.
 -- Supabase → SQL Editor → pegar TODO → Run. Se puede correr de nuevo sin romper nada.
+-- No borra ni cambia nada de lo que hay: solo agrega.
 -- ANTES: database/seguridad-2026-09.sql, costos-produccion-2026-09.sql y
 -- margen-por-prenda-2026-10.sql. Si falta alguno, este frena y no cambia nada.
 -- ============================================================
@@ -11,6 +13,8 @@
 --   * asistente_volver(): deja todo como estaba antes de ese cambio.
 --   * asistente_borrador(): crea una prenda SIEMPRE como borrador, completa o nada.
 --   * asistente_notas: lo que Anush pide y el panel no tiene, para SIAR.
+--   * Tres casillas vacías para anotar lo cobrado: custom_orders.precio_uyu,
+--     custom_orders.cobrado_uyu y orders.cobrado_uyu. Es una anotación: no cobra nada.
 -- Las tres exigen is_admin(). Tocan solo los campos de la lista de abajo: nada
 -- de cupones, cuentas, contraseñas ni mails automáticos, y no borran nada
 -- (salvo sacar, al volver atrás, algo que el propio ayudante había creado).
@@ -26,6 +30,11 @@ BEGIN
   END IF;
 END $$;
 
+-- Lo cobrado. El panel no lo guardaba, así que nadie podía contestar «¿quién me debe?».
+ALTER TABLE public.custom_orders ADD COLUMN IF NOT EXISTS precio_uyu  integer CHECK (precio_uyu BETWEEN 0 AND 60000);
+ALTER TABLE public.custom_orders ADD COLUMN IF NOT EXISTS cobrado_uyu integer CHECK (cobrado_uyu BETWEEN 0 AND 60000);
+ALTER TABLE public.orders        ADD COLUMN IF NOT EXISTS cobrado_uyu integer CHECK (cobrado_uyu BETWEEN 0 AND 60000);
+
 CREATE TABLE IF NOT EXISTS public.asistente_cambios (
   id        bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   titulo    text NOT NULL,
@@ -37,13 +46,15 @@ CREATE TABLE IF NOT EXISTS public.asistente_cambios (
 ALTER TABLE public.asistente_cambios ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.asistente_cambios FROM anon, authenticated;
 GRANT SELECT ON public.asistente_cambios TO authenticated;
-DROP POLICY IF EXISTS "Solo admin lee asistente_cambios" ON public.asistente_cambios;
-CREATE POLICY "Solo admin lee asistente_cambios" ON public.asistente_cambios FOR SELECT TO authenticated USING (public.is_admin());
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'asistente_cambios' AND policyname = 'Solo admin lee asistente_cambios') THEN
+    CREATE POLICY "Solo admin lee asistente_cambios" ON public.asistente_cambios FOR SELECT TO authenticated USING (public.is_admin());
+  END IF;
+END $$;
 
 -- Escribe las filas. Interna: no la puede llamar nadie desde afuera.
 -- Cada fila: { tabla, id, campo, antes, despues }, con los valores como texto.
 -- campo '*' crea una fila (despues = sus datos en JSON). Al volver atrás se saca.
-DROP FUNCTION IF EXISTS public._asistente_escribir(jsonb);
 CREATE OR REPLACE FUNCTION public._asistente_escribir(p_filas jsonb, p_volver boolean DEFAULT false)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE
@@ -85,7 +96,7 @@ DECLARE
     'size_guide_note','envio_montevideo','envio_interior','envio_retiro','shipping_estimate',
     'pdp_trust_1','pdp_trust_2','pdp_trust_3','info_shipping','info_care',
     'info_custom','info_payment','qr_thanks_eyebrow','qr_thanks_title','qr_thanks_body',
-    'ig_destacado_slug','lista_drop_asunto','lista_drop_titulo','lista_drop_texto'];
+    'ig_destacado_slug','lista_drop_asunto','lista_drop_titulo','lista_drop_texto','lana_destacada'];
 BEGIN
   IF jsonb_typeof(p_filas) IS DISTINCT FROM 'array' OR jsonb_array_length(p_filas) = 0 OR jsonb_array_length(p_filas) > 600 THEN
     RAISE EXCEPTION 'No hay cambios para guardar.';
@@ -178,10 +189,16 @@ CREATE TABLE IF NOT EXISTS public.asistente_notas (
 ALTER TABLE public.asistente_notas ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.asistente_notas FROM anon, authenticated;
 GRANT SELECT, INSERT ON public.asistente_notas TO authenticated;
-DROP POLICY IF EXISTS "Solo admin lee asistente_notas" ON public.asistente_notas;
-CREATE POLICY "Solo admin lee asistente_notas" ON public.asistente_notas FOR SELECT TO authenticated USING (public.is_admin());
-DROP POLICY IF EXISTS "Solo admin anota asistente_notas" ON public.asistente_notas;
-CREATE POLICY "Solo admin anota asistente_notas" ON public.asistente_notas FOR INSERT TO authenticated WITH CHECK (public.is_admin());
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'asistente_notas' AND policyname = 'Solo admin lee asistente_notas') THEN
+    CREATE POLICY "Solo admin lee asistente_notas" ON public.asistente_notas FOR SELECT TO authenticated USING (public.is_admin());
+  END IF;
+END $$;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = 'asistente_notas' AND policyname = 'Solo admin anota asistente_notas') THEN
+    CREATE POLICY "Solo admin anota asistente_notas" ON public.asistente_notas FOR INSERT TO authenticated WITH CHECK (public.is_admin());
+  END IF;
+END $$;
 
 -- La prenda nueva entra como borrador, con talles, foto y costos. O entra todo, o nada.
 CREATE OR REPLACE FUNCTION public.asistente_borrador(p jsonb)

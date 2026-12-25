@@ -1,34 +1,42 @@
 'use client'
 
-// Reels de Instagram en la tienda (21/10/2026): Anush pega el link del reel y
-// elige la prenda que aparece. Sale en la home ("Mirala puesta") y en la ficha
-// de esa prenda ("Mirala en movimiento"), con el camino a la ficha debajo del
-// video. Se guarda en site_settings (clave `reels`): no hace falta SQL.
+// Los videos de las prendas (21/10/2026; archivo propio desde el 25/12/2026):
+// Anush elige el video en su celular, la portada y la prenda. Sale en el inicio
+// ("Mirala puesta") y en la ficha de esa prenda ("Mirala en movimiento"). La
+// lista se guarda en site_settings (clave `reels`): no hace falta SQL.
 
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { notifySiteWideChange } from '@/lib/seo-notify'
-import { parseReels, reelEmbedUrl, REELS_MAX, REELS_SETTING_KEY, type Reel } from '@/lib/reels'
+import { fotoLocal, videoLocal } from '@/lib/media'
+import { uploadAdminImage, uploadAdminVideo } from '@/lib/upload-image'
+import { esHevc, parseReels, REEL_MAX_MB, REELS_MAX, REELS_SETTING_KEY, type Reel } from '@/lib/reels'
+import { Portada } from './Portada'
 
 type ProductOption = { slug: string; name: string; status: string }
 
-const inputStyle: React.CSSProperties = { padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 13, background: '#fff' }
-const labelStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, color: '#4A4143' }
+const inputStyle: React.CSSProperties = { padding: '10px 12px', minHeight: 44, borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 16, background: '#fff' }
+const labelStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, color: '#4A4143' }
+const POR_WHATSAPP = 'Mandátelo a vos misma por WhatsApp, guardalo desde ahí y subí ese: queda liviano y lo abren todos los celulares.'
 
 export default function ReelsPage() {
   const [reels, setReels] = useState<Reel[]>([])
   const [saved, setSaved] = useState('[]')
   const [products, setProducts] = useState<ProductOption[]>([])
   const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Si no se pudo leer la lista, la pantalla arranca vacía: guardar ahí
-  // borraba todos los reels de la tienda (QA-09). Sin lectura, no se guarda.
+  // borraba todos los videos de la tienda (QA-09). Sin lectura, no se guarda.
   const [loadFailed, setLoadFailed] = useState(false)
   const [ok, setOk] = useState(false)
-  const [url, setUrl] = useState('')
+  const [video, setVideo] = useState<{ file: File; url: string } | null>(null)
+  const [portada, setPortada] = useState<File | null>(null)
   const [product, setProduct] = useState('')
   const [caption, setCaption] = useState('')
+  // Cambiar la portada de uno que ya está.
+  const [editando, setEditando] = useState<string | null>(null)
+  const [otraPortada, setOtraPortada] = useState<File | null>(null)
 
   const load = useCallback(async () => {
     const supabase = createClient()
@@ -50,22 +58,71 @@ export default function ReelsPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load()
   }, [load])
+  useEffect(() => () => { if (video) URL.revokeObjectURL(video.url) }, [video])
 
   const dirty = JSON.stringify(reels) !== saved
-  const urlOk = url.trim() === '' || reelEmbedUrl(url) != null
   const nameOf = (slug: string) => products.find((p) => p.slug === slug)?.name ?? slug
   const isActive = (slug: string) => products.find((p) => p.slug === slug)?.status === 'active'
 
-  const add = () => {
-    // El aviso de que no se pudo leer queda a la vista hasta recargar.
-    setError(loadFailed ? 'No se pudo leer: recargá antes de guardar.' : null)
-    if (!reelEmbedUrl(url)) { setError('Ese link no parece de un reel. Copialo desde Instagram: ⋯ → Copiar enlace.'); return }
-    if (!product) { setError('Elegí la prenda que aparece en el reel.'); return }
-    if (reels.length >= REELS_MAX) { setError(`Hasta ${REELS_MAX} reels: sacá uno viejo para sumar este.`); return }
-    // El nuevo va primero: el último reel casi siempre es la pieza más nueva.
-    setReels([{ url: url.trim(), product, ...(caption.trim() ? { caption: caption.trim() } : {}) }, ...reels])
-    setUrl(''); setProduct(''); setCaption('')
+  const elegir = async (file: File | undefined) => {
+    if (!file) return
+    setError(null); setPortada(null)
+    if (!/\.(mp4|mov|m4v)$/i.test(file.name) && !/^video\/(mp4|quicktime)$/.test(file.type)) { setVideo(null); setError(`Ese archivo no es un video que se pueda usar en la web. ${POR_WHATSAPP}`); return }
+    if (file.size > REEL_MAX_MB * 1024 * 1024) { setVideo(null); setError(`Ese video pesa ${Math.round(file.size / 1024 / 1024)} MB y el tope es ${REEL_MAX_MB}. ${POR_WHATSAPP}`); return }
+    if (await esHevc(file)) { setVideo(null); setError(`Ese video está en un formato que muchos celulares no abren. ${POR_WHATSAPP}`); return }
+    setVideo({ file, url: URL.createObjectURL(file) })
   }
+
+  /** Guarda la lista entera. Si otra pestaña la cambió desde que se abrió esta,
+   *  escribir encima borraba sus videos sin aviso (QA-09): se relee justo antes
+   *  y, si no es la que se cargó, no se escribe. */
+  const guardar = async (lista: Reel[]): Promise<boolean> => {
+    if (loadFailed) return false
+    const supabase = createClient()
+    const { data: current, error: readErr } = await supabase
+      .from('site_settings').select('value').eq('key', REELS_SETTING_KEY).maybeSingle()
+    if (readErr) { setError(`No se guardó: no se pudo comprobar la lista (${readErr.message}). Probá de nuevo.`); return false }
+    if (JSON.stringify(parseReels((current as { value: string } | null)?.value)) !== saved) {
+      setError('Otra pantalla cambió los videos: recargá antes de guardar.')
+      return false
+    }
+    const { error: err } = await supabase
+      .from('site_settings')
+      .upsert({ key: REELS_SETTING_KEY, value: JSON.stringify(lista), updated_at: new Date().toISOString() }, { onConflict: 'key' })
+    if (err) { setError(`No se guardó: ${err.message}`); return false }
+    // La home y las fichas leen esto del catálogo cacheado: sin el aviso,
+    // tardaría hasta una hora en verse.
+    notifySiteWideChange()
+    setReels(lista)
+    setSaved(JSON.stringify(lista))
+    setOk(true)
+    setTimeout(() => setOk(false), 4000)
+    return true
+  }
+
+  const conAviso = async (texto: string, fn: () => Promise<void>) => {
+    setBusy(texto); setError(null); setOk(false)
+    try { await fn() } catch (e) { setError(`No se pudo subir (${e instanceof Error ? e.message : 'error'}). Fijate la conexión y probá de nuevo.`) }
+    setBusy(null)
+  }
+
+  const publicar = () => conAviso('Subiendo el video…', async () => {
+    if (!video || !portada || !product) return
+    // El nuevo va primero: casi siempre es la pieza más nueva.
+    const nuevo: Reel = {
+      video: await uploadAdminVideo(video.file, 'reels', product),
+      poster: await uploadAdminImage(portada, 'reels', product),
+      product,
+      ...(caption.trim() ? { caption: caption.trim() } : {}),
+    }
+    if (await guardar([nuevo, ...reels])) { setVideo(null); setPortada(null); setProduct(''); setCaption('') }
+  })
+
+  const cambiarPortada = (r: Reel) => conAviso('Subiendo la portada…', async () => {
+    if (!otraPortada) return
+    const poster = await uploadAdminImage(otraPortada, 'reels', r.product)
+    if (await guardar(reels.map((x) => (x === r ? { ...x, poster } : x)))) { setEditando(null); setOtraPortada(null) }
+  })
 
   const move = (i: number, d: -1 | 1) => {
     const j = i + d
@@ -75,116 +132,104 @@ export default function ReelsPage() {
     setReels(next)
   }
 
-  const save = async () => {
-    if (loadFailed) return
-    setSaving(true); setError(null); setOk(false)
-    const supabase = createClient()
-    // La lista se guarda entera: si otra pestaña la cambió desde que se abrió
-    // esta, escribir encima borraba sus reels sin aviso (QA-09). Se relee
-    // justo antes y, si no es la que se cargó, no se escribe.
-    const { data: current, error: readErr } = await supabase
-      .from('site_settings').select('value').eq('key', REELS_SETTING_KEY).maybeSingle()
-    if (readErr) { setSaving(false); setError(`No se guardó: no se pudo comprobar la lista (${readErr.message}). Probá de nuevo.`); return }
-    if (JSON.stringify(parseReels((current as { value: string } | null)?.value)) !== saved) {
-      setSaving(false)
-      setError('Otra pantalla cambió los reels: recargá antes de guardar.')
-      return
-    }
-    const { error: err } = await supabase
-      .from('site_settings')
-      .upsert({ key: REELS_SETTING_KEY, value: JSON.stringify(reels), updated_at: new Date().toISOString() }, { onConflict: 'key' })
-    setSaving(false)
-    if (err) { setError(`No se guardó: ${err.message}`); return }
-    // La home y las fichas leen esto del catálogo cacheado: sin el aviso,
-    // tardaría hasta una hora en verse.
-    notifySiteWideChange()
-    setSaved(JSON.stringify(reels))
-    setOk(true)
-    setTimeout(() => setOk(false), 3000)
-  }
-
   if (loading) return <div className="admin-loading"><div className="admin-spinner" /></div>
+
+  const lleno = reels.length >= REELS_MAX
+  const falta = !video ? 'Elegí el video.' : !portada ? 'Preparando la portada…' : !product ? 'Elegí la prenda que aparece.' : null
 
   return (
     <>
       <div className="admin-page-header">
         <div>
-          <h2>Reels</h2>
-          <p>Los reels salen en el inicio (&quot;Mirala puesta&quot;) y en la ficha de su prenda (&quot;Mirala en movimiento&quot;). Se ven adentro del sitio, con el botón a la prenda debajo: la clienta no se va a Instagram.</p>
+          <h2>Videos</h2>
+          <p>Se ven en el inicio y en la ficha de su prenda.</p>
         </div>
-        <button className="admin-btn admin-btn-primary" onClick={save} disabled={saving || !dirty || loadFailed}>
-          {saving ? 'Guardando…' : loadFailed ? 'Sin leer: recargá' : dirty ? 'Guardar cambios' : 'Guardado'}
-        </button>
+        {dirty && (
+          <button className="admin-btn admin-btn-primary" onClick={() => conAviso('Guardando…', async () => { await guardar(reels) })} disabled={!!busy || loadFailed}>
+            {busy ?? 'Guardar cambios'}
+          </button>
+        )}
       </div>
 
       {error && (
-        <div role="alert" style={{ background: 'rgba(182,49,74,0.08)', border: '1px solid rgba(182,49,74,0.24)', color: '#7a1e2f', padding: '12px 16px', borderRadius: 8, marginBottom: 16, fontSize: 13 }}>
+        <div role="alert" style={{ background: 'rgba(182,49,74,0.08)', border: '1px solid rgba(182,49,74,0.24)', color: '#7a1e2f', padding: '12px 16px', borderRadius: 8, marginBottom: 16, fontSize: 15 }}>
           {error}
         </div>
       )}
       {ok && (
-        <div role="status" style={{ background: '#e8f5e9', color: '#2e7d32', padding: '12px 16px', borderRadius: 8, marginBottom: 16, fontSize: 13 }}>
-          Guardado. En un minuto se ve en la tienda.
+        <div role="status" style={{ background: '#e8f5e9', color: '#2e7d32', padding: '12px 16px', borderRadius: 8, marginBottom: 16, fontSize: 15 }}>
+          Listo. En un minuto se ve en la tienda.
         </div>
       )}
 
       <div className="admin-card" style={{ marginBottom: 20 }}>
-        <h3 style={{ margin: '0 0 16px', fontSize: '1rem', fontWeight: 500 }}>Sumar un reel</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
-          <label style={labelStyle}>
-            Link del reel *
-            <input type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.instagram.com/reel/…" style={{ ...inputStyle, borderColor: urlOk ? 'rgba(31,26,27,0.18)' : '#B6314A' }} />
-            <span style={{ fontSize: 12, color: urlOk ? '#8C8285' : '#7a1e2f' }}>
-              {urlOk ? 'En Instagram: ⋯ del reel → Copiar enlace.' : 'Ese link no es de un reel ni de una publicación.'}
-            </span>
-          </label>
-          <label style={labelStyle}>
-            Prenda que aparece *
-            <select value={product} onChange={(e) => setProduct(e.target.value)} style={inputStyle}>
-              <option value="">— Elegir —</option>
-              {products.filter((p) => p.status === 'active').map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
-            </select>
-            <span style={{ fontSize: 12, color: '#8C8285' }}>La tarjeta usa la foto principal de esta prenda.</span>
-          </label>
-          <label style={labelStyle}>
-            Frase (opcional)
-            <input type="text" maxLength={90} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Ej: Así cae el cardigan puesto" style={inputStyle} />
-            <span style={{ fontSize: 12, color: '#8C8285' }}>Va sobre la foto, abajo. Corta.</span>
-          </label>
-        </div>
-        <button className="admin-btn admin-btn-secondary" style={{ marginTop: 16 }} onClick={add}>
-          + Agregar a la lista
-        </button>
+        <h3 style={{ margin: '0 0 16px', fontSize: '1.1rem', fontWeight: 500 }}>Sumar un video</h3>
+        {lleno ? <p style={{ margin: 0, fontSize: 15 }}>Ya hay {REELS_MAX}, que es el tope. Quitá uno para sumar otro.</p> : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px', fontSize: 15, color: '#4A4143' }}>
+              <label className={`admin-btn ${video ? 'admin-btn-secondary' : 'admin-btn-primary'}`} style={{ cursor: 'pointer' }}>
+                {video ? 'Elegir otro video' : 'Elegir el video'}
+                <input type="file" accept="video/mp4,video/quicktime,.mp4,.mov" className="sr-only" disabled={!!busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; elegir(f) }} />
+              </label>
+              Vertical, hasta {REEL_MAX_MB} MB.
+            </div>
+            {video && (
+              <>
+                <Portada key={video.url} src={video.url} onChange={setPortada} onError={() => { setVideo(null); setPortada(null); setError(`Ese video no se pudo abrir. ${POR_WHATSAPP}`) }} />
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 14 }}>
+                  <label style={labelStyle}>
+                    Prenda que aparece
+                    <select value={product} onChange={(e) => setProduct(e.target.value)} style={inputStyle}>
+                      <option value="">Elegir</option>
+                      {products.filter((p) => p.status === 'active').map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
+                    </select>
+                  </label>
+                  <label style={labelStyle}>
+                    Frase (opcional)
+                    <input type="text" maxLength={90} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Ej: Así cae puesto" style={inputStyle} />
+                  </label>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px', fontSize: 15, color: '#4A4143' }}>
+                  <button className="admin-btn admin-btn-primary" onClick={publicar} disabled={!!falta || !!busy || dirty || loadFailed}>{busy ?? 'Publicar en la tienda'}</button>
+                  {dirty ? 'Primero guardá los cambios de abajo.' : falta}
+                </div>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {reels.length === 0 ? (
         <div className="admin-card admin-empty">
-          <p>Todavía no hay reels. Con el primero aparece la sección en el inicio.</p>
+          <p>Todavía no hay videos. La sección aparece en el inicio cuando subas el primero.</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {reels.map((r, i) => (
-            <div key={`${r.url}-${i}`} className="admin-card" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ flex: '1 1 260px', minWidth: 0 }}>
-                <div style={{ fontSize: 14, color: '#1F1A1B', fontWeight: 500 }}>
-                  {nameOf(r.product)}
-                  {!isActive(r.product) && (
-                    <span style={{ marginLeft: 8, fontSize: 12, fontWeight: 400, color: '#7a1e2f' }}>· la prenda no está activa: este reel no se muestra</span>
-                  )}
+            <div key={r.video} className="admin-card" style={{ display: 'flex', gap: 14, alignItems: 'center', flexWrap: 'wrap' }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={fotoLocal(r.poster)} alt="" style={{ flex: 'none', width: 54, height: 96, borderRadius: 8, objectFit: 'cover', background: '#F5EFE9' }} />
+              <div style={{ flex: '1 1 180px', minWidth: 0, fontSize: 15, color: '#4A4143' }}>
+                <strong style={{ display: 'block', fontSize: 16, color: '#1F1A1B', fontWeight: 500 }}>{nameOf(r.product)}</strong>
+                {r.caption}
+                {!isActive(r.product) && <span style={{ display: 'block', color: '#7a1e2f' }}>La prenda no está activa: este video no se muestra.</span>}
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => move(i, -1)} disabled={i === 0 || !!busy} aria-label={`Subir ${nameOf(r.product)}`}>↑</button>
+                <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => move(i, 1)} disabled={i === reels.length - 1 || !!busy} aria-label={`Bajar ${nameOf(r.product)}`}>↓</button>
+                <button className="admin-btn admin-btn-secondary admin-btn-sm" disabled={dirty || !!busy} onClick={() => { setOtraPortada(null); setEditando(editando === r.video ? null : r.video) }}>{editando === r.video ? 'Cerrar' : 'Cambiar portada'}</button>
+                <button className="admin-btn admin-btn-secondary admin-btn-sm" style={{ color: '#c0392b' }} disabled={!!busy} onClick={() => setReels(reels.filter((x) => x !== r))}>Quitar</button>
+              </div>
+              {editando === r.video && (
+                <div style={{ flex: '1 0 100%', display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 14, borderTop: '1px solid rgba(31,26,27,0.12)' }}>
+                  {/* Desde /media, que es el mismo sitio: de otro dominio el navegador no deja sacar el cuadro. */}
+                  <Portada src={videoLocal(r.video) ?? r.video} onChange={setOtraPortada} onError={() => setError('No se pudo abrir ese video. Probá recargar la página.')} />
+                  <button className="admin-btn admin-btn-primary" style={{ alignSelf: 'flex-start' }} disabled={!otraPortada || !!busy} onClick={() => cambiarPortada(r)}>{busy ?? 'Usar esta portada'}</button>
                 </div>
-                {r.caption && <div style={{ fontSize: 13, color: '#4A4143', marginTop: 2 }}>&ldquo;{r.caption}&rdquo;</div>}
-                <a href={r.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: '#8F3B53', wordBreak: 'break-all' }}>{r.url}</a>
-              </div>
-              <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-                <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Subir">↑</button>
-                <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => move(i, 1)} disabled={i === reels.length - 1} aria-label="Bajar">↓</button>
-                <button className="admin-btn admin-btn-secondary admin-btn-sm" style={{ color: '#c0392b' }} onClick={() => setReels(reels.filter((_, k) => k !== i))}>
-                  Quitar
-                </button>
-              </div>
+              )}
             </div>
           ))}
-          {dirty && <p style={{ fontSize: 13, color: '#8F3B53', margin: '4px 0 0' }}>Hay cambios sin guardar: tocá &quot;Guardar cambios&quot; arriba.</p>}
+          {dirty && <p style={{ fontSize: 15, color: '#8F3B53', margin: '4px 0 0' }}>Hay cambios sin guardar: tocá &quot;Guardar cambios&quot; arriba.</p>}
         </div>
       )}
     </>

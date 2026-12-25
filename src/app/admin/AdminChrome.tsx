@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { confirmLeaveWithUnsaved } from '@/lib/use-unsaved-warning'
 import Ayudante from './asistente/Ayudante'
+import { AyudanteContexto, type EstadoAyudante } from './asistente/contexto'
 import './admin.css'
 
 // Ordenado por frecuencia de uso real de la dueña: lo diario arriba
@@ -141,7 +142,7 @@ const NAV_ITEMS = [
   },
   {
     href: '/admin/reels',
-    label: 'Reels',
+    label: 'Videos',
     icon: (
       <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
         <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -213,18 +214,22 @@ const SIN_RESPUESTA_MS = 48 * 3_600_000
 // todos los días, después el catálogo, después lo de vender más, y al final
 // lo que se toca una vez y no se vuelve a mirar. El orden de NAV_ITEMS de
 // arriba no se toca — esto solo decide en qué bloque cae cada uno.
-const NAV_GROUPS: Array<{ title: string | null; hrefs: string[] }> = [
+//
+// 25/12/2026: "el admin está un poco sobrecargado". Lanas y Reels suben junto a
+// Productos, y lo que se toca cada tanto (`mas`) queda plegado en su bloque: se
+// abre solo si estás en una de esas pantallas o si tiene algo pendiente.
+const NAV_GROUPS: Array<{ title: string | null; hrefs: string[]; mas?: string[] }> = [
   { title: null, hrefs: ['/admin', '/admin/asistente'] },
   { title: 'Día a día', hrefs: ['/admin/encargos', '/admin/pedidos', '/admin/produccion', '/admin/tejedoras', '/admin/carritos'] },
-  { title: 'Catálogo', hrefs: ['/admin/productos', '/admin/colecciones', '/admin/categorias', '/admin/colores'] },
-  { title: 'Vender más', hrefs: ['/admin/estrategia', '/admin/descuentos', '/admin/cupones', '/admin/suscriptores', '/admin/testimonios', '/admin/reels', '/admin/blog'] },
+  { title: 'Tu tienda', hrefs: ['/admin/productos', '/admin/lanas', '/admin/reels', '/admin/colecciones'], mas: ['/admin/categorias', '/admin/colores'] },
+  { title: 'Vender más', hrefs: ['/admin/estrategia', '/admin/descuentos'], mas: ['/admin/cupones', '/admin/testimonios', '/admin/suscriptores', '/admin/blog'] },
   { title: 'Ajustes', hrefs: ['/admin/configuracion'] },
 ]
-
 export default function AdminChrome({ children, ayudante: prendido = false }: { children: React.ReactNode; ayudante?: boolean }) {
-  // Aparece solo si ya se corrió database/asistente-panel-2026-12.sql: sin eso no puede guardar ni volver atrás.
-  const [listo, setListo] = useState(false)
-  const ayudante = prendido && listo
+  // El ayudante contesta y prepara siempre que esté la clave. Guardar y volver atrás aparecen solo
+  // si además se corrió database/ayudante-de-anush-2026-12.sql; si no, no se nombran (SIAR, 25/12/2026).
+  const [guarda, setGuarda] = useState(false)
+  const estado: EstadoAyudante = !prendido ? 'apagado' : guarda ? 'guarda' : 'lee'
   const pathname = usePathname()
   const router = useRouter()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -242,7 +247,7 @@ export default function AdminChrome({ children, ayudante: prendido = false }: { 
     if (isLoginPage) return
 
     const supabase = createClient()
-    if (prendido) supabase.from('asistente_cambios').select('id').limit(1).then(({ error }) => setListo(!error))
+    if (prendido) supabase.from('asistente_cambios').select('id').limit(1).then(({ error }) => setGuarda(!error))
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
         setUserEmail(user.email ?? null)
@@ -291,6 +296,7 @@ export default function AdminChrome({ children, ayudante: prendido = false }: { 
   }
 
   return (
+    <AyudanteContexto.Provider value={estado}>
     <div className="admin-layout">
       {/* Mobile toggle */}
       <button
@@ -332,17 +338,17 @@ export default function AdminChrome({ children, ayudante: prendido = false }: { 
         <nav className="admin-sidebar-nav">
           {(() => {
             const byHref = new Map(NAV_ITEMS.map((i) => [i.href, i]))
-            const grouped = new Set(NAV_GROUPS.flatMap((g) => g.hrefs))
+            const grouped = new Set(NAV_GROUPS.flatMap((g) => [...g.hrefs, ...(g.mas ?? [])]))
             // Cualquier ítem que se agregue a NAV_ITEMS sin asignarle grupo cae
             // acá en vez de desaparecer del menú en silencio.
             const ungrouped = NAV_ITEMS.filter((i) => !grouped.has(i.href))
             const groups = ungrouped.length > 0
-              ? [...NAV_GROUPS, { title: 'Más', hrefs: ungrouped.map((i) => i.href) }]
+              ? [...NAV_GROUPS, { title: 'Otros', hrefs: ungrouped.map((i) => i.href) }]
               : NAV_GROUPS
 
             const renderLink = (href: string) => {
               const item = byHref.get(href)
-              if (!item || (href === '/admin/asistente' && !ayudante)) return null
+              if (!item || (!prendido && href === '/admin/asistente')) return null
               const badge = pending[item.href] ?? 0
               const suffix = BADGE_SUFFIX[item.href]
               return (
@@ -371,6 +377,12 @@ export default function AdminChrome({ children, ayudante: prendido = false }: { 
               <div key={group.title ?? `g${gi}`} className="admin-nav-group">
                 {group.title && <span className="admin-nav-group-title">{group.title}</span>}
                 {group.hrefs.map(renderLink)}
+                {group.mas && (
+                  <details className="admin-nav-mas" key={group.mas.some(isActive) || group.mas.some((h) => pending[h]) ? 'abierto' : 'cerrado'} open={group.mas.some(isActive) || group.mas.some((h) => (pending[h] ?? 0) > 0) || undefined}>
+                    <summary>Más</summary>
+                    {group.mas.map(renderLink)}
+                  </details>
+                )}
               </div>
             ))
           })()}
@@ -388,10 +400,11 @@ export default function AdminChrome({ children, ayudante: prendido = false }: { 
       </aside>
 
       {/* Main content */}
-      <div className={`admin-content${ayudante ? ' con-ayudante' : ''}`}>
+      <div className={`admin-content${prendido ? ' con-ayudante' : ''}`}>
         <Fragment key={vuelta}>{children}</Fragment>
-        {ayudante && <Ayudante ruta={pathname} alActualizar={() => { if (confirmLeaveWithUnsaved()) setVuelta((n) => n + 1) }} />}
+        {prendido && <Ayudante ruta={pathname} alActualizar={() => { if (confirmLeaveWithUnsaved()) setVuelta((n) => n + 1) }} />}
       </div>
     </div>
+    </AyudanteContexto.Provider>
   )
 }

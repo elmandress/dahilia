@@ -102,7 +102,7 @@ export default function AdminSuscriptoresPage() {
       <div className="admin-page-header">
         <div>
           <h2>Lista VIP</h2>
-          <p>La lista privada: ven cada drop 24 h antes. Se anotan desde el popup, el inicio, dahila.uy/vip y el pie.</p>
+          <p>La lista privada: ven cada drop 24 h antes. Se anotan solas desde la tienda y dahila.uy/vip.</p>
         </div>
         {active.length > 0 && (
           <div style={{ display: 'flex', gap: 8 }}>
@@ -128,17 +128,16 @@ export default function AdminSuscriptoresPage() {
 
       {tableMissing ? (
         <div className="admin-card">
-          <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Falta un paso de configuración</h3>
+          <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Falta un paso</h3>
           <p style={{ color: '#4A4143', fontSize: '0.9rem', lineHeight: 1.6 }}>
-            La tabla de suscriptores todavía no existe. Ejecutá <code>database/schema-suscriptores.sql</code>{' '}
-            en el SQL Editor de Supabase (1 minuto) y recargá. El formulario del footer empieza a funcionar solo.
+            La lista todavía no se guarda. Avisale a SIAR.
           </p>
         </div>
       ) : subs.length === 0 ? (
         <div className="admin-empty">
           <p>
-            Todavía no hay suscriptoras. La lista crece sola desde el footer de la tienda —
-            empujala mencionando el “acceso anticipado” en Instagram antes de cada drop.
+            Todavía no hay suscriptoras. La lista crece sola desde la tienda. Ayuda
+            contar en Instagram, antes de cada drop, que la lista lo ve primero.
           </p>
         </div>
       ) : (

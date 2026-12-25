@@ -175,7 +175,7 @@ export default function PedidosAdminPage() {
       }
     } catch (e) {
       console.error('Error cargando pedidos', e)
-      setError('No se pudieron cargar los pedidos. Si sos admin y la tabla existe, puede faltar tu usuario en `admins` (ver database/schema-orders.sql).')
+      setError('No se pudieron cargar los pedidos. Recargá la página; si sigue, avisale a SIAR.')
     } finally {
       setLoading(false)
     }
@@ -206,7 +206,7 @@ export default function PedidosAdminPage() {
     // Sin la policy de UPDATE, la base no da error: devuelve 0 filas.
     if (err || !data || data.length === 0) {
       setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: before.status, no_concreto_motivo: before.no_concreto_motivo } : o)))
-      setStatusError('No se pudo guardar el estado. Revisá que se haya corrido database/embudo-pedidos-2026-09.sql en Supabase.')
+      setStatusError('No se pudo guardar el estado. Probá de nuevo; si sigue, avisale a SIAR.')
       return
     }
     avisarAlMenu()
@@ -265,10 +265,10 @@ export default function PedidosAdminPage() {
     }
     setGuardandoVenta(null)
     if (res.error || !res.data || res.data.length === 0) {
-      setStatusError('No se pudo guardar la venta. Probá de nuevo; si sigue, revisá que se haya corrido database/embudo-pedidos-2026-09.sql en Supabase.')
+      setStatusError('No se pudo guardar la venta. Probá de nuevo; si sigue, avisale a SIAR.')
       return
     }
-    if (sinColumna) setStatusError('La venta quedó marcada, pero el monto no se guardó: falta correr database/admin-pedidos-y-ajustes-2026-11.sql en Supabase.')
+    if (sinColumna) setStatusError('La venta quedó marcada, pero el monto no se pudo guardar. Avisale a SIAR.')
     setOrders((prev) => prev.map((x) => (x.id === o.id ? { ...x, ...guardado } : x)))
     setVenta((prev) => sinClave(prev, o.id))
     avisarAlMenu()
@@ -326,14 +326,14 @@ export default function PedidosAdminPage() {
       <div className="admin-page-header">
         <div>
           <h2>Pedidos enviados</h2>
-          <p>Cada vez que alguien toca &quot;Coordinar por WhatsApp&quot; queda una foto del pedido acá, con su código (el mismo que la clienta ve en su mensaje). Marcá si se vendió, en qué etapa está (la clienta la ve en dahila.uy/pedido) y quién lo teje.</p>
+          <p>Cada carrito que pasó a WhatsApp, con su código. Marcá si se vendió, en qué etapa está y quién lo teje.</p>
         </div>
         <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => load()}>Actualizar</button>
       </div>
 
       {needsMigration && (
         <div className="admin-card admin-empty">
-          <p>Todavía no corriste <code>database/schema-orders.sql</code> en el SQL Editor de Supabase — sin eso, los pedidos no se guardan.</p>
+          <p>Los pedidos todavía no se guardan acá. Avisale a SIAR.</p>
         </div>
       )}
 
@@ -356,10 +356,8 @@ export default function PedidosAdminPage() {
           background: 'rgba(182,49,74,0.06)', border: '1px solid rgba(182,49,74,0.24)',
           color: '#7a1e2f', padding: '12px 14px', borderRadius: 8, marginBottom: 18, fontSize: 13,
         }}>
-          <strong>Ojo: esta lista puede estar incompleta.</strong> Tu usuario todavía no figura en la
-          tabla <code>admins</code> de Supabase, y la base solo muestra los pedidos a quien esté ahí.
-          Puede haber pedidos guardados que no estás viendo. El paso para arreglarlo está comentado
-          arriba de todo en <code>database/schema-orders.sql</code>.
+          <strong>Ojo: esta lista puede estar incompleta.</strong> Puede haber
+          pedidos guardados que no estás viendo. Avisale a SIAR para que te dé el permiso.
         </div>
       )}
 
@@ -386,29 +384,13 @@ export default function PedidosAdminPage() {
               </>
             )}
           </div>
-          {!hasStatus && (
-            <div className="admin-card" style={{ marginBottom: 14, fontSize: 13, color: '#4A4143' }}>
-              Para marcar qué pedidos se vendieron (y ver el porcentaje de cierre), corré
-              {' '}<code>database/embudo-pedidos-2026-09.sql</code> en el SQL Editor de Supabase.
-            </div>
-          )}
-          {hasStatus && !hasVenta && (
-            <div className="admin-card" style={{ marginBottom: 14, fontSize: 13, color: '#4A4143' }}>
-              Para guardar cuánto cobraste en cada venta y por qué no se concretó un pedido, corré
-              {' '}<code>database/admin-pedidos-y-ajustes-2026-11.sql</code> en el SQL Editor de Supabase.
-              Mientras tanto, a Meta le llega el total del pedido, y si volvés a marcar uno como vendido
-              la venta puede contarse dos veces.
-            </div>
-          )}
           {byChannel.length > 0 && (
             <div className="admin-card" style={{ marginBottom: 14 }}>
               <h3 style={{ margin: '0 0 4px', fontSize: '1rem', fontWeight: 500 }}>De dónde vienen · 30 días</h3>
-              <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#8C8285' }}>
-                El canal es la última vez que la persona llegó desde afuera (Instagram, TikTok, Google o un link con UTM)
-                en el mes antes del pedido. &quot;Directo&quot; es quien entró escribiendo la dirección o desde una app que
-                no avisa de dónde viene. Los pedidos de antes de septiembre 2026 solo guardaban la visita del pedido,
-                así que tienen más &quot;Directo&quot; del real.
-              </p>
+              <details className="admin-explica">
+                <summary>Qué cuenta cada canal</summary>
+                <p>El canal es la última vez que la persona llegó desde afuera (Instagram, TikTok, Google o un link tuyo) en el mes antes del pedido. &quot;Directo&quot; es quien entró escribiendo la dirección o desde una app que no avisa de dónde viene. Los pedidos de antes de septiembre de 2026 muestran más &quot;Directo&quot; del real.</p>
+              </details>
               <div className="admin-table-wrap">
                 <table className="admin-table">
                   <thead>
@@ -564,7 +546,7 @@ export default function PedidosAdminPage() {
                     <p style={{ flexBasis: '100%', margin: 0, fontSize: 12.5, color: '#5B5356' }}>
                       {hasVenta
                         ? 'Lo que cobraste por las prendas, sin el envío. Es lo que le llega a Meta como venta, una sola vez.'
-                        : 'Todavía no se guarda: falta correr database/admin-pedidos-y-ajustes-2026-11.sql, y mientras tanto a Meta le llega el total del pedido.'}
+                        : 'Por ahora este monto no se guarda, y a Meta le llega el total del pedido.'}
                     </p>
                   </div>
                 )}

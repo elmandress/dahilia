@@ -91,7 +91,7 @@ export default function ColeccionesAdminPage() {
       setCollections((data ?? []) as Collection[])
     } catch (e) {
       console.error(e)
-      setError('No se pudieron cargar las colecciones. ¿Ejecutaste database/schema-collections.sql?')
+      setError('No se pudieron cargar las colecciones. Probá de nuevo; si sigue, avisale a SIAR.')
     } finally {
       setLoading(false)
     }
@@ -137,7 +137,7 @@ export default function ColeccionesAdminPage() {
       resetForm()
     } catch (e) {
       console.error(e)
-      setError('No se pudo guardar. Verificá que el slug no esté repetido — y si usaste "Próximamente" o "Solo con link", que esté ejecutado database/drops-2026-07.sql.')
+      setError('No se pudo guardar. Fijate que la dirección no esté repetida.')
     }
   }
 
@@ -151,7 +151,7 @@ export default function ColeccionesAdminPage() {
       await load()
     } catch (e) {
       console.error(e)
-      setError('No se pudieron guardar los cambios. Si cambiaste a "Próximamente" o "Solo con link", verificá que esté ejecutado database/drops-2026-07.sql.')
+      setError('No se pudieron guardar los cambios. Probá de nuevo; si sigue, avisale a SIAR.')
     }
   }
 
@@ -204,7 +204,7 @@ export default function ColeccionesAdminPage() {
               <input type="text" value={name} onChange={(e) => { setName(e.target.value); if (!editingId) setSlug(slugify(e.target.value)) }} placeholder="Ej. Invierno 2026" required />
             </div>
             <div className="admin-field">
-              <label>Slug (automático)</label>
+              <label>Dirección en la web (se arma sola)</label>
               <input type="text" value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="invierno-2026" required />
             </div>
             <div className="admin-field">

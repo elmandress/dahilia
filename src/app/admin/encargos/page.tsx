@@ -5,6 +5,9 @@ import { createClient } from '@/lib/supabase/client'
 import type { CustomOrder } from '@/lib/types'
 import { updateEncargoStatus } from './actions'
 import { channelLabel } from '@/lib/attribution'
+import Decidir from '@/components/admin/Decidir'
+import { decidirEncargo } from '@/lib/decidir'
+import { PedirAyuda } from '../asistente/contexto'
 
 const STATUS_TABS: Array<{ key: string; label: string }> = [
   { key: 'all',         label: 'Todos' },
@@ -84,6 +87,13 @@ function mensajeRespuesta(o: CustomOrder): string {
   ].filter(Boolean).join('\n')
 }
 
+type PrendaBase = { nombre: string; precio: number | null; horas: number | null; material: number | null }
+/** La prenda de la tienda de la que parte el encargo, si la nombró («• Prenda: …»). */
+function prendaDe(o: CustomOrder, prendas: PrendaBase[]): PrendaBase | null {
+  const n = (o.message ?? '').match(/^• Prenda: (.+?)(?: \(https?:\/\/[^)]*\))?$/m)?.[1]?.trim().toLowerCase()
+  return n ? prendas.find((p) => p.nombre.trim().toLowerCase() === n) ?? { nombre: n[0].toUpperCase() + n.slice(1), precio: null, horas: null, material: null } : null
+}
+
 const DAY_MS = 86_400_000
 /** "hoy", "ayer", "hace 3 días": para ver de un vistazo cuánto lleva esperando. */
 function haceCuanto(iso: string, ahora: number): string {
@@ -103,6 +113,8 @@ export default function EncargosPage() {
   const [loadedAt, setLoadedAt] = useState(0)
   // Si la carga falló, la lista vacía no quiere decir "estás al día".
   const [loadFailed, setLoadFailed] = useState(false)
+  // Las prendas con sus horas y su material: para el «¿Lo tomo?» de cada encargo.
+  const [prendas, setPrendas] = useState<PrendaBase[]>([])
 
   const loadOrders = useCallback(async () => {
     const supabase = createClient()
@@ -118,6 +130,10 @@ export default function EncargosPage() {
     setOrders((data ?? []) as CustomOrder[])
     setLoadedAt(Date.now())
     setLoading(false)
+    // Si no se pueden leer, el «¿Lo tomo?» sale igual, sin la cuenta por hora.
+    const [p, c] = await Promise.all([supabase.from('products').select('id, name, base_price_uyu'), supabase.from('product_costs').select('*')])
+    const costos = new Map(((c.data ?? []) as { product_id: string; labor_hours: number | string | null; materials_cost_uyu: number | null }[]).map((x) => [x.product_id, x]))
+    setPrendas(((p.data ?? []) as { id: string; name: string; base_price_uyu: number | null }[]).map((x) => ({ nombre: x.name, precio: x.base_price_uyu, horas: Number(costos.get(x.id)?.labor_hours) || null, material: costos.get(x.id)?.materials_cost_uyu ?? null })))
   }, [])
 
   useEffect(() => {
@@ -167,7 +183,7 @@ export default function EncargosPage() {
 
     if (updateError) {
       if (isMissingArchiveColumn(updateError)) {
-        setError('La papelera necesita la migración: corré database/schema-archive-orders.sql en Supabase.')
+        setError('La papelera todavía no anda. Avisale a SIAR.')
       } else {
         setError('No se pudo actualizar la papelera. Intentá de nuevo.')
       }
@@ -197,7 +213,7 @@ export default function EncargosPage() {
 
     if (updateError) {
       if (isMissingArchiveColumn(updateError)) {
-        setError('La papelera necesita la migración: corré database/schema-archive-orders.sql en Supabase.')
+        setError('La papelera todavía no anda. Avisale a SIAR.')
       } else {
         setError('No se pudieron archivar. Intentá de nuevo.')
       }
@@ -320,6 +336,8 @@ export default function EncargosPage() {
           )}
         </div>
       </div>
+
+      <PedirAyuda ideas={['¿Qué encargos no contesté?', '¿Cuál me conviene tomar primero?', '¿Qué me falta tejer?']} />
 
       {encargosByChannel.length > 0 && (
         <p style={{ margin: '0 0 14px', fontSize: 12.5, color: '#5B5356' }}>
@@ -602,6 +620,19 @@ export default function EncargosPage() {
                   )}
                 </div>
 
+                {(order.status === 'new' || order.status === 'replied') && !isArchived && (
+                  <details className="tomo">
+                    <summary>¿Lo tomo? Por qué sí y por qué no</summary>
+                    <Decidir
+                      preguntar={`Ayudame a decidir si tomo el encargo de ${(order.customer_name || '').trim().split(/\s+/)[0]}${order.tracking_code ? `, ${order.tracking_code}` : ''}`}
+                      de={[decidirEncargo({
+                        base: prendaDe(order, prendas), talle: !!order.size, fotos: nFotos, respondido: !esNuevo,
+                        medidas: Object.values(order.measurements ?? {}).some((v) => (v ?? '').toString().trim()) || /^• A medida: .*\d/m.test(order.message ?? ''),
+                        dias: Math.floor((loadedAt - new Date(order.created_at).getTime()) / DAY_MS), enProceso: statusCounts.in_progress,
+                      })]}
+                    />
+                  </details>
+                )}
                 <details style={{ marginTop: 12 }}>
                   <summary style={{ cursor: 'pointer', fontSize: '0.78rem', color: '#4A4143' }}>
                     Notas internas {order.admin_notes ? '(•)' : ''}

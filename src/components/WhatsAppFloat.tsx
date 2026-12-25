@@ -102,7 +102,7 @@ export function WhatsAppFloat({ enabled, waUrl }: { enabled: boolean; waUrl: str
     <a
       // La clase existe para la regla de globals.css que la esconde en la
       // ficha del celular: ahí el WhatsApp va dentro de la barra fija.
-      className="whatsapp-float"
+      className={`whatsapp-float${pathname.startsWith('/blog') ? ' whatsapp-float--notas' : ''}`}
       href={href}
       target="_blank"
       rel="noopener noreferrer"

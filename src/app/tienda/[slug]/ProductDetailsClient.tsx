@@ -94,7 +94,7 @@ export function ProductDetailsClient({
   totalTestimonios?: number
   /** La foto de Anush, chica, junto a "Preguntarle a Anush". */
   fotoAnush?: string
-  /** Reel de Instagram de esta prenda (admin → Reels), o null. */
+  /** El video de esta prenda (admin → Reels), o null. */
   reel?: ReelCard | null
   /** La base no responde y la ficha se está sirviendo del respaldo: el carrito
    *  no puede guardar nada, así que el pedido se toma por WhatsApp. */

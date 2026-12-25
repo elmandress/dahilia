@@ -186,14 +186,8 @@ export default function BlogAdminPage() {
       <div className="admin-page-header">
         <div>
           <h2>Blog</h2>
-          <p>La foto de portada de cada nota: se ve en la nota, en el listado del blog, en Google Imágenes y cuando alguien comparte el link.</p>
+          <p>La foto de portada de cada nota. Mejor horizontal, con lo importante en el centro. Los textos se los pedís a Mati.</p>
         </div>
-      </div>
-
-      <div className="admin-card" style={{ marginBottom: 20, fontSize: 13, lineHeight: 1.6, color: '#4A4143' }}>
-        Conviene una foto horizontal: en la nota se recorta a 16:10 y en el listado a 4:3, así que lo importante
-        tiene que quedar en el centro. Los textos de las notas viven en el código del sitio; para cambiarlos,
-        pedíselo a Mati.
       </div>
 
       {loadError && <div role="alert" style={{ ...errorBox, marginBottom: 16 }}>{loadError}</div>}

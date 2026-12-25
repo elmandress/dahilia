@@ -12,13 +12,15 @@ import type { Testimonial } from '@/components/TestimonialsStrip'
 import type { Discount, Product } from '@/lib/types'
 import { PaseFotos, type FotoPase } from './PaseFotos'
 import { Elegidas } from './Elegidas'
-import { HilosEnPortada } from './HilosEnPortada'
+import { HilosEnPortada, type PrendaFranja } from './HilosEnPortada'
 
 export interface SeccionSimple { nombre: string; href: string; foto: string; slug?: string }
 type Textos = Partial<Record<string, string>>
 const val = (s: Textos, k: string, d: string) => s[k]?.trim() || d
 
-export function PortadaSimple({ textos, fotos, secciones, destacadas, yaTejidas, totalYa, discounts, opiniones, masOpiniones = [], faq, aviso = null, reels = null, resenas = null, notas = [] }: {
+export function PortadaSimple({ textos, fotos, secciones, destacadas, yaTejidas, totalYa, discounts, opiniones, masOpiniones = [], faq, aviso = null, reels = null, resenas = null, notas = [], paraOtroColor = [] }: {
+  /** Cuatro prendas que se tejen a pedido, para la franja de otro color. */
+  paraOtroColor?: PrendaFranja[]
   notas?: { slug: string; title: string }[]
   masOpiniones?: Testimonial[]; aviso?: ReactNode; reels?: ReactNode; resenas?: ReactNode
   textos: Textos; fotos: FotoPase[]; secciones: SeccionSimple[]
@@ -61,7 +63,7 @@ export function PortadaSimple({ textos, fotos, secciones, destacadas, yaTejidas,
 
       <div className="sim-asistente"><LugarAsistente donde="entre" /></div>
 
-      <HilosEnPortada />
+      <HilosEnPortada prendas={paraOtroColor} />
 
       {reels}
 

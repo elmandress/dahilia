@@ -5,7 +5,7 @@
 0
 ],
 "hero_image_url": [
-"Portada: foto del hero",
+"Portada: foto de portada",
 "foto",
 0
 ],
@@ -108,7 +108,7 @@
 90
 ],
 "about_title_em": [
-"Sobre nosotros: título — 2ª línea en cursiva (solo home)",
+"Sobre nosotros: título, 2ª línea en cursiva (solo en el inicio)",
 "texto",
 90
 ],

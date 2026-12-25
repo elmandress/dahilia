@@ -121,7 +121,7 @@ export default function AdminTejedorasPage() {
     const { error } = await supabase.from('weaver_applications').update(values).eq('id', id)
     if (error) {
       showToast(/sample_/.test(error.message)
-        ? 'Falta correr database/pruebas-tejedoras-2026-10.sql en Supabase para guardar la muestra.'
+        ? 'La muestra todavía no se puede guardar. Avisale a SIAR.'
         : 'No se pudo guardar la muestra.')
       return false
     }
@@ -161,7 +161,7 @@ export default function AdminTejedorasPage() {
       <div className="admin-page-header">
         <div>
           <h2>Tejedoras</h2>
-          <p>Postulaciones de la página pública /tejedoras</p>
+          <p>Las que se postularon desde la web.</p>
         </div>
         <a href="/tejedoras" target="_blank" rel="noopener noreferrer" className="admin-btn admin-btn-secondary admin-btn-sm">
           Ver página pública
@@ -178,11 +178,9 @@ export default function AdminTejedorasPage() {
 
       {tableMissing ? (
         <div className="admin-card">
-          <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Falta un paso de configuración</h3>
+          <h3 style={{ marginTop: 0, fontSize: '1rem' }}>Falta un paso</h3>
           <p style={{ color: '#4A4143', fontSize: '0.9rem', lineHeight: 1.6 }}>
-            La tabla de postulaciones todavía no existe en la base de datos. Ejecutá el archivo{' '}
-            <code>database/schema-tejedoras.sql</code> en el SQL Editor de Supabase (1 minuto) y recargá esta página.
-            Mientras tanto la página pública muestra un error amable a quien intente postularse.
+            Las postulaciones todavía no se guardan acá. Avisale a SIAR.
           </p>
         </div>
       ) : (
@@ -259,9 +257,9 @@ export default function AdminTejedorasPage() {
                   display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
                   gap: '0.6rem 1.25rem', margin: '0.9rem 0', fontSize: '0.88rem', color: '#4A4143',
                 }}>
-                  <div><span style={{ color: '#8C8285' }}>Experiencia:</span> {a.experience ? `${a.experience} años` : '—'}</div>
-                  <div><span style={{ color: '#8C8285' }}>Sabe tejer:</span> {a.skills || '—'}</div>
-                  <div><span style={{ color: '#8C8285' }}>Disponibilidad:</span> {a.availability ? `${a.availability}/sem` : '—'}</div>
+                  {a.experience && <div><span style={{ color: '#8C8285' }}>Experiencia:</span> {a.experience} años</div>}
+                  {a.skills && <div><span style={{ color: '#8C8285' }}>Sabe tejer:</span> {a.skills}</div>}
+                  {a.availability && <div><span style={{ color: '#8C8285' }}>Disponibilidad:</span> {a.availability}/sem</div>}
                   <div><span style={{ color: '#8C8285' }}>Materiales propios:</span> {a.has_materials ? 'Sí' : 'No'}</div>
                   {a.email && <div><span style={{ color: '#8C8285' }}>Mail:</span> {a.email}</div>}
                   {a.whatsapp && <div><span style={{ color: '#8C8285' }}>WhatsApp:</span> {a.whatsapp}</div>}
@@ -336,11 +334,10 @@ export default function AdminTejedorasPage() {
           )}
 
           <div className="admin-card" style={{ marginTop: '1.5rem', background: '#FCFAF6' }}>
-            <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem' }}>Recordatorio del proceso</h3>
+            <h3 style={{ margin: '0 0 0.5rem', fontSize: '0.95rem' }}>Los pasos con cada una</h3>
             <p style={{ margin: 0, fontSize: '0.85rem', color: '#4A4143', lineHeight: 1.7 }}>
-              Postulación → charla por WhatsApp → <strong>muestra pagada</strong> contra ficha técnica →
-              alta como aprendiz con piezas simples. La guía completa (pago por pieza, control de calidad, tiers)
-              está en <Link href="/admin/estrategia" style={{ color: '#8F3B53' }}>Estrategia</Link>.
+              Se postula, charlan por WhatsApp, teje una <strong>muestra pagada</strong> y empieza con piezas simples.
+              Cuánto pagarle y cómo revisar la calidad está en <Link href="/admin/estrategia" style={{ color: '#8F3B53' }}>Estrategia</Link>.
             </p>
           </div>
         </>

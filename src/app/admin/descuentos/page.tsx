@@ -42,7 +42,7 @@ export default function DescuentosAdminPage() {
       setProductDiscounts((pRes.data ?? []) as DiscountedProduct[])
     } catch (e) {
       console.error('Error cargando descuentos', e)
-      setError('No se pudieron cargar los descuentos. Ejecutá database/schema-discounts.sql en Supabase.')
+      setError('No se pudieron cargar los descuentos. Recargá la página; si sigue, avisale a SIAR.')
     } finally {
       setLoading(false)
     }
@@ -245,7 +245,7 @@ export default function DescuentosAdminPage() {
                   <strong style={{ fontSize: '0.9rem' }}>{p.name}</strong>
                   {p.status !== 'active' && (
                     <span style={{ marginLeft: 8, fontSize: '0.72rem', color: '#8C8285' }}>
-                      ({p.status === 'draft' ? 'borrador' : 'agotado'} — no visible)
+                      ({p.status === 'draft' ? 'borrador' : 'agotado'}, no visible)
                     </span>
                   )}
                 </div>

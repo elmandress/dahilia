@@ -14,27 +14,44 @@ import { Ovillo } from './ovillos/Ovillo'
 import { Canasto, EnLaFoto, Rueda, useALaVista, type Chat } from './ovillos/lanzadores'
 import { useLugar } from './ovillos/lugares'
 import './ovillos/ovillos.css'
+import { NOMBRE } from '@/lib/asistente/nombre.mjs'
 import type { FotoElegida, LanaElegida, Respuesta } from '@/lib/asistente/cerebro'
 
-type Msj = { de: 'ella' | 'ia'; t: string; fotos?: FotoElegida[]; lanas?: LanaElegida[]; opciones?: string[]; encargo?: Respuesta['encargo']; derivar?: boolean; resumen?: string; foto?: string; visto?: string }
+type Msj = { de: 'ella' | 'ia'; t: string; fotos?: FotoElegida[]; lanas?: LanaElegida[]; opciones?: string[]; encargo?: Respuesta['encargo']; derivar?: boolean; resumen?: string; foto?: string; visto?: string; /** Se contestó acá, sin mandar nada: no va con la charla. */ aca?: boolean }
+/** Lo que el chat cuenta de la prenda que está mirando (lib/asistente/presentar.mjs). */
+type Presenta = { slug: string; nombre: string; dice: string; titulo: string; opciones: string[] }
 const HOLA: Msj = { de: 'ia', t: '' }
-/** El primer mensaje: qué es y para qué sirve, según dónde está, con respuestas para tocar. */
-const arranque = (ruta: string): { t: string; opciones: string[] } => (ruta.startsWith('/encargo') || ruta.startsWith('/lanas')
-  ? { t: 'Soy el asistente con IA de Dahila. Te ayudo a elegir la lana y a armar tu encargo. ¿Cómo la querés?', opciones: ['Que abrigue', 'Que no pique', 'Para el calor', 'Tengo una idea'] }
-  : /^\/tienda\/[a-z0-9-]+$/.test(ruta)
-    ? { t: 'Soy el asistente con IA de Dahila. ¿Qué querés saber de esta prenda?', opciones: ['¿Qué talle soy?', '¿Pica?', '¿La hacen en otro color?'] }
-    : { t: 'Soy el asistente con IA de Dahila. Te ayudo a elegir una prenda, un talle o una lana.', opciones: ['Es para mí', 'Es para regalar', 'Algo ya tejido', 'Algo a medida'] })
-
-/** Lo que dice la entrada al chat, según la página: título y tres opciones para tocar. */
-const entrada = (ruta: string): Pick<Chat, 'titulo' | 'opciones'> => (/^\/tienda\/[a-z0-9-]+$/.test(ruta) && !CATEGORIA.test(ruta)
-  ? { titulo: '¿Dudas con esta prenda?', opciones: [{ t: '¿Qué talle soy?', decir: '¿Qué talle soy?' }, { t: '¿Pica?', decir: '¿Pica?' }, { t: '¿Otro color?', decir: '¿La hacen en otro color?' }] }
-  : { titulo: '¿No sabés cuál elegir?', opciones: [{ t: 'Un regalo', decir: 'Busco un regalo' }, { t: 'Algo fresco', decir: 'Busco algo fresco para el calor' }, { t: 'A medida', decir: 'Quiero algo a medida' }] })
 const CATEGORIA = /^\/tienda\/(cardigans|tops|accesorios|sets|sweaters)$/
+/** La prenda que está mirando, por la dirección. */
+const fichaDe = (ruta: string) => (CATEGORIA.test(ruta) ? '' : ruta.match(/^\/tienda\/([a-z0-9-]+)$/)?.[1] ?? '')
+const SOY = `Soy ${NOMBRE}, el asistente con IA de Dahila.`
+/** El primer mensaje: qué es y para qué sirve, según dónde está, con respuestas para tocar. En una prenda, arranca hablando de esa. */
+const arranque = (ruta: string, P: Presenta | null): { t: string; opciones: string[] } => {
+  if (P) return { t: `${SOY}\n\n${P.dice}`, opciones: P.opciones }
+  if (ruta.startsWith('/encargo') || ruta.startsWith('/lanas')) return { t: `${SOY} Te ayudo a elegir la lana y a armar tu encargo. ¿Cómo la querés?`, opciones: ['Que abrigue', 'Que no pique', 'Para el calor', 'Tengo una idea'] }
+  if (fichaDe(ruta)) return { t: `${SOY} ¿Qué querés saber de esta prenda?`, opciones: ['¿Qué talle soy?', '¿Pica?', '¿La hacen en otro color?'] }
+  return { t: `${SOY} Te ayudo a elegir una prenda, un talle o una lana.`, opciones: ['Es para mí', 'Es para regalar', 'Algo ya tejido', 'Algo a medida'] }
+}
+/** Lo que dice la entrada al chat, según la página: título y tres opciones para tocar. */
+const entrada = (ruta: string, P: Presenta | null): Pick<Chat, 'titulo' | 'opciones' | 'dice' | 'corto'> => (fichaDe(ruta)
+  ? { titulo: '¿Dudas con esta prenda?', dice: P?.dice ?? '', corto: P?.titulo ?? '', opciones: (P?.opciones ?? ['¿Qué talle soy?', '¿Pica?', '¿La hacen en otro color?']).map((t) => ({ t: CORTAS[t] ?? t, decir: t })) }
+  : { titulo: '¿No sabés cuál elegir?', dice: '', corto: '', opciones: [{ t: 'Un regalo', decir: 'Busco un regalo' }, { t: 'Algo fresco', decir: 'Busco algo fresco para el calor' }, { t: 'A medida', decir: 'Quiero algo a medida' }] })
+const CORTAS: Record<string, string> = { 'La quiero en otro color': 'En otro color', '¿La hacen en otro color?': '¿Otro color?', 'Es para regalar': 'Un regalo' }
+
+/* La charla queda en su navegador hasta que cierre la pestaña, o hasta que la borre. */
+const CHARLA = 'dahila_charla'
+const leer = (d: () => Storage, k: string) => { try { return d().getItem(k) ?? '' } catch { return '' } }
+const guardar = (d: () => Storage, k: string, v: string) => { try { if (v) d().setItem(k, v); else d().removeItem(k) } catch { /* sin memoria: dura lo que dure la página */ } }
+const pasa = () => sessionStorage
+const leerCharla = (): Msj[] => { try { const l = JSON.parse(leer(pasa, CHARLA) || '[]'); return Array.isArray(l) ? l.filter((m) => m && typeof m.t === 'string' && (m.de === 'ella' || m.de === 'ia')) : [] } catch { return [] } }
 
 /** Chat de la tienda. Contesta /api/asistente; acá no hay reglas ni claves. */
 export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: string }) {
   const ruta = usePathname() ?? '/', router = useRouter()
   const [abierto, setAbierto] = useState(false)
+  const [presentadas, setPresentadas] = useState<Record<string, Presenta | null>>({}), ficha = fichaDe(ruta), presenta = presentadas[ficha] ?? null
+  /** Cambia al borrar todo: una respuesta que venía en camino ya no se muestra. */
+  const tanda = useRef(0)
   const [msjs, setMsjs] = useState<Msj[]>([HOLA])
   const [texto, setTexto] = useState('')
   const [espera, setEspera] = useState(false)
@@ -46,6 +63,28 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
   const directa = useRef(false), [montado, setMontado] = useState(false)
   useEffect(() => { const t = setTimeout(() => setMontado(true)); return () => clearTimeout(t) }, [])
   usePantallaVisible(abierto)
+  useEffect(() => {
+    // Se lee después de dibujar: en el servidor no hay navegador de nadie.
+    const t = setTimeout(() => {
+      const vieja = leerCharla()
+      if (vieja.length) setMsjs((m) => (m.length > 1 ? m : [HOLA, ...vieja]))
+    })
+    return () => clearTimeout(t)
+  }, [])
+  useEffect(() => {
+    if (msjs.length < 2) return
+    // Una pregunta sin contestar no se guarda. La foto que mandó tampoco.
+    const l = msjs.slice(1).slice(-30).map((m) => ({ ...m, foto: undefined }))
+    if (l.at(-1)?.de === 'ella') l.pop()
+    if (l.length) guardar(pasa, CHARLA, JSON.stringify(l))
+  }, [msjs])
+  // Qué es la prenda que está mirando: viene armado de la tienda, sin IA.
+  useEffect(() => {
+    if (!enabled || !ficha || ficha in presentadas) return
+    let va = true
+    const t = setTimeout(() => fetch(`/api/asistente/prenda/${ficha}`).then((r) => r.json()).then((j) => { if (va) setPresentadas((p) => ({ ...p, [ficha]: j?.dice ? { ...j, slug: ficha } : null })) }).catch(() => {}), 600)
+    return () => { va = false; clearTimeout(t) }
+  }, [enabled, ficha, presentadas])
   // La charla queda parada en su última pregunta: así la respuesta se lee desde el principio y no desde el final.
   const cuantos = msjs.length
   useEffect(() => {
@@ -59,6 +98,13 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
     return () => window.removeEventListener('keydown', tecla)
   }, [abierto, cerrar])
   // Las páginas pueden abrirlo con una pregunta ya hecha (los botones de /encargo) o con una foto (la cámara del buscador).
+  const hablada = useRef('')
+  /** Si ya venían charlando y abre el chat en otra prenda, le cuenta de esa. Una vez por prenda. */
+  useEffect(() => {
+    if (!abierto || espera || !presenta || hablada.current === presenta.slug) return
+    hablada.current = presenta.slug
+    if (msjs.length > 1 && !msjs.some((m) => m.t.includes(presenta.nombre))) queueMicrotask(() => setMsjs((m) => [...m, { de: 'ia', t: presenta.dice, opciones: presenta.opciones, aca: true }]))
+  }, [abierto, espera, presenta, msjs])
   const pedir = useRef<(t: string, f?: NonNullable<typeof foto>) => void>(() => {})
   /** Si preguntan desde otro lado mientras todavía contesta, espera su turno. */
   const cola = useRef('')
@@ -80,10 +126,16 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
   }, [enabled])
   if (!enabled || ruta.startsWith('/admin') || ruta === '/carrito') return null
 
+  function borrarTodo() {
+    tanda.current++; cola.current = ''; hablada.current = ''
+    guardar(pasa, CHARLA, ''); setMsjs([HOLA]); setTexto(''); setFoto(null); setEspera(false)
+    setAviso('Listo, se borró la charla.')
+    setTimeout(() => setAviso((x) => (x === 'Listo, se borró la charla.' ? '' : x)), 4000)
+  }
   async function preguntar(charla: Msj[], t: string, datos?: string): Promise<Msj> {
     const r: Msj = { de: 'ia', t: 'No pude contestar. Escribile a Anush por WhatsApp.', derivar: true, resumen: t }
     try {
-      const body = JSON.stringify({ ruta, foto: datos, charla: charla.slice(1).map(({ de, t, fotos, visto }) => ({ de, t: visto ? `${t} (en la foto: ${visto})` : t, p: fotos?.map((f) => f.s) })) })
+      const body = JSON.stringify({ ruta, foto: datos, charla: charla.slice(1).filter((m) => !m.aca).map(({ de, t, fotos, visto }) => ({ de, t: visto ? `${t} (en la foto: ${visto})` : t, p: fotos?.map((f) => f.s) })) })
       const mandar = async () => {
         const res = await fetch('/api/asistente', { method: 'POST', headers: { 'content-type': 'application/json' }, body })
         if (res.status >= 500) throw new Error(`asistente ${res.status}`)
@@ -106,10 +158,12 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
   async function decir(que: string, suelta?: NonNullable<typeof foto>) {
     const F = suelta ?? foto, t = que.trim() || (F ? 'Busco algo como lo de esta foto.' : '')
     if (!t || espera) return
+    const mia = tanda.current
     const van: Msj[] = [...msjs, { de: 'ella', t, foto: F?.url }]
     setMsjs(van); setTexto(''); setFoto(null); setAviso(''); setEspera(true)
     if (F) fotoDelChat.archivo = F.archivo
     const r = await preguntar(van, t, F?.datos)
+    if (mia !== tanda.current) return
     // Lo que se vio queda anotado en el mensaje de ella: la foto no se vuelve a mandar.
     setMsjs((m) => [...m.slice(0, -1), { ...m[m.length - 1], visto: r.visto }, r]); setEspera(false)
   }
@@ -133,12 +187,12 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
   // El encargo se muestra una vez, en su última versión.
   const encargo = m.encargo && !msjs.slice(i + 1).some((x) => x.encargo) ? m.encargo : null
   const wa = m.derivar ? waLink(waUrl, `Hola Anush! Vengo de la web. ${m.resumen ?? ''}`) : null
-  const waEncargo = encargo ? waLink(waUrl, ['Hola Anush! Quiero encargar:', ...encargo.texto.map((x) => `• ${x}`), '', '¿Me pasás presupuesto?'].join('\n')) : null
+  const waEncargo = encargo ? waLink(waUrl, [`Hola Anush! Quiero encargar:`, ...encargo.texto.map((x) => `• ${x}`), '', '¿Me pasás presupuesto?'].join('\n')) : null
   return (
     <div key={i} className={m.de === 'ella' ? 'ac-msj ac-ella' : 'ac-msj'}>
       {/* eslint-disable-next-line @next/next/no-img-element -- la foto que mandó, solo en su pantalla */}
       {m.foto && <img src={m.foto} alt="La foto que mandaste" className="ac-suya" />}
-      <div className="ac-burbuja">{i === 0 ? arranque(ruta).t : m.t.replace(/\$ (?=\d)/g, '$\u00a0')}</div>
+      <div className="ac-burbuja">{i === 0 ? arranque(ruta, presenta).t : m.t.replace(/\$ (?=\d)/g, '$\u00a0')}</div>
       {!!m.fotos?.length && (
         <div className="ac-tarjetas">
           {m.fotos.map((f) => (
@@ -174,12 +228,12 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
   )
   }
 
-  const opciones = espera ? [] : msjs.length === 1 ? arranque(ruta).opciones : msjs.at(-1)?.opciones ?? []
+  const opciones = espera ? [] : msjs.length === 1 ? arranque(ruta, presenta).opciones : msjs.at(-1)?.opciones ?? []
   // En el canasto se ve solo lo último: si nombra una prenda que ya mostró antes, la foto va igual.
   const yaVistas = (t: string) => [...new Map(msjs.flatMap((m) => m.fotos ?? []).filter((f) => t.includes(f.nombre)).map((f) => [f.s, f])).values()].slice(0, 2)
   const hayCharla = msjs.length > 1, desde = msjs.map((m) => m.de).lastIndexOf('ella')
   const chat: Chat = {
-    ruta, espera, abierto, hayCharla, cuantos: msjs.length, ...entrada(ruta), abrir: () => setAbierto(true), cerrar, decir: (t) => { decir(t) }, aviso: abierto ? '' : aviso,
+    ruta, espera, abierto, hayCharla, cuantos: msjs.length, ...entrada(ruta, presenta), abrir: () => setAbierto(true), cerrar, decir: (t) => { decir(t) }, aviso: abierto ? '' : aviso,
     pedirFoto: () => { directa.current = true; elegir.current?.click() },
     ultimo: hayCharla ? msjs.slice(desde).map((m, i) => mensaje(m.de === 'ella' || m.fotos?.length ? m : { ...m, fotos: yaVistas(m.t) }, desde + i)) : null,
     seguir: opciones.length && hayCharla ? <div className="ac-opciones">{opciones.map((o) => <button key={o} type="button" onClick={() => decir(o)}>{o}</button>)}</div> : null,
@@ -194,10 +248,10 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
     {montado && <><Rueda chat={chat} enCanasto={enCanasto} /><EnLaFoto chat={chat} /></>}
     {canasto && createPortal(<Canasto key={ruta} chat={chat} enTienda={ruta.startsWith('/tienda') || ruta.startsWith('/colecciones')} />, canasto)}
     {abierto && <div className="asistente-fondo" onClick={cerrar} />}
-    {abierto && <section aria-label="Ayuda de Dahila, con IA" className="asistente-chat" data-clarity-mask="true">
+    {abierto && <section aria-label={`${NOMBRE}, asistente con IA de Dahila`} className="asistente-chat" data-clarity-mask="true">
       <header className="ac-cabeza">
-        <Ovillo gesto={espera ? 'teje' : 'quieto'} lado={62} />
-        <div className="ac-titulo"><b>Ayuda de Dahila</b><span>Te contesta una IA, no Anush</span></div>
+        <Ovillo gesto={espera ? 'teje' : 'quieto'} lado={62} sigue />
+        <div className="ac-titulo"><b>{NOMBRE}</b><span>Asistente con IA de Dahila. No es Anush</span></div>
         <button type="button" className="ac-cerrar" onClick={cerrar}>Cerrar</button>
       </header>
       <div aria-live="polite" className="ac-charla" ref={charla}>
@@ -218,6 +272,7 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
         <input value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={500} aria-label="Tu consulta" placeholder={foto ? '¿Qué te gusta de esta?' : 'Escribí tu consulta'} autoComplete="off" enterKeyHint="send" />
         <button type="submit" className="ac-boton" disabled={espera || (!texto.trim() && !foto)}>Enviar</button>
       </form>
+      {hayCharla && <p className="ac-mio">Esta charla queda en tu navegador. <button type="button" onClick={borrarTodo}>Borrarla</button></p>}
       <p className="ac-nota">Puede equivocarse: vale la ficha y lo que confirme Anush. <Link href="/terminos">Tus datos</Link></p>
     </section>}
   </>)

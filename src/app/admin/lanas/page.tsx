@@ -4,8 +4,13 @@ import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { uploadAdminImage } from '@/lib/upload-image'
 import { FIBERS, FIBER_INFO, normalizeYarn, yarnExtraCost, type Yarn, type YarnColor, type Fiber } from '@/lib/lanas'
+import { LANA_DESTACADA_KEY, leerDestacada, type LanaDestacada } from '@/lib/lana-destacada'
+import Destacar from './Destacar'
 import { leerLana, guardarLana, borrarLana, actualizarPrecios, guardarLanaDePrenda, guardarLanasDePrenda, type LanaInput, type CambioPrecio, type LanaDePrenda } from './actions'
 
+// 25/12/2026: en tres partes (Mis lanas, Agregar una, En cada prenda) y arriba la que
+// Anush quiere mostrar estos días.
+//
 // Lanas para encargos (database/lanas-2026-12.sql). Se cargan pegando el link
 // de la tienda: se lee nombre, precio, foto y colores, se revisa y se guarda.
 // Abajo, cuánta lana lleva cada prenda: con eso el sitio calcula cuánto suma
@@ -40,6 +45,8 @@ export default function LanasAdminPage() {
   // Con ~230 lanas y decenas de prendas, sin buscador en el celular era scrollear sin fin.
   const [buscarLana, setBuscarLana] = useState('')
   const [buscarPrenda, setBuscarPrenda] = useState('')
+  const [parte, setParte] = useState<'mias' | 'agregar' | 'prendas'>('mias')
+  const [destacada, setDestacada] = useState<LanaDestacada | null>(null), [elegida, setElegida] = useState('')
 
   // Fotos a mano: para tiendas que no dejan leer su página (varias responden
   // 403 a cualquier lector) o para usar las fotos que saca Anush.
@@ -70,6 +77,8 @@ export default function LanasAdminPage() {
       supabase.from('products').select('id, name, yarn_units, yarn_base_id, status').neq('status', 'draft').order('name'),
     ])
     // Tabla nueva: si todavía no existe, cada prenda ofrece todas las lanas.
+    const st = await supabase.from('site_settings').select('value').eq('key', LANA_DESTACADA_KEY).maybeSingle()
+    setDestacada(leerDestacada((st.data as { value: string } | null)?.value))
     const py = await supabase.from('product_yarns').select('product_id, yarn_id, extra_uyu')
     const porPrenda = new Map<string, LanaDePrenda[]>()
     for (const r of py.error ? [] : py.data ?? []) {
@@ -112,7 +121,7 @@ export default function LanasAdminPage() {
 
   const editar = (y: Yarn) => {
     setAvisosLectura([])
-    setForm({ ...y })
+    setForm({ ...y }); setParte('agregar')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -125,7 +134,7 @@ export default function LanasAdminPage() {
     setAviso(r.data!.sinCopiar > 0
       ? `Guardada. ${r.data!.sinCopiar} foto(s) no se pudieron copiar de la tienda: podés probar de nuevo más tarde.`
       : 'Guardada. Ya la ven las clientas en Lanas y al armar un encargo.')
-    setForm(null); setUrl('')
+    setForm(null); setUrl(''); setParte('mias')
     await cargar()
   }
 
@@ -167,31 +176,37 @@ export default function LanasAdminPage() {
       <div className="admin-page-header">
         <div>
           <h2>Lanas</h2>
-          <p>Las lanas con las que te pueden encargar una prenda. Las clientas las ven en la página Lanas y al armar un encargo.</p>
-          <p style={{ marginTop: 6 }}>Para sumar una: copiá el link de la lana en la tienda donde la comprás y pegalo abajo. El panel lee solo el nombre, el precio, la foto y los colores; vos lo revisás y guardás.</p>
+          <p>Las que ofrecés para tejer. Las clientas las ven en la web y al armar un encargo.</p>
         </div>
       </div>
 
       {sinTabla && (
         <div role="alert" className="admin-card" style={{ marginBottom: 18, borderColor: 'rgba(182,49,74,0.3)' }}>
-          Falta correr <code>database/lanas-2026-12.sql</code> en el SQL Editor de Supabase. Hasta entonces esta sección no guarda nada (el resto del sitio anda igual).
+          Esta sección todavía no guarda. Avisale a SIAR; el resto de la tienda anda igual.
         </div>
       )}
       {error && <div role="alert" className="admin-card" style={{ marginBottom: 18, color: '#7a1e2f', borderColor: 'rgba(182,49,74,0.3)' }}>{error}</div>}
       {aviso && <div role="status" className="admin-card" style={{ marginBottom: 18 }}>{aviso}</div>}
 
-      <div className="admin-card" style={{ marginBottom: 24 }}>
+      <div role="tablist" aria-label="Partes de Lanas" className="partes">
+        {([['mias', `Mis lanas (${lanas.length})`], ['agregar', form?.id ? 'Editar' : 'Agregar una'], ['prendas', 'En cada prenda']] as const).map(([k, t]) => (
+          <button key={k} type="button" role="tab" aria-selected={parte === k} onClick={() => setParte(k)}>{t}</button>
+        ))}
+      </div>
+
+      <div hidden={parte !== 'agregar'} className="admin-card" style={{ marginBottom: 24 }}>
         <h3 style={{ margin: '0 0 1rem', fontWeight: 400, fontFamily: 'var(--font-display)' }}>{form?.id ? `Editar: ${form.name}` : 'Agregar una lana'}</h3>
         {!form && (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <div className="admin-field" style={{ flex: '1 1 320px', margin: 0 }}>
-              <label htmlFor="lana-url">Link de la lana en la tienda (copialo de la barra del navegador)</label>
+              <label htmlFor="lana-url">Pegá el link de la lana en la tienda donde la comprás</label>
               <input id="lana-url" type="url" inputMode="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} />
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
               <button className="admin-btn admin-btn-primary" disabled={!url.trim() || leyendo} onClick={leer}>{leyendo ? 'Leyendo…' : 'Leer la página'}</button>
               <button className="admin-btn admin-btn-secondary" onClick={() => { setAvisosLectura([]); setForm({ ...VACIA }) }}>Cargar a mano</button>
             </div>
+            <p style={{ flexBasis: '100%', margin: '4px 0 0', fontSize: 14, color: '#4a4244' }}>Se leen solos el nombre, el precio, la foto y los colores. Vos revisás y guardás.</p>
           </div>
         )}
 
@@ -268,9 +283,13 @@ export default function LanasAdminPage() {
         )}
       </div>
 
-      <div className="admin-card" style={{ marginBottom: 24 }}>
+      <div hidden={parte !== 'mias'}>
+        <Destacar key={`${destacada?.id ?? ''}|${elegida}`} lanas={lanas} hoy={destacada} elegida={elegida} alGuardar={(d) => { setDestacada(d); setElegida('') }} />
+      </div>
+
+      <div hidden={parte !== 'mias'} className="admin-card" style={{ marginBottom: 24 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 12 }}>
-          <h3 style={{ margin: 0, fontWeight: 400, fontFamily: 'var(--font-display)' }}>Cargadas ({lanas.length})</h3>
+          <h3 style={{ margin: 0, fontWeight: 400, fontFamily: 'var(--font-display)' }}>Todas</h3>
           <button className="admin-btn admin-btn-secondary admin-btn-sm" disabled={actualizando || lanas.length === 0} onClick={actualizar}>
             {actualizando ? 'Mirando las tiendas (puede tardar)…' : 'Revisar si cambiaron los precios'}
           </button>
@@ -294,7 +313,7 @@ export default function LanasAdminPage() {
           <p style={{ fontSize: 13, color: '#7a7072' }}>Ninguna lana coincide con «{buscarLana}».</p>
         ) : (
           <div className="admin-table-wrap">
-            <table className="admin-table">
+            <table className="admin-table tabla-lanas">
               <thead><tr><th></th><th>Lana</th><th>Tipo</th><th>Precio</th><th>Colores</th><th></th></tr></thead>
               <tbody>
                 {lanasVisibles.map((y) => (
@@ -303,12 +322,13 @@ export default function LanasAdminPage() {
                       // eslint-disable-next-line @next/next/no-img-element
                       ? <img src={y.image_url} alt="" style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: 8 }} />
                       : null}</td>
-                    <td><strong>{y.name}</strong><br /><small>{[y.brand, y.store_name].filter(Boolean).join(' · ')}</small></td>
+                    <td><strong>{y.name}</strong>{destacada?.id === y.id && <span className="destacada-marca">Destacada</span>}<br /><small>{[y.brand, y.store_name].filter(Boolean).join(' · ')}</small></td>
                     <td>{FIBER_INFO[y.fiber].label}</td>
-                    <td>{precio(y.price_uyu)}{y.unit_label ? <><br /><small>{y.unit_label}</small></> : null}
-                      {y.price_checked_at ? <><br /><small>visto {new Date(y.price_checked_at).toLocaleDateString('es-UY')}</small></> : null}</td>
+                    <td title={y.price_checked_at ? `Precio visto el ${new Date(y.price_checked_at).toLocaleDateString('es-UY')}` : undefined}>{precio(y.price_uyu)}{y.unit_label ? <><br /><small>{y.unit_label}</small></> : null}
+                      </td>
                     <td>{y.colors.length}</td>
                     <td style={{ whiteSpace: 'nowrap' }}>
+                      {y.active && destacada?.id !== y.id && <><button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => { setElegida(y.id); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Destacar</button>{' '}</>}
                       <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => editar(y)}>Editar</button>{' '}
                       <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => borrar(y)}>Borrar</button>
                     </td>
@@ -320,12 +340,13 @@ export default function LanasAdminPage() {
         )}
       </div>
 
-      <div className="admin-card">
+      <div hidden={parte !== 'prendas'} className="admin-card">
         <h3 style={{ margin: '0 0 0.5rem', fontWeight: 400, fontFamily: 'var(--font-display)' }}>Lanas de cada prenda</h3>
-        <p style={{ fontSize: 13, color: '#4a4244', margin: '0 0 8px' }}>
-          Acá decidís, prenda por prenda, en qué lanas la tejés y cuánto más sale si la clienta elige una lana más cara.
-          No hace falta completarlas todas: empezá por las que más te encargan.
+        <p style={{ fontSize: 14.5, color: '#4a4244', margin: '0 0 8px' }}>
+          En qué lanas tejés cada una y cuánto más sale si eligen una más cara. Empezá por las que más te encargan.
         </p>
+        <details className="ini-plegado" style={{ margin: '0 0 12px' }}>
+        <summary>Cómo se completa</summary>
         <ol style={{ fontSize: 13, color: '#4a4244', margin: '0 0 12px', paddingLeft: 20, lineHeight: 1.6 }}>
           <li><strong>Ovillos:</strong> cuántos ovillos lleva la prenda.</li>
           <li><strong>Lana base:</strong> la lana con la que la tejés hoy, la del precio de la ficha.</li>
@@ -336,6 +357,7 @@ export default function LanasAdminPage() {
           Cuánto suma cada lana se calcula solo con los ovillos y la lana base (la diferencia de precio por ovillo × los ovillos).
           Si preferís poner vos el monto, escribilo al lado de la lana. Si faltan datos, la clienta ve «a confirmar».
         </p>
+        </details>
         <input
           type="search"
           placeholder="Buscar prenda"

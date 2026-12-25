@@ -22,7 +22,7 @@ import {
   CHANNELS,
   IG_WHY_WORKING, IG_VIRAL_CHECKLIST, IG_WEEKLY,
   MERCHANT_WHY, MERCHANT_STEPS,
-  NEXT_ACTIONS,
+  PARA_ANUSH,
   RISKS,
   NOVEDADES_INTRO, NOVEDADES_ARTESANAL, NOVEDADES_CEPS, NOVEDADES_SEO,
   NOVEDADES_SEO_IA, NOVEDADES_CANALES_EXTRA, NOVEDADES_URUGUAY, NOVEDADES_INFORME_COMPLETO, SEO_IA_PLAN, SEO_IA_TEMPLATES,
@@ -32,6 +32,7 @@ import {
 } from './data'
 import { CopyReportButton } from './CopyReportButton'
 import Calculadora from './Calculadora'
+import { Corto, Partes } from './Corto'
 import './estrategia.css'
 
 const PROGRESS_KEY = 'estrategia_progress'
@@ -49,18 +50,17 @@ function parseProgress(raw: unknown): Record<string, boolean> {
 
 type TabId = 'resumen' | 'precios' | 'calculadora' | 'tejedoras' | 'clases' | 'clientas' | 'drops' | 'canales' | 'novedades' | 'riesgos'
 
-const TABS: Array<[TabId, string]> = [
-  ['resumen', 'Resumen'],
-  ['precios', 'Precios'],
-  ['calculadora', 'Calculadora'],
-  ['tejedoras', 'Tejedoras'],
-  ['clases', 'Clases'],
-  ['clientas', 'Clientas'],
-  ['drops', 'Drops'],
-  ['canales', 'Canales'],
-  ['novedades', 'Novedades'],
-  ['riesgos', 'Riesgos'],
+// 25/12/2026: "demasiado texto, algunas no tan legibles". Las diez pestañas quedan en seis
+// (las parecidas van juntas), cada una en partes que se abren y los textos de a una oración.
+const GRUPOS: Array<[string, Array<[TabId, string]>]> = [
+  ['Para hacer', [['resumen', 'Para hacer']]],
+  ['Precios', [['precios', 'Precios']]],
+  ['Calculadora', [['calculadora', 'Calculadora']]],
+  ['Vender', [['canales', 'Dónde vender'], ['drops', 'Drops'], ['clientas', 'Clientas']]],
+  ['Crecer', [['tejedoras', 'Tejedoras'], ['clases', 'Clases']]],
+  ['Ideas y riesgos', [['novedades', 'Ideas'], ['riesgos', 'Riesgos']]],
 ]
+const esTitulo = (t: unknown) => t === SectionHead
 
 const PRIO_LABEL: Record<PricePriority, string> = {
   urgente: 'Urgente', alta: 'Alta', media: 'Media', baja: 'Baja', hold: 'No tocar',
@@ -125,7 +125,7 @@ function SectionHead({ kicker, title, desc }: { kicker?: string; title: string; 
     <div className="est-section-head">
       {kicker && <span className="est-kicker">{kicker}</span>}
       <h3>{title}</h3>
-      {desc && <p>{desc}</p>}
+      {desc && <p><Corto t={desc} /></p>}
     </div>
   )
 }
@@ -241,7 +241,7 @@ export default function EstrategiaPage() {
   const currentMonth = new Date().getMonth() + 1
   const nextDrop = DROP_CALENDAR.find((d) => d.month >= currentMonth) ?? DROP_CALENDAR[0]
 
-  const doneCount = NEXT_ACTIONS.filter((a) => checked[a.id]).length
+  const pendientes = PARA_ANUSH.filter((a) => !checked[a.id]), doneCount = PARA_ANUSH.length - pendientes.length
 
   const renderCheckItem = (a: ActionItem) => (
     <label key={a.id} className={`est-check ${checked[a.id] ? 'done' : ''}`}>
@@ -254,7 +254,7 @@ export default function EstrategiaPage() {
       />
       <span className="txt">
         <span className="t">{a.label}</span>
-        <span className="d" style={{ display: 'block' }}>{a.detail}</span>
+        <span className="d" style={{ display: 'block' }}><Corto t={a.detail} /></span>
       </span>
     </label>
   )
@@ -305,7 +305,7 @@ export default function EstrategiaPage() {
     <>
       <div className="admin-page-header">
         <div>
-          <h2>Estrategia y crecimiento</h2>
+          <h2>Estrategia</h2>
           <p>La guía del negocio · actualizada en {ULTIMA_REVISION}</p>
         </div>
       </div>
@@ -327,28 +327,51 @@ export default function EstrategiaPage() {
 
       {/* Pestañas */}
       <nav className="est-tabs" aria-label="Secciones de la estrategia">
-        {TABS.map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            className={tab === id ? 'active' : ''}
-            aria-current={tab === id ? 'true' : undefined}
-            onClick={() => setTab(id)}
-          >
-            {label}
-          </button>
-        ))}
+        {GRUPOS.map(([label, partes]) => {
+          const activa = partes.some(([id]) => id === tab)
+          return (
+            <button
+              key={label}
+              type="button"
+              className={activa ? 'active' : ''}
+              aria-current={activa ? 'true' : undefined}
+              onClick={() => { if (!activa) setTab(partes[0][0]) }}
+            >
+              {label}
+            </button>
+          )
+        })}
       </nav>
+      {GRUPOS.filter(([, partes]) => partes.length > 1 && partes.some(([id]) => id === tab)).map(([label, partes]) => (
+        <nav key={label} className="est-sub" aria-label={label}>
+          {partes.map(([id, t]) => <button key={id} type="button" aria-current={tab === id ? 'true' : undefined} onClick={() => setTab(id)}>{t}</button>)}
+        </nav>
+      ))}
 
       {/* ══ RESUMEN ══ */}
       {tab === 'resumen' && (
         <section aria-label="Resumen">
-          <div className="est-north">
-            <span className="est-kicker">El norte</span>
-            <blockquote>{NORTE}</blockquote>
-            <div className="est-north-meta">Cada decisión de precio, producto o canal se mide contra esta frase.</div>
-          </div>
-
+          <SectionHead
+            title="Lo próximo"
+            desc="Marcá lo que termines y aparece lo que sigue."
+          />
+          <div className="est-checklist">{pendientes.slice(0, 5).map(renderCheckItem)}</div>
+          {pendientes.length > 5 && (
+            <details className="est-parte" style={{ marginTop: '1.25rem' }}>
+              <summary>Las otras {pendientes.length - 5}</summary>
+              {renderTodoGroup('Ahora', pendientes.slice(5).filter((a) => a.horizon === 'ya'))}
+              {renderTodoGroup('Este mes', pendientes.slice(5).filter((a) => a.horizon === 'mes'))}
+              {renderTodoGroup('Próximos meses', pendientes.slice(5).filter((a) => a.horizon === 'trimestre'))}
+            </details>
+          )}
+          {doneCount > 0 && (
+            <details className="est-parte">
+              <summary>Ya hechas ({doneCount})</summary>
+              <div className="est-checklist">{PARA_ANUSH.filter((a) => !pendientes.includes(a)).map(renderCheckItem)}</div>
+            </details>
+          )}
+          <details className="est-parte">
+            <summary>Cómo viene y hacia dónde vamos</summary>
           <div className="est-stats" style={{ marginBottom: '2rem' }}>
             <div className="est-stat">
               <div className="value">{pricesApplied ? '✓' : `${appliedCount}/${priceRows.length}`}</div>
@@ -369,27 +392,25 @@ export default function EstrategiaPage() {
 
           <div className="est-callout" style={{ marginBottom: '2rem' }}>
             <strong>Próximo drop: {nextDrop.name} ({nextDrop.monthLabel}).</strong>{' '}
-            {nextDrop.hook}. El paso a paso completo está en la pestaña Drops.
+            {nextDrop.hook}. El paso a paso completo está en Vender, Drops.
           </div>
-
-          <SectionHead
-            title="Para hacer"
-            desc={`Lo importante, en orden. Marcá lo que termines — queda guardado. (${doneCount}/${NEXT_ACTIONS.length} hechas)`}
-          />
-          {renderTodoGroup('Ahora', NEXT_ACTIONS.filter((a) => a.horizon === 'ya'))}
-          {renderTodoGroup('Este mes', NEXT_ACTIONS.filter((a) => a.horizon === 'mes'))}
-          {renderTodoGroup('Próximos meses', NEXT_ACTIONS.filter((a) => a.horizon === 'trimestre'))}
+          <div className="est-north">
+            <span className="est-kicker">El norte</span>
+            <blockquote>{NORTE}</blockquote>
+            <div className="est-north-meta">Cada decisión de precio, producto o canal se mide contra esta frase.</div>
+          </div>
+          </details>
         </section>
       )}
 
       {/* ══ PRECIOS ══ */}
       {tab === 'precios' && (
-        <section aria-label="Precios">
+        <Partes nombre="Precios" esTitulo={esTitulo}>
           <SectionHead
             kicker="Por qué suben unos antes que otros"
             title="La regla del valor por hora"
           />
-          <div className="est-callout" style={{ marginBottom: '1.25rem' }}>{PRICING_WHY}</div>
+          <div className="est-callout" style={{ marginBottom: '1.25rem' }}><Corto t={PRICING_WHY} /></div>
 
           <div className="est-stats" style={{ marginBottom: '2rem' }}>
             {HOUR_REFS.map((s) => (
@@ -406,7 +427,7 @@ export default function EstrategiaPage() {
             {PRICING_RULES.map((r) => (
               <div key={r.title} className="est-card cream">
                 <h4>{r.title}</h4>
-                <p>{r.body}</p>
+                <p><Corto t={r.body} /></p>
               </div>
             ))}
           </div>
@@ -443,7 +464,7 @@ export default function EstrategiaPage() {
                   <h4>{r.name}</h4>
                   <span className="est-badge prio-hold">{r.price}</span>
                 </div>
-                <p>{r.lesson}</p>
+                <p><Corto t={r.lesson} /></p>
               </div>
             ))}
           </div>
@@ -601,7 +622,7 @@ export default function EstrategiaPage() {
               <div key={p.title} className={`est-timeline-item ${p.done ? 'done' : ''}`}>
                 <div className="when">{p.when}</div>
                 <div className="title">{p.title}</div>
-                <p className="body">{p.body}</p>
+                <p className="body"><Corto t={p.body} /></p>
               </div>
             ))}
           </div>
@@ -611,7 +632,7 @@ export default function EstrategiaPage() {
             desc="La regla dice: ningún aumento sin una mejora visible. Estas son — casi todas cuestan monedas. Marcá las que ya tengas andando."
           />
           <div className="est-checklist">{VALUE_ACTIONS.map(renderCheckItem)}</div>
-        </section>
+        </Partes>
       )}
 
       {/* ══ CALCULADORA ══ */}
@@ -628,7 +649,7 @@ export default function EstrategiaPage() {
 
       {/* ══ TEJEDORAS ══ */}
       {tab === 'tejedoras' && (
-        <section aria-label="Tejedoras">
+        <Partes nombre="Tejedoras" esTitulo={esTitulo}>
           <SectionHead
             kicker="Crecer sin perder lo artesanal"
             title="La red de tejedoras"
@@ -649,7 +670,7 @@ export default function EstrategiaPage() {
             title="¿Subir precio, sumar tejedoras, o las dos cosas?"
             desc="Comparación de caminos con tus propios números — no hay una respuesta única, hay un orden."
           />
-          <div className="est-callout" style={{ marginBottom: '1.5rem' }}>{GROWTH_INTRO}</div>
+          <div className="est-callout" style={{ marginBottom: '1.5rem' }}><Corto t={GROWTH_INTRO} /></div>
 
           <div className="est-grid wide" style={{ marginBottom: '1.5rem' }}>
             {GROWTH_STRATEGIES.map((s) => (
@@ -658,15 +679,15 @@ export default function EstrategiaPage() {
                   <h4>{s.name}</h4>
                   <GrowthVerdictBadge verdict={s.verdict} />
                 </div>
-                <p style={{ marginBottom: 10 }}>{s.what}</p>
+                <p style={{ marginBottom: 10 }}><Corto t={s.what} /></p>
                 {s.pros.length > 0 && (
                   <ul style={{ margin: '0 0 8px', paddingLeft: 18, fontSize: '0.82rem', color: '#1E8449', lineHeight: 1.6 }}>
-                    {s.pros.map((p) => <li key={p.slice(0, 24)}>{p}</li>)}
+                    {s.pros.map((p) => <li key={p.slice(0, 24)}><Corto t={p} /></li>)}
                   </ul>
                 )}
                 {s.cons.length > 0 && (
                   <ul style={{ margin: '0 0 10px', paddingLeft: 18, fontSize: '0.82rem', color: '#B03A2E', lineHeight: 1.6 }}>
-                    {s.cons.map((c) => <li key={c.slice(0, 24)}>{c}</li>)}
+                    {s.cons.map((c) => <li key={c.slice(0, 24)}><Corto t={c} /></li>)}
                   </ul>
                 )}
                 <p style={{
@@ -685,7 +706,7 @@ export default function EstrategiaPage() {
                 <div key={s.step} className="est-pipeline-step">
                   <span className="num">{i + 1}</span>
                   <div className="step">{s.step}</div>
-                  <div className="detail">{s.detail}</div>
+                  <div className="detail"><Corto t={s.detail} /></div>
                 </div>
               ))}
             </div>
@@ -699,7 +720,7 @@ export default function EstrategiaPage() {
                   <h4>{m.name}</h4>
                   <span className="est-badge prio-hold">{m.where}</span>
                 </div>
-                <p style={{ marginBottom: 8 }}>{m.how}</p>
+                <p style={{ marginBottom: 8 }}><Corto t={m.how} /></p>
                 <p style={{ fontSize: '0.8rem', color: '#8F3B53', fontWeight: 500 }}>{m.takeaway}</p>
               </div>
             ))}
@@ -711,7 +732,7 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
@@ -721,21 +742,21 @@ export default function EstrategiaPage() {
             {WEAVER_SYSTEM.map((c) => (
               <div key={c.title} className="est-card">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
-        </section>
+        </Partes>
       )}
 
       {/* ══ CLASES ══ */}
       {tab === 'clases' && (
-        <section aria-label="Clases">
+        <Partes nombre="Clases" esTitulo={esTitulo}>
           <SectionHead
             kicker="El mejor negocio de tu tiempo"
             title="Clases de crochet"
           />
-          <div className="est-callout" style={{ marginBottom: '2rem' }}>{CLASSES_INTRO}</div>
+          <div className="est-callout" style={{ marginBottom: '2rem' }}><Corto t={CLASSES_INTRO} /></div>
 
           <SectionHead title="Cómo arrancar, en 4 pasos" />
           <div className="est-pipeline" style={{ marginBottom: '2rem' }}>
@@ -743,7 +764,7 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
@@ -751,7 +772,7 @@ export default function EstrategiaPage() {
           <SectionHead title={CLASSES_PRICING.title} />
           <div className="est-card" style={{ marginBottom: '2rem' }}>
             <ul style={{ margin: '0 0 10px', paddingLeft: 18, fontSize: '0.85rem', color: '#5c5556', lineHeight: 1.7 }}>
-              {CLASSES_PRICING.refs.map((r) => <li key={r.slice(0, 20)}>{r}</li>)}
+              {CLASSES_PRICING.refs.map((r) => <li key={r.slice(0, 20)}><Corto t={r} /></li>)}
             </ul>
             <p style={{ fontWeight: 500, color: '#1F1A1B' }}>{CLASSES_PRICING.suggestion}</p>
             <p style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(31,26,27,0.08)', fontSize: '0.88rem', color: '#5c5556', lineHeight: 1.65 }}>
@@ -767,7 +788,7 @@ export default function EstrategiaPage() {
             {CLASSES_LEVELS.map((l) => (
               <div key={l.level} className="est-card cream">
                 <h4>{l.level}</h4>
-                <p>{l.detail}</p>
+                <p><Corto t={l.detail} /></p>
               </div>
             ))}
           </div>
@@ -777,7 +798,7 @@ export default function EstrategiaPage() {
             {CLASSES_SELLING.map((s, i) => (
               <div key={s.slice(0, 20)} className="est-card">
                 <h4>Paso {i + 1}</h4>
-                <p>{s}</p>
+                <p><Corto t={s} /></p>
               </div>
             ))}
           </div>
@@ -790,7 +811,7 @@ export default function EstrategiaPage() {
             {CLASSES_SESSION.map((s) => (
               <div key={s.time} className="est-timeline-item">
                 <div className="when">{s.time}</div>
-                <p className="body">{s.what}</p>
+                <p className="body"><Corto t={s.what} /></p>
               </div>
             ))}
           </div>
@@ -800,7 +821,7 @@ export default function EstrategiaPage() {
             {CLASSES_SCALE.map((c) => (
               <div key={c.title} className="est-card cream">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
@@ -809,7 +830,7 @@ export default function EstrategiaPage() {
           <div className="est-grid wide" style={{ marginBottom: '2rem' }}>
             {CLASSES_COMMUNITY.map((c) => (
               <div key={c.slice(0, 20)} className="est-card">
-                <p>{c}</p>
+                <p><Corto t={c} /></p>
               </div>
             ))}
           </div>
@@ -823,23 +844,23 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
 
-          <div className="est-callout"><strong>El círculo virtuoso.</strong> {CLASSES_FLYWHEEL}</div>
-        </section>
+          <div className="est-callout"><strong>El círculo virtuoso.</strong> <Corto t={CLASSES_FLYWHEEL} /></div>
+        </Partes>
       )}
 
       {/* ══ CLIENTAS ══ */}
       {tab === 'clientas' && (
-        <section aria-label="Clientas">
+        <Partes nombre="Clientas" esTitulo={esTitulo}>
           <SectionHead
             kicker="Recompra, referidos y fidelización"
             title="Que cada clienta valga por tres"
           />
-          <div className="est-callout" style={{ marginBottom: '2rem' }}>{LOYALTY_INTRO}</div>
+          <div className="est-callout" style={{ marginBottom: '2rem' }}><Corto t={LOYALTY_INTRO} /></div>
 
           <SectionHead title="Los números reales (para decidir sin humo)" />
           <div className="est-stats" style={{ marginBottom: '2rem' }}>
@@ -861,7 +882,7 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
@@ -871,7 +892,7 @@ export default function EstrategiaPage() {
             {REFERRAL_RULES.map((r) => (
               <div key={r.title} className="est-card">
                 <h4>{r.title}</h4>
-                <p>{r.body}</p>
+                <p><Corto t={r.body} /></p>
               </div>
             ))}
           </div>
@@ -887,7 +908,7 @@ export default function EstrategiaPage() {
                   <h4 style={{ letterSpacing: '0.04em' }}>{r.name}</h4>
                 </div>
                 <p style={{ marginBottom: 8, fontSize: '0.8rem', color: '#8F3B53', fontWeight: 500 }}>{r.when}</p>
-                <p>{r.how}</p>
+                <p><Corto t={r.how} /></p>
               </div>
             ))}
           </div>
@@ -902,16 +923,16 @@ export default function EstrategiaPage() {
             {COUPON_PRINCIPLES.map((r) => (
               <div key={r.title} className="est-card">
                 <h4>{r.title}</h4>
-                <p>{r.body}</p>
+                <p><Corto t={r.body} /></p>
               </div>
             ))}
           </div>
-        </section>
+        </Partes>
       )}
 
       {/* ══ DROPS ══ */}
       {tab === 'drops' && (
-        <section aria-label="Drops">
+        <Partes nombre="Drops" esTitulo={esTitulo}>
           <SectionHead
             kicker="Colecciones limitadas"
             title="Drops: lanzar poco, lanzar fuerte"
@@ -939,7 +960,7 @@ export default function EstrategiaPage() {
                   </div>
                 </div>
                 <ul>
-                  {s.items.map((it) => <li key={it.slice(0, 24)}>{it}</li>)}
+                  {s.items.map((it) => <li key={it.slice(0, 24)}><Corto t={it} /></li>)}
                 </ul>
               </div>
             ))}
@@ -954,7 +975,7 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
@@ -969,12 +990,12 @@ export default function EstrategiaPage() {
               </div>
             ))}
           </div>
-        </section>
+        </Partes>
       )}
 
       {/* ══ CANALES ══ */}
       {tab === 'canales' && (
-        <section aria-label="Canales">
+        <Partes nombre="Canales" esTitulo={esTitulo}>
           <SectionHead
             kicker="Dónde poner la energía"
             title="Los canales, en orden"
@@ -989,8 +1010,8 @@ export default function EstrategiaPage() {
                     <h4>{c.channel}</h4>
                     <span className="est-badge prio-hold">{c.role}</span>
                   </div>
-                  <p className="why">{c.why}</p>
-                  <p className="action"><strong>Hacé esto:</strong> {c.action}</p>
+                  <p className="why"><Corto t={c.why} /></p>
+                  <p className="action"><strong>Hacé esto:</strong> <Corto t={c.action} /></p>
                 </div>
               </div>
             ))}
@@ -1005,7 +1026,7 @@ export default function EstrategiaPage() {
             {IG_WHY_WORKING.map((c) => (
               <div key={c.title} className="est-card">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
@@ -1018,7 +1039,7 @@ export default function EstrategiaPage() {
             {IG_VIRAL_CHECKLIST.map((s, i) => (
               <div key={s.slice(0, 24)} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
-                <div className="detail">{s}</div>
+                <div className="detail"><Corto t={s} /></div>
               </div>
             ))}
           </div>
@@ -1030,7 +1051,7 @@ export default function EstrategiaPage() {
           <div className="est-grid wide" style={{ marginBottom: '2rem' }}>
             {IG_WEEKLY.map((s) => (
               <div key={s.slice(0, 24)} className="est-card">
-                <p>{s}</p>
+                <p><Corto t={s} /></p>
               </div>
             ))}
           </div>
@@ -1045,16 +1066,16 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
-        </section>
+        </Partes>
       )}
 
       {/* ══ NOVEDADES ══ */}
       {tab === 'novedades' && (
-        <section aria-label="Novedades">
+        <Partes nombre="Novedades" esTitulo={esTitulo}>
           <SectionHead
             kicker="Investigado en agosto 2026"
             title="Novedades y descubrimientos"
@@ -1069,7 +1090,7 @@ export default function EstrategiaPage() {
             {NOVEDADES_ARTESANAL.map((c) => (
               <div key={c.title} className="est-card">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
@@ -1082,7 +1103,7 @@ export default function EstrategiaPage() {
             {NOVEDADES_CEPS.map((c) => (
               <div key={c.title} className="est-card">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
@@ -1095,7 +1116,7 @@ export default function EstrategiaPage() {
             {NOVEDADES_SEO.map((c) => (
               <div key={c.title} className="est-card">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
@@ -1108,7 +1129,7 @@ export default function EstrategiaPage() {
             {NOVEDADES_SEO_IA.map((c) => (
               <div key={c.title} className="est-card">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
@@ -1122,7 +1143,7 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
@@ -1150,13 +1171,13 @@ export default function EstrategiaPage() {
 
           <SectionHead
             title="Dos canales que faltaban"
-            desc="No cambian el orden de la pestaña Canales — se suman."
+            desc="No cambian el orden de la parte Dónde vender — se suman."
           />
           <div className="est-grid wide" style={{ marginBottom: '2rem' }}>
             {NOVEDADES_CANALES_EXTRA.map((c) => (
               <div key={c.title} className="est-card">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
@@ -1169,14 +1190,14 @@ export default function EstrategiaPage() {
 
           <SectionHead
             title="Cómo pasar el catálogo a Pinterest"
-            desc="Pinterest ya estaba en la pestaña Canales como canal recomendado — esto es el paso a paso para hacerlo en una tarde."
+            desc="Pinterest ya estaba en la parte Dónde vender como canal recomendado — esto es el paso a paso para hacerlo en una tarde."
           />
           <div className="est-pipeline" style={{ marginBottom: '2rem' }}>
             {NOVEDADES_PINTEREST_HOWTO.map((s, i) => (
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
@@ -1190,7 +1211,7 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
@@ -1210,7 +1231,7 @@ export default function EstrategiaPage() {
             {FOTOS_LUZ.map((c) => (
               <div key={c.title} className="est-card">
                 <h4>{c.title}</h4>
-                <p>{c.body}</p>
+                <p><Corto t={c.body} /></p>
               </div>
             ))}
           </div>
@@ -1224,7 +1245,7 @@ export default function EstrategiaPage() {
               <div key={s.step} className="est-pipeline-step">
                 <span className="num">{i + 1}</span>
                 <div className="step">{s.step}</div>
-                <div className="detail">{s.detail}</div>
+                <div className="detail"><Corto t={s.detail} /></div>
               </div>
             ))}
           </div>
@@ -1233,7 +1254,7 @@ export default function EstrategiaPage() {
           <div className="est-grid wide" style={{ marginBottom: '2rem' }}>
             {FOTOS_ERRORES.map((e) => (
               <div key={e.slice(0, 24)} className="est-card">
-                <p>{e}</p>
+                <p><Corto t={e} /></p>
               </div>
             ))}
           </div>
@@ -1246,12 +1267,12 @@ export default function EstrategiaPage() {
             <p>Todo lo de arriba es la traducción en criollo. Esto de acá es el texto original completo — con los links a los estudios y los avisos de qué fuente es más o menos confiable — por si lo querés guardar, leer despacio o mandárselo a alguien.</p>
             <CopyReportButton text={NOVEDADES_INFORME_COMPLETO} />
           </div>
-        </section>
+        </Partes>
       )}
 
       {/* ══ RIESGOS ══ */}
       {tab === 'riesgos' && (
-        <section aria-label="Riesgos">
+        <Partes nombre="Riesgos" esTitulo={esTitulo}>
           <SectionHead
             kicker="Qué puede salir mal"
             title="Riesgos y cómo los cubrimos"
@@ -1263,12 +1284,12 @@ export default function EstrategiaPage() {
                   <h4>{r.title}</h4>
                   <span className={`est-badge riesgo-${r.severity}`}>{r.severity === 'alta' ? 'ALTO' : 'MEDIO'}</span>
                 </div>
-                <p style={{ marginBottom: 8 }}>{r.detail}</p>
-                <p style={{ fontSize: '0.8rem' }}><strong style={{ color: '#1E8449' }}>La cobertura:</strong> {r.mitigation}</p>
+                <p style={{ marginBottom: 8 }}><Corto t={r.detail} /></p>
+                <p style={{ fontSize: '0.8rem' }}><strong style={{ color: '#1E8449' }}>La cobertura:</strong> <Corto t={r.mitigation} /></p>
               </div>
             ))}
           </div>
-        </section>
+        </Partes>
       )}
     </>
   )

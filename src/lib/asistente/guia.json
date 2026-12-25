@@ -353,8 +353,8 @@
 "link": "/admin/configuracion#config-sec-0",
 "boton": "Abrir Configuración",
 "pasos": [
-"En el menú entrá a Configuración y buscá la sección \"Portada (Hero)\".",
-"Cambiá \"Antetítulo (eyebrow)\", \"Título principal\" o \"Texto del botón\".",
+"En el menú entrá a Configuración y buscá la sección \"Portada\".",
+"Cambiá \"Texto chico de arriba\", \"Título principal\" o \"Texto del botón\".",
 "Para la foto tocá \"Cambiar foto\" y arrastrala para encuadrarla.",
 "Tocá \"Guardar cambios\" arriba de todo.",
 "Abrí la web y mirá cómo quedó."
@@ -378,7 +378,7 @@
 "link": "/admin/configuracion#config-sec-1",
 "boton": "Abrir Configuración",
 "pasos": [
-"En el menú entrá a Configuración y buscá la sección \"Barra de promoción (arriba de todo)\".",
+"En el menú entrá a Configuración y buscá la sección \"Barra de promoción\".",
 "En \"¿Mostrar la barra?\" elegí que sí o que no.",
 "Escribí el \"Texto\" y, si querés, un \"Link (opcional)\".",
 "Elegí \"Color de fondo\" y \"Color del texto\" que se lean bien juntos.",
@@ -400,7 +400,7 @@
 "link": "/admin/configuracion#config-sec-3",
 "boton": "Abrir Configuración",
 "pasos": [
-"En el menú entrá a Configuración y buscá la sección \"Banner del home (promoción / destacado)\".",
+"En el menú entrá a Configuración y buscá la sección \"Banner del inicio\".",
 "Prendé \"¿Mostrar el banner?\".",
 "Completá el \"Título\" y el \"Texto\".",
 "Si querés botón, poné \"Texto del botón\" y \"Link del botón\".",
@@ -424,7 +424,7 @@
 "link": "/admin/configuracion#config-sec-18",
 "boton": "Abrir Configuración",
 "pasos": [
-"En el menú entrá a Configuración y buscá la sección \"Información (envíos, pagos, cuidados)\".",
+"En el menú entrá a Configuración y buscá la sección \"Envíos, pagos y cuidados\".",
 "Buscá \"Envío gratis desde (monto en $, vacío = apagado)\".",
 "Escribí desde qué monto, o borralo para apagarlo.",
 "Tocá \"Guardar cambios\" arriba de todo."
@@ -446,7 +446,7 @@
 "link": "/admin/configuracion#config-sec-18",
 "boton": "Abrir Configuración",
 "pasos": [
-"En el menú entrá a Configuración y buscá la sección \"Información (envíos, pagos, cuidados)\".",
+"En el menú entrá a Configuración y buscá la sección \"Envíos, pagos y cuidados\".",
 "Completá \"Envío a Montevideo\" y \"Envío al interior\".",
 "Si se puede retirar, escribí dónde en \"Retiro\".",
 "Tocá \"Guardar cambios\" arriba de todo."
@@ -470,7 +470,7 @@
 "link": "/admin/configuracion#config-sec-16",
 "boton": "Abrir Configuración",
 "pasos": [
-"En el menú entrá a Configuración y buscá la sección \"Lista de espera (tiempo de entrega)\".",
+"En el menú entrá a Configuración y buscá la sección \"Lista de espera\".",
 "Prendé \"¿Mostrar el aviso de lista de espera?\".",
 "Escribí el \"Texto del aviso\".",
 "Tocá \"Guardar cambios\" arriba de todo.",
@@ -583,7 +583,7 @@
 "pasos": [
 "En el menú entrá a Configuración y buscá la sección \"Sobre nosotros\".",
 "Cambiá el título, el texto o la foto.",
-"Más abajo están \"Sobre nosotros — Valores\", \"La artesana\" y las fotos de la página.",
+"Más abajo están \"Sobre nosotros: valores\", \"La artesana\" y las fotos de la página.",
 "Tocá \"Guardar cambios\" arriba de todo."
 ],
 "ojo": "Los campos que dicen \"solo página\" no se ven en el inicio."
@@ -672,7 +672,7 @@
 "En el menú entrá a Configuración y buscá la sección \"Próximo drop\".",
 "Prendé \"¿Mostrar el bloque del próximo drop?\" y poné el \"Nombre del drop\".",
 "Elegí día y hora en \"Fecha y hora del lanzamiento\".",
-"En \"Slug de la colección (opcional)\" escribí el de tu colección, igual que en Colecciones.",
+"En \"Colección del drop: el final de su link (opcional)\" escribí el de tu colección, igual que en Colecciones.",
 "Tocá \"Guardar cambios\" arriba de todo.",
 "En Lista VIP revisá el mail y si el envío automático está activo."
 ],
@@ -726,25 +726,48 @@
 },
 {
 "id": "reels",
-"q": "¿Cómo muestro un reel en la web?",
+"q": "¿Cómo subo un video de una prenda?",
 "p": [
 "reel",
 "reels",
 "video",
-"instagram video",
+"videos",
+"subir video",
 "rils",
-"mostrar video"
+"mostrar video",
+"subir video"
 ],
 "link": "/admin/reels",
-"boton": "Abrir Reels",
+"boton": "Abrir Videos",
 "pasos": [
-"En Instagram copiá el link del reel.",
-"En Reels pegalo en \"Link del reel *\".",
-"Elegí la \"Prenda que aparece *\" y, si querés, una frase.",
-"Tocá \"+ Agregar a la lista\".",
-"Tocá \"Guardar cambios\", arriba."
+"En Videos tocá \"Elegir el video\".",
+"Mové la barra hasta la parte que querés de portada, o poné una foto.",
+"Elegí la prenda que aparece y, si querés, una frase.",
+"Tocá \"Publicar en la tienda\"."
 ],
-"ojo": "Agregarlo a la lista no alcanza: falta guardar. Entran hasta 8 y la prenda tiene que estar activa."
+"ojo": "Va el archivo del video, no el link de Instagram: parado y de hasta 20 MB. Entran hasta 8 y la prenda tiene que estar activa."
+},
+{
+"id": "destacar-lana",
+"q": "¿Cómo destaco una lana?",
+"p": [
+"destacar lana",
+"promocionar lana",
+"mostrar lana",
+"lana de la semana",
+"recomendar lana",
+"lana destacada",
+"promocion lana"
+],
+"link": "/admin/lanas",
+"boton": "Abrir Lanas",
+"pasos": [
+"En Lanas, en \"Tu lana destacada\", elegí cuál.",
+"Si querés, escribí una frase corta tuya.",
+"Poné hasta qué día, o dejalo vacío.",
+"Tocá \"Destacar esta lana\"."
+],
+"ojo": "El asistente de la web la ofrece primero cuando le sirve a la clienta. Destacás una por vez."
 },
 {
 "id": "lanas",
@@ -762,12 +785,12 @@
 "link": "/admin/lanas",
 "boton": "Abrir Lanas",
 "pasos": [
-"En el menú, dentro de \"Más\", entrá a Lanas.",
+"En el menú, dentro de \"Tu tienda\", entrá a Lanas y tocá \"Agregar una\".",
 "Pegá el link de la tienda y tocá \"Leer la página\", o tocá \"Cargar a mano\".",
 "Revisá nombre, tipo, precio y colores.",
 "En \"¿Se muestra en el sitio?\" elegí que sí.",
 "Tocá \"Guardar\".",
-"Abajo, en \"Lanas de cada prenda\", poné \"Ovillos que lleva\", \"Lana base\" y las \"Lanas que ofrecés\"."
+"En \"Lanas de cada prenda\" poné \"Ovillos que lleva\", \"Lana base\" y las \"Lanas que ofrecés\"."
 ],
 "ojo": "\"Revisar si cambiaron los precios\" cambia el precio de todas las que tienen link. Si no marcás ninguna lana en una prenda, se ofrecen todas."
 },
@@ -1165,7 +1188,7 @@
 "link": "/admin/configuracion#config-sec-19",
 "boton": "Abrir Configuración",
 "pasos": [
-"En el menú entrá a Configuración y buscá la sección \"Tarjeta QR (gracias por tu compra)\".",
+"En el menú entrá a Configuración y buscá la sección \"Tarjeta QR de gracias\".",
 "Cambiá el título, la nota o prendé y apagá el descuento.",
 "Poné el \"Código del cupón\" igual que en Cupones, y el \"Porcentaje a mostrar\".",
 "Tocá \"Guardar cambios\" arriba de todo."

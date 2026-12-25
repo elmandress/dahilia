@@ -6,10 +6,9 @@ import { createClient } from '@/lib/supabase/client'
 import type { Product, CustomOrder } from '@/lib/types'
 // Solo la fecha del respaldo del catálogo: el snapshot entero no tiene nada
 // que hacer en el panel.
-import snapshotMeta from '@/lib/catalog-snapshot-meta.json'
-
-/** Con más días, el respaldo del catálogo ya no es el de hoy (scripts/snapshot-edad.mjs). */
-const SNAPSHOT_MAX_DIAS = 14
+import { LANA_DESTACADA_KEY, destacadaDe } from '@/lib/lana-destacada'
+import { parseReels, REELS_MAX, REELS_SETTING_KEY } from '@/lib/reels'
+import { PedirAyuda } from './asistente/contexto'
 
 // Un pedido sin marcar pasa a "sin respuesta" a las 48 h: el mismo plazo que
 // usan el menú (AdminChrome) y /admin/pedidos.
@@ -66,7 +65,7 @@ function findCatalogIssues(products: ProductCheckRow[]): CatalogIssue[] {
       id: 'sin-categoria',
       level: 'media',
       label: `${sinCategoria.length} producto${sinCategoria.length === 1 ? '' : 's'} sin categoría`,
-      detail: `No aparece${sinCategoria.length === 1 ? '' : 'n'} en ninguna página de categoría de la tienda: ${sinCategoria.map((p) => p.name).join(', ')}. Si es una prenda, conviene asignarle categoría; si es un servicio (como el box de regalo), está bien así.`,
+      detail: `No aparece${sinCategoria.length === 1 ? '' : 'n'} en ninguna página de categoría de la tienda: ${sinCategoria.map((p) => p.name).join(', ')}. Si es una prenda, ponele una. Si es un servicio, como el box de regalo, está bien así.`,
       href: '/admin/productos',
     })
   }
@@ -99,7 +98,7 @@ function findCatalogIssues(products: ProductCheckRow[]): CatalogIssue[] {
       id: 'sin-descripcion',
       level: 'media',
       label: `${sinDescripcion.length} producto${sinDescripcion.length === 1 ? '' : 's'} sin descripción`,
-      detail: 'La descripción es lo que Google muestra en el resultado de búsqueda y lo que responde las dudas antes de que pregunten por WhatsApp.',
+      detail: `Es lo que lee Google y lo que contesta dudas: ${sinDescripcion.map((p) => p.name).join(', ')}.`,
       href: '/admin/productos',
     })
   }
@@ -110,7 +109,7 @@ function findCatalogIssues(products: ProductCheckRow[]): CatalogIssue[] {
       id: 'sin-colores',
       level: 'media',
       label: `${sinColores.length} producto${sinColores.length === 1 ? '' : 's'} sin colores cargados`,
-      detail: 'Sin colores no se muestra el selector en la ficha ni los puntitos de color en la tarjeta — la clienta no sabe que puede pedirlo en otro color.',
+      detail: 'La clienta no ve que la puede pedir en otro color.',
       href: '/admin/colores',
     })
   }
@@ -121,7 +120,7 @@ function findCatalogIssues(products: ProductCheckRow[]): CatalogIssue[] {
       id: 'sin-talles',
       level: 'media',
       label: `${sinTalles.length} producto${sinTalles.length === 1 ? '' : 's'} sin talles`,
-      detail: 'Correcto si son piezas de talle único (bolsos, accesorios). Si es una prenda, conviene cargarle los talles.',
+      detail: `Está bien si son de talle único: ${sinTalles.map((p) => p.name).join(', ')}.`,
       href: '/admin/productos',
     })
   }
@@ -132,7 +131,7 @@ function findCatalogIssues(products: ProductCheckRow[]): CatalogIssue[] {
       id: 'sin-stock-inmediato',
       level: 'media',
       label: 'Ninguna pieza marcada como "En stock"',
-      detail: 'Si tenés algo ya tejido, marcalo con el check "En stock" en el producto: aparece solo un enlace "En stock, sin espera" en el menú Tienda, que hoy está oculto porque no hay nada que mostrar.',
+      detail: 'Si tenés algo ya tejido, tildale «En stock» en su ficha.',
       href: '/admin/productos',
     })
   }
@@ -140,64 +139,24 @@ function findCatalogIssues(products: ProductCheckRow[]): CatalogIssue[] {
   return issues
 }
 
-/** Algo de la configuración que falta terminar: un SQL sin correr o un
- *  ajuste de temporada vacío. Sin href = se resuelve fuera del panel. */
+/** Un ajuste de temporada vacío, que Anush resuelve desde el panel. */
 interface SetupIssue { id: string; label: string; detail: string; href?: string }
 
 type SupabaseBrowser = ReturnType<typeof createClient>
 
-/**
- * Qué falta terminar de configurar (12/10/2026). Cada ronda de mejoras deja
- * SQL para correr en Supabase, y hasta hoy la única forma de saber cuáles
- * faltaban era preguntar. Se detecta pidiendo UNA fila de la columna nueva:
- * si la columna no existe, la consulta falla. Consultas mínimas, sin fotos.
- */
+/** Qué falta terminar de configurar. Lo que se resuelve fuera del panel no va acá (25/12/2026). */
 async function findSetupIssues(supabase: SupabaseBrowser): Promise<SetupIssue[]> {
-  const sql = (file: string, what: string): SetupIssue => ({
-    id: file,
-    label: `Falta correr ${file}`,
-    detail: `En el SQL Editor de Supabase. Sin esto, ${what}`,
-  })
-  const [knit, colorPhoto, margin, sample, cardigans, navidad, tracking, saleReason] = await Promise.all([
-    supabase.from('products').select('knit_hours').limit(1),
-    supabase.from('colors').select('image_url').limit(1),
-    supabase.from('product_costs').select('margin_pct').limit(1),
-    supabase.from('weaver_applications').select('sample_hours').limit(1),
-    supabase.from('categories').select('description').eq('slug', 'cardigans').maybeSingle(),
-    supabase.from('site_settings').select('key, value').in('key', ['navidad_enabled', 'navidad_encargo_hasta', 'qr_thanks_enabled', 'qr_discount_code']),
-    supabase.from('orders').select('tracking_code').limit(1),
-    supabase.from('orders').select('no_concreto_motivo').limit(1),
-  ])
+  const navidad = await supabase.from('site_settings').select('key, value').in('key', ['navidad_enabled', 'navidad_encargo_hasta', 'qr_thanks_enabled', 'qr_discount_code'])
   const out: SetupIssue[] = []
-  if (knit.error) out.push(sql('horas-de-tejido-2026-10.sql', 'las horas de tejido no se pueden mostrar en las fichas.'))
-  if (colorPhoto.error) out.push(sql('fotos-clientas-y-lanas-2026-10.sql', 'no se guardan fotos de lanas ni de clientas.'))
-  if (margin.error) out.push(sql('margen-por-prenda-2026-10.sql', 'el margen de la calculadora vuelve a 15% en cada prenda.'))
-  if (sample.error) out.push(sql('pruebas-tejedoras-2026-10.sql', 'no se guardan las muestras de las tejedoras ni el ranking.'))
-  if (tracking.error) out.push(sql('seguimiento-pedidos-2026-10.sql', 'los pedidos no tienen código de seguimiento, ni etapas, ni el tablero de Producción.'))
-  if (saleReason.error) out.push(sql('admin-pedidos-y-ajustes-2026-11.sql', 'no se guardan el motivo de «no se concretó» ni el monto cobrado, y Meta podría recibir dos veces la misma venta.'))
-  const desc = (cardigans.data as { description: string | null } | null)?.description ?? ''
-  if (!cardigans.error && desc && !/sacos/i.test(desc)) {
-    out.push(sql('vocabulario-uruguayo-2026-10.sql', 'las categorías no usan "sacos", "buzos" ni "musculosas", que es como se busca en Uruguay.'))
-  }
   // Navidad: avisar de octubre a mediados de diciembre si no hay fecha.
   const now = new Date()
-  // El respaldo del catálogo viaja con cada deploy: con la base caída, la
-  // tienda muestra sus precios y prendas. Si envejeció, hay que regenerarlo.
-  const snapshotDias = Math.floor((now.getTime() - Date.parse(snapshotMeta.generatedAt)) / 86_400_000)
-  if (snapshotDias > SNAPSHOT_MAX_DIAS) {
-    out.push({
-      id: 'snapshot-viejo',
-      label: `El respaldo del catálogo tiene ${snapshotDias} días`,
-      detail: 'Pedile a Mati que lo regenere. Si la base se cae, la tienda muestra ese respaldo, con los precios y las prendas del día en que se hizo.',
-    })
-  }
   const inSeason = now.getMonth() === 9 || now.getMonth() === 10 || (now.getMonth() === 11 && now.getDate() <= 15)
   const settings = Object.fromEntries(((navidad.data ?? []) as Array<{ key: string; value: string }>).map((r) => [r.key, r.value]))
   if (inSeason && settings.navidad_enabled !== 'false' && !(settings.navidad_encargo_hasta ?? '').trim()) {
     out.push({
       id: 'navidad',
       label: 'Navidad está apagada',
-      detail: 'Sin fecha límite, el aviso "llega para Navidad" no aparece en el inicio ni en las fichas. Hay fechas propuestas en navidad-2026.sql, o se cargan a mano en Configuración → Navidad.',
+      detail: 'Sin fecha límite, el aviso "llega para Navidad" no aparece en el inicio ni en las fichas. La fecha se carga en Configuración, Navidad.',
       href: '/admin/configuracion',
     })
   }
@@ -210,7 +169,7 @@ async function findSetupIssues(supabase: SupabaseBrowser): Promise<SetupIssue[]>
       out.push({
         id: 'qr-cupon',
         label: `El cupón ${qrCode} de la tarjeta QR no existe`,
-        detail: 'La página /gracias lo muestra, pero el carrito no lo va a aceptar. Correr tarjeta-qr-agradecimiento-2026-08.sql o crearlo en Cupones.',
+        detail: 'La página /gracias lo muestra, pero el carrito no lo va a aceptar. Crealo en Cupones.',
         href: '/admin/cupones',
       })
     }
@@ -238,6 +197,7 @@ export default function AdminDashboardPage() {
   // null = la tabla de pedidos no tiene estado todavía (no se muestra).
   const [pedidos, setPedidos] = useState<{ total: number; viejos: number } | null>(null)
   const [loadedAt, setLoadedAt] = useState(0)
+  const [vidriera, setVidriera] = useState<{ lanas: number | null; destacada: string | null; reels: number | null }>({ lanas: null, destacada: null, reels: null })
   const [loading, setLoading] = useState(true)
 
   const loadDashboard = useCallback(async () => {
@@ -300,6 +260,14 @@ export default function AdminDashboardPage() {
     Promise.resolve(supabase.from('subscribers').select('id', { count: 'exact', head: true }).is('unsubscribed_at', null))
       .then((r) => setVipCount(r.error ? null : (r.count ?? 0)))
       .catch(() => setVipCount(null))
+    // Lanas y reels: lo que Anush puede mostrar en la tienda. Tampoco frenan.
+    Promise.all([
+      supabase.from('yarns').select('id, name, active').eq('active', true).limit(1000),
+      supabase.from('site_settings').select('key, value').in('key', [LANA_DESTACADA_KEY, REELS_SETTING_KEY]),
+    ]).then(([y, st]) => {
+      const lanas = (y.data ?? []) as { id: string; name: string; active: boolean }[], v = Object.fromEntries(((st.data ?? []) as { key: string; value: string }[]).map((x) => [x.key, x.value]))
+      setVidriera({ lanas: y.error ? null : lanas.length, destacada: destacadaDe(v[LANA_DESTACADA_KEY], lanas)?.lana.name ?? null, reels: st.error ? null : parseReels(v[REELS_SETTING_KEY]).length })
+    }, () => {})
     setRecentOrders(orders)
     setLoading(false)
   }, [])
@@ -317,258 +285,156 @@ export default function AdminDashboardPage() {
     )
   }
 
+  const alDia = stats.newOrders === 0 && !pedidos?.total && stats.newWeavers === 0
+  // Preguntas para el ayudante, sacadas de lo que hay hoy: la primera es la que más apura.
+  const primero = nuevos[0]?.customer_name?.trim().split(/\s+/)[0]
+  const ideas = [
+    primero ? `Preparame la respuesta para ${primero}${nuevos[0].tracking_code ? `, ${nuevos[0].tracking_code}` : ''}` : '¿Qué tengo para hoy?',
+    pedidos?.viejos ? '¿Qué está atrasado?' : '¿Qué me falta tejer?',
+    '¿Cuánto vendí este mes?',
+  ]
+  const urgentes = issues.filter((i) => i.level === 'alta'), conTiempo = [...setupIssues, ...issues.filter((i) => i.level !== 'alta')]
+
   return (
     <>
       <div className="admin-page-header">
         <div>
-          <h2>Inicio</h2>
-          <p>Primero lo que espera respuesta; abajo, cómo está la tienda.</p>
+          <h2>Hola, Anush</h2>
+          <p>{alDia ? 'Estás al día. No hay nadie esperando respuesta.' : 'Primero, lo que espera respuesta.'}</p>
         </div>
+        <a href="/" target="_blank" rel="noopener noreferrer" className="admin-btn admin-btn-secondary">Ver la tienda</a>
       </div>
 
-      {/* Para hoy: lo que vende. Encargos sin responder y pedidos sin marcar
-          arriba de todo, con el acceso directo a resolverlos. */}
-      <section className="admin-card" aria-labelledby="para-hoy" style={{ marginBottom: '1.25rem', borderColor: 'rgba(143,59,83,0.3)' }}>
-        <h3 id="para-hoy" style={{ margin: '0 0 0.9rem' }}>Para hoy</h3>
-        {stats.newOrders === 0 && !pedidos?.total && stats.newWeavers === 0 ? (
-          <p style={{ margin: 0, fontSize: '0.92rem', color: '#2e6b32' }}>
-            Estás al día: no hay encargos ni pedidos esperando respuesta.
-          </p>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {stats.newOrders > 0 && (
-              <PendienteBox
-                n={stats.newOrders}
-                href="/admin/encargos"
-                accion="Responder"
-                titulo={stats.newOrders === 1 ? '1 encargo nuevo sin responder' : `${stats.newOrders} encargos nuevos sin responder`}
-              >
-                {nuevos.length > 0 && (
-                  <ul style={{ margin: '4px 0 0', padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 3 }}>
-                    {nuevos.map((o) => {
-                      const fotos = Array.isArray(o.reference_photos) ? o.reference_photos.length : 0
-                      return (
-                        <li key={o.id} style={{ fontSize: '0.84rem', color: '#4A4143', lineHeight: 1.45 }}>
-                          <strong style={{ fontWeight: 600, color: '#1F1A1B' }}>{o.customer_name}</strong>
-                          {' · '}{o.garment_type}{o.size ? ` talle ${o.size}` : ''}
-                          {fotos > 0 && ` · con ${fotos} ${fotos === 1 ? 'foto' : 'fotos'}`}
-                          <span style={{ color: '#8C8285' }}> · {haceCuanto(o.created_at, loadedAt)}</span>
-                        </li>
-                      )
-                    })}
-                    {stats.newOrders > nuevos.length && (
-                      <li style={{ fontSize: '0.8rem', color: '#8C8285' }}>y {stats.newOrders - nuevos.length} más</li>
-                    )}
-                  </ul>
-                )}
-              </PendienteBox>
-            )}
-            {pedidos && pedidos.total > 0 && (
-              <PendienteBox
-                n={pedidos.total}
-                href="/admin/pedidos"
-                accion="Marcar"
-                titulo={pedidos.total === 1 ? '1 pedido por WhatsApp sin marcar' : `${pedidos.total} pedidos por WhatsApp sin marcar`}
-              >
-                <span style={{ fontSize: '0.84rem', color: '#4A4143', lineHeight: 1.5 }}>
-                  {pedidos.viejos > 0
-                    ? `${pedidos.viejos === 1 ? '1 lleva' : `${pedidos.viejos} llevan`} más de 2 días: en Pedidos tenés el mensaje listo para retomar la charla.`
-                    : 'Cuando sepas si se vendió o no, marcalo: así se sabe qué trae ventas de verdad.'}
-                </span>
-              </PendienteBox>
-            )}
-            {stats.newWeavers > 0 && (
-              <PendienteBox
-                n={stats.newWeavers}
-                href="/admin/tejedoras"
-                accion="Ver"
-                titulo={stats.newWeavers === 1 ? '1 postulación de tejedora sin revisar' : `${stats.newWeavers} postulaciones de tejedoras sin revisar`}
-              />
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* Accesos directos: lo de todos los días, a un toque. */}
-      <nav aria-label="Accesos directos" className="admin-quick-actions" style={{ marginBottom: '1.5rem' }}>
-        <Link href="/admin/encargos" className="admin-quick-action">Encargos</Link>
-        <Link href="/admin/pedidos" className="admin-quick-action">Pedidos</Link>
-        <Link href="/admin/productos/nuevo" className="admin-quick-action">Cargar una prenda</Link>
-        <Link href="/admin/lanas" className="admin-quick-action">Lanas</Link>
-        <Link href="/admin/configuracion" className="admin-quick-action">Configuración</Link>
-        <a href="/" target="_blank" rel="noopener noreferrer" className="admin-quick-action">Ver la tienda</a>
-      </nav>
-
-      {/* Stats */}
-      <div className="admin-stats-grid">
-        <Link href="/admin/productos" className="admin-stat-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="stat-label">Productos activos</div>
-          <div className="stat-value">{stats.activeProducts}</div>
-          <div className="stat-sub">{stats.totalProducts} en total{stats.draftProducts ? ` · ${stats.draftProducts} en borrador` : ''}</div>
-        </Link>
-        <Link href="/admin/descuentos" className="admin-stat-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="stat-label">En oferta</div>
-          <div className="stat-value">{stats.onOfferProducts}</div>
-          <div className="stat-sub">Productos con descuento</div>
-        </Link>
-        <Link href="/admin/encargos" className="admin-stat-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="stat-label">Encargos nuevos</div>
-          <div className="stat-value">{stats.newOrders}</div>
-          <div className="stat-sub">Sin responder</div>
-        </Link>
-        <Link href="/admin/productos" className="admin-stat-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="stat-label">Sin descripción</div>
-          <div className="stat-value">{stats.noDescriptionProducts}</div>
-          <div className="stat-sub">{stats.noDescriptionProducts === 0 ? 'Todas las fichas tienen texto' : 'La mejora que más vende: escribirlas'}</div>
-        </Link>
-        <Link href="/admin/carritos" className="admin-stat-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-          <div className="stat-label">Carritos con ítems</div>
-          <div className="stat-value">{stats.activeCarts}</div>
-          <div className="stat-sub">Potenciales consultas</div>
-        </Link>
-        {vipCount != null && (
-          <Link href="/admin/suscriptores" className="admin-stat-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-            <div className="stat-label">Lista privada</div>
-            <div className="stat-value">{vipCount}</div>
-            <div className="stat-sub">Ven cada tanda 24 h antes</div>
-          </Link>
-        )}
-        {stats.totalCollections > 0 && (
-          <Link href="/admin/colecciones" className="admin-stat-card" style={{ textDecoration: 'none', color: 'inherit' }}>
-            <div className="stat-label">Colecciones publicadas</div>
-            <div className="stat-value">{stats.totalCollections}</div>
-            <div className="stat-sub">Lookbook activo</div>
-          </Link>
-        )}
-      </div>
-
-      {setupIssues.length > 0 && (
-        <div className="admin-card" style={{ marginBottom: '1.5rem', borderColor: 'rgba(143,59,83,0.3)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap', marginBottom: '0.9rem' }}>
-            <h3 style={{ margin: 0 }}>Falta terminar de configurar</h3>
-            <span style={{ fontSize: '0.8rem', color: '#8C8285' }}>Desaparece solo cuando queda hecho</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {setupIssues.map((it) => {
-              const body = (
-                <>
-                  <span aria-hidden style={{ flexShrink: 0, marginTop: 3, width: 8, height: 8, borderRadius: 999, background: '#8F3B53' }} />
-                  <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                    <span style={{ fontSize: '0.92rem', fontWeight: 600, color: '#1F1A1B', overflowWrap: 'anywhere' }}>{it.label}</span>
-                    <span style={{ fontSize: '0.82rem', color: '#5c5556', lineHeight: 1.55 }}>{it.detail}</span>
-                  </span>
-                  {it.href && <span style={{ marginLeft: 'auto', color: '#8F3B53', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>Ir →</span>}
-                </>
-              )
-              const box: React.CSSProperties = {
-                display: 'flex', alignItems: 'flex-start', gap: 12, textDecoration: 'none', color: 'inherit',
-                background: '#FCF5F7', border: '1px solid rgba(143,59,83,0.18)', borderRadius: 12, padding: '13px 16px',
-              }
-              return it.href
-                ? <Link key={it.id} href={it.href} style={box}>{body}</Link>
-                : <div key={it.id} style={box}>{body}</div>
-            })}
-          </div>
-        </div>
+      {/* 1. Lo de hoy: encargos sin responder y pedidos sin marcar, con el botón para resolverlos. */}
+      {!alDia && (
+        <section aria-label="Para hoy" className="ini-hoy">
+          {stats.newOrders > 0 && (
+            <PendienteBox
+              n={stats.newOrders}
+              href="/admin/encargos"
+              accion="Responder"
+              titulo={stats.newOrders === 1 ? 'encargo sin responder' : 'encargos sin responder'}
+            >
+              {nuevos.map((o) => {
+                const fotos = Array.isArray(o.reference_photos) ? o.reference_photos.length : 0
+                return (
+                  <li key={o.id}>
+                    <b>{o.customer_name}</b>, {(o.garment_type || 'una prenda').toLowerCase()}{o.size ? ` talle ${o.size}` : ''}{fotos > 0 && `, con ${fotos} ${fotos === 1 ? 'foto' : 'fotos'}`} <span>{haceCuanto(o.created_at, loadedAt)}</span>
+                  </li>
+                )
+              })}
+              {stats.newOrders > nuevos.length && nuevos.length > 0 && <li><span>y {stats.newOrders - nuevos.length} más</span></li>}
+            </PendienteBox>
+          )}
+          {pedidos && pedidos.total > 0 && (
+            <PendienteBox
+              n={pedidos.total}
+              href="/admin/pedidos"
+              accion="Marcar"
+              titulo={pedidos.total === 1 ? 'pedido de WhatsApp sin marcar' : 'pedidos de WhatsApp sin marcar'}
+            >
+              <li>{pedidos.viejos > 0
+                ? `${pedidos.viejos === 1 ? 'Uno lleva' : `${pedidos.viejos} llevan`} más de 2 días. En Pedidos tenés el mensaje listo para retomar.`
+                : 'Cuando sepas si se vendió, marcalo.'}</li>
+            </PendienteBox>
+          )}
+          {stats.newWeavers > 0 && (
+            <PendienteBox
+              n={stats.newWeavers}
+              href="/admin/tejedoras"
+              accion="Ver"
+              titulo={stats.newWeavers === 1 ? 'tejedora que se postuló' : 'tejedoras que se postularon'}
+            />
+          )}
+        </section>
       )}
 
-      {/* Chequeo de salud del catálogo — se calcula solo con los datos que ya
-          trajo el dashboard, sin consultas extra. Si no hay nada que revisar,
-          la sección directamente no aparece. */}
-      {issues.length > 0 && (
-        <div className="admin-card" style={{ marginBottom: '1.5rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap', marginBottom: '0.9rem' }}>
-            <h3 style={{ margin: 0 }}>Cosas para revisar</h3>
-            <span style={{ fontSize: '0.8rem', color: '#8C8285' }}>
-              Detectado solo, mirando tu catálogo
-            </span>
+      {/* 2. El ayudante con IA, a la vista. */}
+      <PedirAyuda grande ideas={ideas} />
+
+      {/* 3. Lo que Anush puede mostrar: las lanas y los reels estaban al fondo del menú. */}
+      <h3 className="ini-titulo">Mostrá en la tienda</h3>
+      <div className="ini-vidriera">
+        <Link href="/admin/lanas">
+          <b>Lanas</b>
+          <span>{vidriera.destacada ? `Destacás ${vidriera.destacada}` : 'Elegí una para destacar esta semana'}</span>
+          <small>{vidriera.lanas == null ? 'Abrir' : `${vidriera.lanas} a la vista`}</small>
+        </Link>
+        <Link href="/admin/reels">
+          <b>Videos</b>
+          <span>Tus prendas puestas y en movimiento</span>
+          <small>{vidriera.reels == null ? 'Abrir' : `${vidriera.reels} de ${REELS_MAX}`}</small>
+        </Link>
+        <Link href="/admin/productos/nuevo">
+          <b>Prenda nueva</b>
+          <span>Fotos, talles y precio</span>
+          <small>{stats.activeProducts} en la tienda{stats.draftProducts ? `, ${stats.draftProducts} sin publicar` : ''}</small>
+        </Link>
+      </div>
+
+      {/* 4. Encargos: qué pidió cada una y en qué quedó. */}
+      {recentOrders.length > 0 && (
+        <section aria-labelledby="ultimos">
+          <div className="ini-titulo con-link">
+            <h3 id="ultimos">Últimos encargos</h3>
+            <Link href="/admin/encargos">Ver todos</Link>
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {issues.map((issue) => (
-              <Link
-                key={issue.id}
-                href={issue.href}
-                style={{
-                  display: 'flex', alignItems: 'flex-start', gap: 12,
-                  textDecoration: 'none', color: 'inherit',
-                  background: issue.level === 'alta' ? '#FDECEA' : '#FCFAF6',
-                  border: `1px solid ${issue.level === 'alta' ? 'rgba(176,58,46,0.22)' : '#eee9e0'}`,
-                  borderRadius: 12, padding: '13px 16px',
-                }}
-              >
-                <span aria-hidden style={{
-                  flexShrink: 0, marginTop: 3,
-                  width: 8, height: 8, borderRadius: 999,
-                  background: issue.level === 'alta' ? '#B03A2E' : '#A37B53',
-                }} />
-                <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-                  <span style={{ fontSize: '0.92rem', fontWeight: 600, color: '#1F1A1B' }}>{issue.label}</span>
-                  <span style={{ fontSize: '0.82rem', color: '#5c5556', lineHeight: 1.55 }}>{issue.detail}</span>
-                </span>
-                <span style={{ marginLeft: 'auto', color: '#8F3B53', fontSize: '0.82rem', whiteSpace: 'nowrap' }}>Ir →</span>
+          <div className="ini-lista">
+            {recentOrders.map((o) => (
+              <Link key={o.id} href="/admin/encargos" className="ini-fila">
+                <div><b>{o.customer_name}</b><span>{o.garment_type || 'Una prenda'}{o.size ? `, talle ${o.size}` : ''}</span></div>
+                <div className="ini-fila-fin">
+                  <span className={`admin-badge ${o.status}`}>{ESTADO[o.status] ?? o.status}</span>
+                  <small>{haceCuanto(o.created_at, loadedAt)}</small>
+                </div>
               </Link>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
-      {/* Recent Orders */}
-      <div className="admin-card" style={{ marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 500 }}>Encargos recientes</h3>
-          <Link href="/admin/encargos" className="admin-btn admin-btn-secondary admin-btn-sm">
-            Ver todos
-          </Link>
-        </div>
-
-        {recentOrders.length === 0 ? (
-          <div className="admin-empty">
-            <p>No hay encargos aún</p>
-          </div>
-        ) : (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Cliente</th>
-                  <th>Tipo</th>
-                  <th>Estado</th>
-                  <th>Fecha</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td>
-                      <strong>{order.customer_name}</strong>
-                      <br />
-                      <span style={{ fontSize: '0.8rem', color: '#8C8285' }}>{order.customer_email}</span>
-                    </td>
-                    <td>{order.garment_type}</td>
-                    <td>
-                      <span className={`admin-badge ${order.status}`}>
-                        {order.status === 'new' && 'Nuevo'}
-                        {order.status === 'replied' && 'Respondido'}
-                        {order.status === 'in_progress' && 'En proceso'}
-                        {order.status === 'done' && 'Completado'}
-                        {order.status === 'cancelled' && 'Cancelado'}
-                      </span>
-                    </td>
-                    <td style={{ fontSize: '0.85rem', color: '#8C8285' }}>
-                      {new Date(order.created_at).toLocaleDateString('es-UY')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+      {/* 5. Los números, en una tira: antes eran siete tarjetas grandes. */}
+      <h3 className="ini-titulo">Tu tienda en números</h3>
+      <div className="ini-numeros">
+        <Link href="/admin/productos"><b>{stats.activeProducts}</b> prendas a la venta</Link>
+        <Link href="/admin/descuentos"><b>{stats.onOfferProducts}</b> con descuento</Link>
+        <Link href="/admin/carritos"><b>{stats.activeCarts}</b> carritos con algo</Link>
+        {vipCount != null && <Link href="/admin/suscriptores"><b>{vipCount}</b> en la lista privada</Link>}
+        {stats.totalCollections > 0 && <Link href="/admin/colecciones"><b>{stats.totalCollections}</b> {stats.totalCollections === 1 ? 'colección' : 'colecciones'}</Link>}
+        {stats.noDescriptionProducts > 0 && <Link href="/admin/productos"><b>{stats.noDescriptionProducts}</b> sin descripción</Link>}
       </div>
+
+      {/* 6. Lo que se ve mal en la tienda queda abierto; lo demás, plegado. */}
+      {urgentes.length > 0 && (
+        <section aria-labelledby="urgente">
+          <h3 className="ini-titulo" id="urgente">Para arreglar en la tienda</h3>
+          <Avisos de={urgentes} />
+        </section>
+      )}
+      {conTiempo.length > 0 && (
+        <details className="ini-plegado">
+          <summary>Cuando tengas un rato <span>{conTiempo.length}</span></summary>
+          <Avisos de={conTiempo} />
+        </details>
+      )}
     </>
   )
 }
 
-/** Una fila de "Para hoy": número, qué es, detalle opcional y el botón para resolverlo. */
+const ESTADO: Record<string, string> = { new: 'Nuevo', replied: 'Respondido', in_progress: 'En proceso', done: 'Completado', cancelled: 'Cancelado' }
+
+function Avisos({ de }: { de: { id: string; label: string; detail: string; href?: string }[] }) {
+  return (
+    <div className="ini-lista">
+      {de.map((a) => {
+        const cuerpo = <div><b>{a.label}</b><span>{a.detail}</span></div>
+        return a.href ? <Link key={a.id} href={a.href} className="ini-fila">{cuerpo}<span className="ini-ir">Ver</span></Link> : <div key={a.id} className="ini-fila">{cuerpo}</div>
+      })}
+    </div>
+  )
+}
+
+/** Una fila de "Para hoy": cuántos, qué es, detalle opcional y el botón para resolverlo. */
 function PendienteBox({ n, titulo, href, accion, children }: {
   n: number
   titulo: string
@@ -577,22 +443,10 @@ function PendienteBox({ n, titulo, href, accion, children }: {
   children?: React.ReactNode
 }) {
   return (
-    <div style={{
-      display: 'flex', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap',
-      background: '#FAF1DF', border: '1px solid rgba(143,59,83,0.25)', borderRadius: 12, padding: '12px 14px',
-    }}>
-      <span aria-hidden style={{
-        background: '#8F3B53', color: '#fff', borderRadius: 999, flexShrink: 0,
-        minWidth: 28, height: 28, display: 'inline-flex', alignItems: 'center',
-        justifyContent: 'center', fontSize: 13, fontWeight: 600,
-      }}>{n}</span>
-      <div style={{ flex: '1 1 200px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <span style={{ color: '#1F1A1B', fontSize: '0.95rem', fontWeight: 600 }}>{titulo}</span>
-        {children}
-      </div>
-      <Link href={href} className="admin-btn admin-btn-primary admin-btn-sm" style={{ marginLeft: 'auto', alignSelf: 'center' }}>
-        {accion} →
-      </Link>
+    <div>
+      <strong>{n}</strong>
+      <div><b>{titulo}</b>{children && <ul>{children}</ul>}</div>
+      <Link href={href} className="admin-btn admin-btn-primary">{accion}</Link>
     </div>
   )
 }

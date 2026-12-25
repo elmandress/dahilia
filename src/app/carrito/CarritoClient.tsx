@@ -149,6 +149,17 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
   const envioIncluido = freeShipping || overThreshold
   // Con el departamento elegido, el envío se suma acá mismo: el total es el que paga.
   const envioSuma = envioIncluido || buyable.length === 0 ? 0 : envio?.costo ?? 0
+  const hayFilaEnvio = buyable.length > 0 && (envioIncluido || envios.length > 0)
+  // En el celular el resumen queda más abajo: mientras no se ve, la barra fija dice cuánto falta.
+  const gratisRef = useRef<HTMLDivElement>(null)
+  const [gratisALaVista, setGratisALaVista] = useState(false)
+  useEffect(() => {
+    const el = gratisRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const o = new IntersectionObserver(([e]) => setGratisALaVista(e.isIntersecting))
+    o.observe(el)
+    return () => o.disconnect()
+  }, [cargado, freeShipping])
 
   // Mismo pool y misma regla que el cajón (QA-06, CRO-11): un toque solo si no
   // hay variante que elegir, y solo piezas en stock si todo lo pedible lo está.
@@ -722,8 +733,11 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
         {/* A dónde va: con eso el total ya es el que se paga. */}
         {buyable.length > 0 && <EnvioDepto conCosto={false} />}
 
+        {/* Cuánto falta, con la cuenta hecha, pegado al total (25/12/2026). */}
+        {!freeShipping && <div ref={gratisRef}><EnvioGratis id="carrito" total={total} /></div>}
+
         <div className="cart-totals" style={{ display: 'flex', flexDirection: 'column', gap: 6, width: '100%' }}>
-          {(couponDiscount > 0 || envioSuma > 0) && (
+          {(couponDiscount > 0 || hayFilaEnvio) && (
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700 }}>
               <span>Prendas</span>
               <span>{formatPrice(subtotal)}</span>
@@ -735,15 +749,15 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
               <span>−{formatPrice(couponDiscount)}</span>
             </div>
           )}
-          {envioSuma > 0 && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontFamily: dahila.fontSans, fontSize: 15, color: dahila.ink700 }}>
-              <span>Envío a {envio?.depto}</span>
-              <span>{formatPrice(envioSuma)}</span>
+          {hayFilaEnvio && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, fontFamily: dahila.fontSans, fontSize: 15, color: envioIncluido ? '#1E6B3C' : dahila.ink700 }}>
+              <span>Envío{envio ? ` a ${envio.depto}` : ''}</span>
+              <span style={{ textAlign: 'right' }}>{envioIncluido ? 'Gratis' : envioSuma ? formatPrice(envioSuma) : rangoEnvio(envios)}</span>
             </div>
           )}
           <div style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
-            borderTop: `1px solid ${dahila.border}`, paddingTop: 10, marginTop: couponDiscount > 0 || envioSuma > 0 ? 4 : 0,
+            borderTop: `1px solid ${dahila.border}`, paddingTop: 10, marginTop: couponDiscount > 0 || hayFilaEnvio ? 4 : 0,
           }}>
             <span style={{
               fontFamily: dahila.fontSans, fontSize: 16, color: dahila.ink700,
@@ -762,7 +776,6 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
             </span>
           ) : overThreshold || missingForFree > 0 ? (
             <>
-              <EnvioGratis id="carrito" total={total} />
               {!overThreshold && !envioSuma && !envios.length && (
                 <span style={{ fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700 }}>
                   {shippingHasCost ? `${shippingFrase}.` : 'El envío lo coordinamos por WhatsApp según tu zona.'}
@@ -988,6 +1001,7 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           )
         ) : (
           <>
+            {!freeShipping && !gratisALaVista && !avisoVisible && <EnvioGratis id="barra" total={total} />}
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15, minWidth: 0 }}>
               <span style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700 }}>
                 Total{envioIncluido ? ', envío gratis' : envioSuma ? ' con envío' : ' + envío'}

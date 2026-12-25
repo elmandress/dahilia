@@ -159,6 +159,11 @@ export default async function Home() {
       ]}
       // Siempre ocho: si una de las elegidas ya no está, entra la que sigue.
       destacadas={[...lista, ...secciones.nuevo, ...secciones.enStock, ...activeProducts].filter((p, i, l) => l.findIndex((x) => x.id === p.id) === i).slice(0, 8)}
+      // Las que se tejen a pedido, una de cada sección, en el orden de las destacadas.
+      paraOtroColor={['tops', 'cardigans', 'sweaters', 'sets']
+        .map((c) => [...lista, ...activeProducts].find((p) => p.category?.slug === c && !isReadyToShip(p) && (p.media?.length ?? 0) > 0))
+        .filter((p) => p != null)
+        .map((p) => ({ slug: p.slug, nombre: p.name, foto: getPrimaryPhoto(p) }))}
       yaTejidas={listas.slice(0, 8)} totalYa={listas.length}
       discounts={discounts}
       opiniones={opiniones.slice(0, 3)} masOpiniones={opiniones.slice(3)}
