@@ -1885,7 +1885,7 @@ html[data-asistente] .ac-buscar { display: grid; }
 .nota-duda { margin: 36px 0 0; padding-top: 20px; border-top: 1px solid var(--border); font-family: var(--font-sans); font-size: 17px; line-height: 1.5; color: var(--ink-700); }
 .nota-duda a { color: var(--ink-900); text-decoration: underline; text-decoration-color: var(--wine-600); text-underline-offset: 4px; }
 /* La columna de texto llega al borde hasta los 1240 px: ahí el botón no flota. */
-@media (max-width: 1239px) { .whatsapp-float--notas { display: none !important; } }
+@media (max-width: 1239px) { .whatsapp-float--notas, .back-to-top--notas { display: none !important; } }
 @media (max-width: 720px) {
   .notas-cab { margin-bottom: 24px; }
   .notas-cab h1 { font-size: 32px; } .notas-tema h2 { font-size: 26px; }
