@@ -21,7 +21,7 @@ export function Grilla({ prendas, tocar, cerrar }: { prendas: Product[]; tocar: 
     <div className="elegir-grilla">
       <div className="elegir-buscar">
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar una prenda" aria-label="Buscar una prenda" />
-        <button type="button" className="admin-btn admin-btn-secondary" onClick={cerrar}>Cerrar</button>
+        <button type="button" className="admin-btn admin-btn-secondary admin-junto-campo" onClick={cerrar}>Cerrar</button>
       </div>
       <ul>{ver.map((p) => <li key={p.slug}><button type="button" onClick={() => tocar(p)}><Mini src={fotosDe(p)[0]?.url} />{p.name}</button></li>)}</ul>
       {ver.length === 0 && <p>No hay ninguna con ese nombre.</p>}

@@ -423,11 +423,10 @@ export default function PedidosAdminPage() {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {hasStatus && orders.length > 0 && (
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <div className="admin-chips" style={{ alignItems: 'center', marginBottom: 0 }}>
               <button
                 type="button"
                 aria-pressed={soloIds !== null}
-                className={`admin-btn admin-btn-sm ${soloIds ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
                 onClick={() => setSoloIds((cur) => (cur ? null : new Set(orders.filter((o) => (o.status ?? 'nuevo') === 'nuevo').map((o) => o.id))))}
               >
                 {soloIds ? 'Ver todos los pedidos' : `Ver solo los sin marcar (${orders.filter((o) => (o.status ?? 'nuevo') === 'nuevo').length})`}
@@ -480,10 +479,7 @@ export default function PedidosAdminPage() {
                         value={shown.value}
                         onChange={(e) => elegirEstado(o, e.target.value as OrderStatus)}
                         disabled={guardando}
-                        style={{
-                          fontSize: 12, padding: '4px 8px', borderRadius: 6,
-                          border: '1px solid rgba(31,26,27,0.18)', background: '#fff', color: shown.color,
-                        }}
+                        style={{ color: shown.color }}
                       >
                         {STATUS_OPTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                       </select>
@@ -568,7 +564,6 @@ export default function PedidosAdminPage() {
                     <select
                       value={o.no_concreto_motivo ?? ''}
                       onChange={(e) => guardarMotivo(o, e.target.value)}
-                      style={{ fontSize: 12, padding: '4px 8px', borderRadius: 6, border: '1px solid rgba(31,26,27,0.18)', background: '#fff' }}
                     >
                       <option value="">Sin anotar</option>
                       {MOTIVOS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}

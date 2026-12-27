@@ -535,24 +535,23 @@ export default function ProductosPage() {
       {!bulkMode && <PedirAyuda ideas={['¿Qué prenda me conviene destacar?', '¿Qué precio reviso primero?', '¿Cómo subo una prenda?']} />}
 
       {/* Filters + search */}
-      <div className="admin-filters" style={{ flexWrap: 'wrap', gap: 10 }}>
+      <div className="admin-filters">
         <input
           type="search"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Buscar por nombre…"
+          placeholder="Buscar por nombre"
           aria-label="Buscar productos"
-          style={{ flex: '1 1 220px', minWidth: 0 }}
         />
-        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
-          <option value="all">Todos los estados</option>
+        <select aria-label="Estado" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+          <option value="all">Estado</option>
           <option value="active">Activo</option>
           <option value="draft">Borrador</option>
           <option value="soldout">Agotado</option>
         </select>
 
-        <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
-          <option value="all">Todas las categorías</option>
+        <select aria-label="Categoría" value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)}>
+          <option value="all">Categoría</option>
           {categories.map(cat => (
             <option key={cat.id} value={cat.id}>{cat.name}</option>
           ))}
@@ -576,7 +575,6 @@ export default function ProductosPage() {
               value={bulkOp}
               onChange={(e) => setBulkOp(e.target.value as BulkOp)}
               aria-label="Tipo de ajuste"
-              style={{ padding: '0.45rem 0.6rem', border: '1px solid rgba(31,26,27,0.18)', borderRadius: 6, fontSize: '0.85rem', background: '#fff' }}
             >
               {BULK_OPS.map(([op, label]) => <option key={op} value={op}>{label}</option>)}
             </select>
@@ -589,14 +587,15 @@ export default function ProductosPage() {
               onKeyDown={(e) => { if (e.key === 'Enter') applyBulk() }}
               placeholder={bulkOp.startsWith('pct') ? 'Ej. 10' : 'Ej. 3450'}
               aria-label="Valor del ajuste"
-              style={{ width: 110, padding: '0.45rem 0.6rem', border: '1px solid rgba(31,26,27,0.18)', borderRadius: 6, fontSize: '0.85rem' }}
+              className="admin-campo"
+              style={{ width: 120 }}
             />
-            <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={applyBulk} disabled={selected.size === 0}>
+            <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm admin-junto-campo" onClick={applyBulk} disabled={selected.size === 0}>
               Aplicar a las marcadas
             </button>
             <button
               type="button"
-              className="admin-btn admin-btn-secondary admin-btn-sm"
+              className="admin-btn admin-btn-secondary admin-btn-sm admin-junto-campo"
               onClick={equalizeSizes}
               disabled={selected.size === 0}
               title="Borra el precio propio de cada talle: todos pasan a costar el precio base"

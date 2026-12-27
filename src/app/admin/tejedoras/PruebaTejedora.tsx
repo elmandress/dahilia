@@ -62,7 +62,6 @@ export function PruebaTejedora({ app, products, onSave }: {
     setSaving(false)
   }
 
-  const input: React.CSSProperties = { padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: '0.85rem', width: '100%' }
   const label: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.8rem', color: '#4A4143' }
 
   return (
@@ -74,18 +73,18 @@ export function PruebaTejedora({ app, products, onSave }: {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10, marginTop: 10 }}>
         <label style={label}>
           Modelo que tejió
-          <select value={productId} onChange={(e) => setProductId(e.target.value)} style={input}>
+          <select value={productId} onChange={(e) => setProductId(e.target.value)} className="admin-campo">
             <option value="">— Elegir —</option>
             {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </label>
         <label style={label}>
           Horas que le llevó
-          <input type="number" inputMode="decimal" min={0} value={hours} onChange={(e) => setHours(e.target.value)} placeholder="Ej. 9,5" style={input} />
+          <input type="number" inputMode="decimal" min={0} value={hours} onChange={(e) => setHours(e.target.value)} placeholder="Ej. 9,5" className="admin-campo" />
         </label>
         <label style={label}>
           Tarifa por hora ($)
-          <input type="number" inputMode="numeric" min={0} value={rate} onChange={(e) => setRate(e.target.value)} style={input} />
+          <input type="number" inputMode="numeric" min={0} value={rate} onChange={(e) => setRate(e.target.value)} className="admin-campo" />
         </label>
       </div>
 

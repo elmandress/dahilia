@@ -218,16 +218,16 @@ export default function AdminTejedorasPage() {
           )}
 
           {/* Tabs con contadores, mismo patrón que encargos */}
-          <div className="admin-filters" style={{ marginBottom: '1.25rem' }}>
+          <div className="admin-chips corre" role="group" aria-label="Filtrar por estado">
             {TABS.map((t) => (
               <button
                 key={t.key}
-                className={`admin-btn admin-btn-sm ${tab === t.key ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
+                type="button"
+                aria-pressed={tab === t.key}
                 onClick={() => setTab(t.key)}
               >
                 {t.label}
-                {t.key !== 'all' && count(t.key as Status) > 0 ? ` · ${count(t.key as Status)}` : ''}
-                {t.key === 'all' && apps.length > 0 ? ` · ${apps.length}` : ''}
+                <span>{t.key === 'all' ? apps.length : count(t.key as Status)}</span>
               </button>
             ))}
           </div>
@@ -289,7 +289,7 @@ export default function AdminTejedorasPage() {
                     value={a.status}
                     onChange={(e) => updateStatus(a.id, e.target.value as Status)}
                     aria-label={`Estado de ${a.name}`}
-                    style={{ padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: '0.85rem' }}
+                    style={{ flex: '1 1 120px', maxWidth: 200 }}
                   >
                     {(Object.keys(STATUS_LABEL) as Status[]).map((s) => (
                       <option key={s} value={s}>{STATUS_LABEL[s]}</option>
@@ -300,12 +300,12 @@ export default function AdminTejedorasPage() {
                       href={waLink(a.whatsapp)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="admin-btn admin-btn-secondary admin-btn-sm"
+                      className="admin-btn admin-btn-secondary admin-btn-sm admin-junto-campo"
                     >
                       WhatsApp
                     </a>
                   )}
-                  <button className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => remove(a.id)}>
+                  <button className="admin-btn admin-btn-danger admin-btn-sm admin-junto-campo" onClick={() => remove(a.id)}>
                     Eliminar
                   </button>
                 </div>
@@ -325,7 +325,7 @@ export default function AdminTejedorasPage() {
                       fontSize: '0.85rem', fontFamily: 'inherit', resize: 'vertical',
                     }}
                   />
-                  <button className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => saveNotes(a.id)}>
+                  <button className="admin-btn admin-btn-secondary admin-btn-sm admin-junto-campo" onClick={() => saveNotes(a.id)}>
                     Guardar
                   </button>
                 </div>

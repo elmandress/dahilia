@@ -52,10 +52,10 @@ export default function Destacar({ lanas, hoy, elegida, alGuardar }: { lanas: Ya
               </select>
             </label>
             <label>Tu frase, si querés
-              <input value={frase} maxLength={FRASE_MAX} onChange={(e) => setFrase(e.target.value)} placeholder="Ej.: la más suave que probé este verano" />
+              <input className="admin-campo" value={frase} maxLength={FRASE_MAX} onChange={(e) => setFrase(e.target.value)} placeholder="Ej.: la más suave que probé este verano" />
             </label>
             <label>Hasta qué día, si querés
-              <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+              <input className="admin-campo" type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
             </label>
           </div>
           <div className="destacar-botones">

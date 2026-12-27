@@ -271,7 +271,6 @@ export default function ColeccionesAdminPage() {
                           onChange={(e) => patch(c.id, stateFields(e.target.value as CollectionState))}
                           aria-label={`Estado de ${c.name}`}
                           title={STATE_HELP[stateOf(c)]}
-                          style={{ fontSize: '0.8rem', padding: '6px 8px' }}
                         >
                           {(Object.keys(STATE_LABEL) as CollectionState[]).map((s) => (
                             <option key={s} value={s}>{STATE_LABEL[s]}</option>

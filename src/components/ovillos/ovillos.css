@@ -12,38 +12,18 @@
 .ov-fila { height: 17px; background: var(--borde) 0 0 / 20px 17px repeat-x; }
 .ov-aguja { position: absolute; left: 0; top: 0; width: 27px; height: 30px; background: url("/pj/o/aguja.webp") 0 0 / 100% 100% no-repeat; }
 
-/* La entrada: una pastilla blanca abajo a la izquierda, con el ovillo entero y "Preguntame".
-   Está siempre a la vista. Al presentarse crece hasta la frase y vuelve a su tamaño en el
-   mismo lugar: nunca se va. La bola mide 43 px adentro de un dibujo de 64. */
-.lanita { position: fixed; left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 40; transition: bottom .25s, margin .25s; }
-.lanita-boton { position: relative; display: block; width: 184px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #fff; box-shadow: 0 10px 26px -10px rgba(31, 26, 27, .5), 0 0 0 1px rgba(143, 59, 83, .35); color: #7A2F45; font-family: var(--font-sans); text-align: left; cursor: pointer; transition: width .6s cubic-bezier(.3, .8, .3, 1), height .6s cubic-bezier(.3, .8, .3, 1), box-shadow .2s; -webkit-tap-highlight-color: transparent; }
-.lanita-bola { position: absolute; left: -6px; bottom: -4px; transform-origin: 20% 90%; transition: transform .6s cubic-bezier(.3, .8, .3, 1); }
-.lanita-corta, .lanita-dice { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; white-space: nowrap; transition: opacity .25s .3s; }
-.lanita-corta { left: 53px; gap: 7px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
-.lanita-corta svg { position: absolute; left: -4px; bottom: 3px; overflow: visible; }
-.lanita-corta i { padding: 0 6px; border-radius: 6px; background: #8F3B53; color: #fff; font: 600 13px/20px var(--font-sans); }
-.lanita-dice { left: 72px; color: #1F1A1B; font-size: 18px; font-weight: 500; opacity: 0; }
-.lanita[data-estado="saluda"] .lanita-boton { width: min(334px, calc(100vw - 24px)); height: 60px; border-radius: 30px; }
-.lanita[data-estado="saluda"] .lanita-bola { transform: scale(1.28); }
-.lanita[data-estado="saluda"] .lanita-corta { opacity: 0; transition-delay: 0s; }
-.lanita[data-estado="saluda"] .lanita-dice { opacity: 1; }
-.lanita[data-baja] .lanita-boton { width: 48px; transition-duration: .25s; }
-.lanita[data-baja] .lanita-corta { opacity: 0; transition: opacity .1s; }
-.lanita[data-estado="chica"] .lanita-dice { transition-delay: 0s; }
-.lanita-boton:focus-visible { outline: 3px solid #8F3B53; outline-offset: 3px; }
-@media (hover: hover) { .lanita-boton:hover { box-shadow: 0 10px 26px -8px rgba(31, 26, 27, .55), 0 0 0 2px #8F3B53; } }
-@media (min-width: 721px) { .lanita { left: 24px; bottom: 26px; } }
-@media (max-width: 480px) { body:has(.lanita[data-estado="saluda"]) .whatsapp-float { opacity: 0 !important; pointer-events: none; } }
-@media (max-width: 345px) { .lanita-dice { left: 62px; font-size: 16px; } }
-/* Con ella siempre abajo, lo demás que se fija de ese lado va arriba y nada se pisa. */
-.vip-callout { transition: bottom .25s; }
-body:has(.lanita) .vip-callout { bottom: 92px !important; }
-body:has(.lanita) .pregunta-freno { bottom: calc(env(safe-area-inset-bottom, 0px) + 82px) !important; }
+/* La entrada: solo el ovillo, en un redondel de 44 px (48 en compu), quieto en el rincón de
+   abajo a la izquierda. La bola mide 36 px adentro de un dibujo de 50 y va centrada. */
+.lanita { position: fixed; left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); z-index: 40; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 6px 16px -8px rgba(31, 26, 27, .5), 0 0 0 1px rgba(143, 59, 83, .28); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lanita .ov { position: absolute; left: calc(50% - 25px); top: calc(50% - 28px); }
+.lanita:focus-visible { outline: 3px solid #8F3B53; outline-offset: 3px; }
+@media (hover: hover) { .lanita:hover { box-shadow: 0 6px 16px -8px rgba(31, 26, 27, .5), 0 0 0 2px #8F3B53; } }
+@media (min-width: 721px) { .lanita { left: 16px; bottom: 16px; width: 48px; height: 48px; } }
+/* Lo demás que se fija de ese lado va arriba de ella y nada se pisa. */
+body:has(.lanita) .vip-callout { bottom: 76px !important; }
+body:has(.lanita) .pregunta-freno { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important; }
 @media (max-width: 720px) {
-  body:has(.lanita) .aviso-abajo { bottom: calc(env(safe-area-inset-bottom, 0px) + 82px) !important; }
-  body:has(.lanita) .vip-callout { bottom: 80px !important; }
-  body:has(.pdp-sticky-bar.is-visible) .lanita { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); }
-  body:has(.pdp-sticky-bar):has(.lanita) .vip-callout { bottom: 158px !important; }
-  html[data-asistente] .site-footer { padding-bottom: 84px !important; }
+  body:has(.lanita) .aviso-abajo, body:has(.lanita) .vip-callout { bottom: calc(env(safe-area-inset-bottom, 0px) + 66px) !important; }
+  body:has(.lanita, .asistente-chat) .site-footer { padding-bottom: 68px !important; }
 }
-@media (prefers-reduced-motion: reduce) { .ov { animation: none !important; } .lanita *, .lanita, .vip-callout { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ov { animation: none !important; } }

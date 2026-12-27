@@ -305,12 +305,11 @@ export default function AdminCuponesPage() {
 
               <div className="admin-field" style={{ margin: '0.75rem 0' }}>
                 <label>Tipo de descuento</label>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div className="admin-chips">
                   {(Object.keys(KIND_LABEL) as Coupon['kind'][]).map((k) => (
                     <button
                       key={k}
                       type="button"
-                      className={`admin-btn admin-btn-sm ${draft.kind === k ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
                       onClick={() => setDraft({ ...draft, kind: k })}
                       aria-pressed={draft.kind === k}
                     >
@@ -400,12 +399,11 @@ export default function AdminCuponesPage() {
 
               <div className="admin-field" style={{ margin: '0.75rem 0' }}>
                 <label>Aplica a</label>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <div className="admin-chips">
                   {([['all', 'Todo el catálogo'], ['categories', 'Categorías'], ['products', 'Productos']] as Array<[Scope, string]>).map(([s, lbl]) => (
                     <button
                       key={s}
                       type="button"
-                      className={`admin-btn admin-btn-sm ${draft.scope === s ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
                       onClick={() => setDraft({ ...draft, scope: s })}
                       aria-pressed={draft.scope === s}
                     >

@@ -509,8 +509,9 @@
   font-size: 1rem;
   font-family: inherit;
   color: #1F1A1B;
-  background: #fff;
+  background-color: #fff;
 }
+.est-calc-field select { padding-right: 36px; }
 .est-calc-field input:focus,
 .est-calc-field select:focus {
   outline: none;

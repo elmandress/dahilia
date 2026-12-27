@@ -371,13 +371,7 @@ export default function EncargosPage() {
       <div
         role="tablist"
         aria-label="Filtrar encargos por estado"
-        className="admin-status-tabs"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 8,
-          marginBottom: 20,
-        }}
+        className="admin-chips"
       >
         {STATUS_TABS.map((tab) => {
           const active = filterStatus === tab.key
@@ -388,34 +382,9 @@ export default function EncargosPage() {
               role="tab"
               aria-selected={active}
               onClick={() => setFilterStatus(tab.key)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '8px 14px',
-                borderRadius: 999,
-                fontFamily: 'var(--font-sans)',
-                fontSize: 12,
-                fontWeight: 500,
-                letterSpacing: '0.04em',
-                background: active ? '#1F1A1B' : '#fff',
-                color: active ? '#fff' : '#4A4143',
-                border: `1px solid ${active ? '#1F1A1B' : 'rgba(31,26,27,0.18)'}`,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap',
-              }}
             >
               {tab.label}
-              <span
-                style={{
-                  fontSize: 10,
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  background: active ? 'rgba(255,255,255,0.18)' : 'rgba(31,26,27,0.08)',
-                }}
-              >
-                {count}
-              </span>
+              <span>{count}</span>
             </button>
           )
         })}
@@ -606,10 +575,6 @@ export default function EncargosPage() {
                         <select
                           value={order.status}
                           onChange={(e) => updateStatus(order.id, e.target.value as CustomOrder['status'])}
-                          style={{
-                            padding: '6px 10px', fontSize: '0.85rem',
-                            borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)',
-                          }}
                         >
                           {STATUS_OPTIONS.map((s) => (
                             <option key={s.value} value={s.value}>{s.label}</option>

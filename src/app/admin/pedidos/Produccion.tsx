@@ -20,7 +20,6 @@ export interface ProductionFields {
 
 export interface WeaverOption { id: string; name: string }
 
-const inputStyle: React.CSSProperties = { fontSize: 12.5, padding: '6px 8px', borderRadius: 6, border: '1px solid rgba(31,26,27,0.18)', background: '#fff' }
 
 export function ProduccionControls({ order, weavers, onChange }: {
   order: ProductionFields
@@ -64,14 +63,13 @@ export function ProduccionControls({ order, weavers, onChange }: {
           <select
             value={order.stage ?? 'recibido'}
             onChange={(e) => save({ stage: e.target.value, stage_updated_at: new Date().toISOString() })}
-            style={inputStyle}
           >
             {ORDER_STAGES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>
         </label>
         <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           Tejedora
-          <select value={order.weaver_id ?? ''} onChange={(e) => save({ weaver_id: e.target.value || null })} style={inputStyle}>
+          <select value={order.weaver_id ?? ''} onChange={(e) => save({ weaver_id: e.target.value || null })}>
             <option value="">Anush</option>
             {weavers.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
           </select>
@@ -84,7 +82,7 @@ export function ProduccionControls({ order, weavers, onChange }: {
                 type="number" inputMode="numeric" min={0} value={pay}
                 onChange={(e) => setPay(e.target.value)}
                 onBlur={() => { const n = parseInt(pay); save({ weaver_pay_uyu: Number.isFinite(n) && n >= 0 ? n : null }) }}
-                style={{ ...inputStyle, width: 90 }}
+                className="admin-campo" style={{ width: 110 }}
               />
             </label>
             <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
@@ -94,7 +92,7 @@ export function ProduccionControls({ order, weavers, onChange }: {
           </>
         )}
         {order.tracking_code && (
-          <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={copyTracking}>
+          <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm admin-junto-campo" onClick={copyTracking}>
             Copiar mensaje de seguimiento
           </button>
         )}

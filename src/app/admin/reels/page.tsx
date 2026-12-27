@@ -15,7 +15,6 @@ import { Portada } from './Portada'
 
 type ProductOption = { slug: string; name: string; status: string }
 
-const inputStyle: React.CSSProperties = { padding: '10px 12px', minHeight: 44, borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 16, background: '#fff' }
 const labelStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, color: '#4A4143' }
 const POR_WHATSAPP = 'Mandátelo a vos misma por WhatsApp, guardalo desde ahí y subí ese: queda liviano y lo abren todos los celulares.'
 
@@ -179,14 +178,14 @@ export default function ReelsPage() {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: 14 }}>
                   <label style={labelStyle}>
                     Prenda que aparece
-                    <select value={product} onChange={(e) => setProduct(e.target.value)} style={inputStyle}>
+                    <select value={product} onChange={(e) => setProduct(e.target.value)} className="admin-campo">
                       <option value="">Elegir</option>
                       {products.filter((p) => p.status === 'active').map((p) => <option key={p.slug} value={p.slug}>{p.name}</option>)}
                     </select>
                   </label>
                   <label style={labelStyle}>
                     Frase (opcional)
-                    <input type="text" maxLength={90} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Ej: Así cae puesto" style={inputStyle} />
+                    <input type="text" maxLength={90} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="Ej: Así cae puesto" className="admin-campo" />
                   </label>
                 </div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 14px', fontSize: 15, color: '#4A4143' }}>
