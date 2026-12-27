@@ -4,7 +4,10 @@ import { Cita } from '@/components/Cita'
 import type { Opinion } from '@/lib/testimonios'
 import { useMiTalle } from '@/lib/mi-talle'
 import { AyudaLana } from '@/components/AyudaLana'
+import { PreguntaIA } from '@/components/PreguntaIA'
+import { NOMBRE } from '@/lib/asistente/nombre.mjs'
 import { Hebra } from '@/components/Hebra'
+import { Riel } from '@/components/Riel'
 import { HEBRAS } from '@/lib/hebras'
 import { MuestraTejida, DIBUJOS, FOTO_TEJIDO, dibujoPara, type Dibujo } from '@/components/MuestraTejida'
 import { tonoDe } from '@/lib/colores'
@@ -14,13 +17,14 @@ import Link from 'next/link'
 import Image from '@/components/ui/Foto'
 import { dahila, Icon } from '@/components/ui/Primitives'
 import { BLUR_DATA_URL, formatPrice } from '@/lib/types'
-import { FIBERS, FIBER_INFO, esFavorita, grosorDe, ordenarLanas, temporadaDe, usoDePrenda, yarnExtraCost, type Fiber, type Yarn } from '@/lib/lanas'
+import { FIBERS, FIBER_INFO, cartelDe, ordenarLanas, paraEmpezar, paraQue, usoDePrenda, yarnExtraCost, type Fiber, type Yarn } from '@/lib/lanas'
 import { primeroLaDestacada } from '@/lib/lana-destacada'
 import { prepareImageForUpload } from '@/lib/media'
 import { waLink } from '@/lib/whatsapp'
 import { track, etiquetar } from '@/lib/analytics'
 import { getAttribution } from '@/lib/attribution'
 import { safeAction } from '@/lib/safe-action'
+import { whatsappOMail } from '@/lib/contacto'
 import { SITE_URL } from '@/lib/env'
 import { submitEncargo } from './actions'
 
@@ -56,9 +60,6 @@ export interface PrendaArmador {
 }
 
 export interface EncargoEnviado { code: string | null; name: string; email: string; fotosFallidas: number }
-
-/** Abre el chat de la tienda con esta pregunta. El botón solo se ve si el asistente está prendido (globals.css, .ac-invita). */
-const preguntar = (que: string) => window.dispatchEvent(new CustomEvent('dahila:preguntar', { detail: que }))
 
 const TALLES = ['XS', 'S', 'M', 'L', 'XL']
 const MAX_COLORES = 3
@@ -126,7 +127,7 @@ function tipoDe(texto: string): string {
   return 'Otro'
 }
 
-export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, soloWhatsApp = false, onEnviado, opinion = null }: {
+export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, arranque, soloWhatsApp = false, onEnviado, opinion = null }: {
   /** Una clienta que encargó, al lado del botón de mandar. */
   opinion?: Opinion | null
   whatsappUrl: string
@@ -134,6 +135,8 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
   yarns: Yarn[]
   /** La que Anush promociona estos días, con su frase. */
   destacada?: { id: string; frase: string } | null
+  /** Las lanas para arrancar que eligió Anush en Vidriera. */
+  arranque?: string[]
   /** La base no responde: solo la salida por WhatsApp, que no depende de ella. */
   soloWhatsApp?: boolean
   onEnviado: (r: EncargoEnviado) => void
@@ -166,13 +169,17 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
   const [notasSel, setNotas] = useState<string | null>(null)
   const notas = notasSel ?? (params.get('detalles') ?? '').slice(0, 300)
   // La muestra de colores y la ayuda con la lana (24/12/2026).
-  const [dibujoSel, setDibujo] = useState<Dibujo | null>(null)
+  // Más de un tejido a la vez (SIAR, 27/12/2026): "calado, y con cuadritos".
+  const [dibujosSel, setDibujos] = useState<Dibujo[] | null>(null)
+  const dibujosUrl = params.getAll('tejido').filter((d): d is Dibujo => DIBUJOS.some(([k]) => k === d))
+  const dibujos = dibujosSel ?? dibujosUrl
+  const alternarDibujo = (d: Dibujo) => setDibujos(dibujos.includes(d) ? dibujos.filter((x) => x !== d) : [...dibujos, d])
   const [verTejido, setVerTejido] = useState(false)
   const [verLana, setVerLana] = useState<'ayuda' | 'todas' | 'nada' | null>(null)
   useEffect(() => {
     const llenar = (e: Event) => {
       setArmado((e as CustomEvent<string>).detail)
-      setPrenda(null); setIdea(null); setLana(null); setFibra(null); setColores(null); setTalle(null); setMedidas(null); setNotas(null)
+      setPrenda(null); setIdea(null); setLana(null); setFibra(null); setColores(null); setTalle(null); setMedidas(null); setNotas(null); setDibujos(null)
       document.getElementById('armar')?.scrollIntoView({ behavior: 'smooth' })
     }
     const unaLana = (e: Event) => { setLana((e as CustomEvent<string>).detail); setColores([]); setFibra(null); document.getElementById('armar')?.scrollIntoView({ behavior: 'smooth' }) }
@@ -181,10 +188,9 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
   }, [])
   const [fotos, setFotos] = useState<{ file: File; url: string }[]>([])
   const [fotoError, setFotoError] = useState<string | null>(null)
-  const [canal, setCanal] = useState<'whatsapp' | 'web'>('whatsapp')
   const [name, setName] = useState('')
-  const [whatsapp, setWhatsapp] = useState('')
-  const [email, setEmail] = useState('')
+  // Un solo casillero: WhatsApp o mail, el que use.
+  const [contacto, setContacto] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [enviando, startTransition] = useTransition()
 
@@ -213,8 +219,11 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
   // lana para esta prenda queda primero y elegido.
   const uso = usoDePrenda(prenda ? `${prenda.grupo} ${prenda.name}` : idea)
   const lanasPrenda = primeroLaDestacada(ordenarLanas(prenda && prenda.lanas.length > 0 ? yarns.filter((y) => prenda.lanas.includes(y.id)) : yarns, uso), destacada?.id, uso)
-  // Solo si le va a lo que está armando: si no, no se la nombra.
-  const recomendada = destacada && lanasPrenda[0]?.id === destacada.id ? lanasPrenda[0] : null
+  // Pocas y explicadas: las que Anush más usa. Si estos días destaca una y le va a
+  // lo que está armando, esa va primera y con su frase.
+  const suya = destacada && lanasPrenda[0]?.id === destacada.id ? destacada : null
+  const principales = paraEmpezar(lanasPrenda, uso, suya?.id, arranque).map((x) => (suya?.frase && x.yarn.id === suya.id ? { ...x, dice: suya.frase } : x))
+  const abierta = verLana ?? (lanaUrl ? 'todas' : null)
   const fibras = [...new Set(lanasPrenda.map((y) => y.fiber))].filter((f) => FIBERS.includes(f))
   const fibraSugerida: Fiber | null = base && fibras.includes(base.fiber) ? base.fiber : lanasPrenda[0]?.fiber ?? null
   const fibra: Fiber | null = fibraSel && fibras.includes(fibraSel) ? fibraSel : yarn && fibras.includes(yarn.fiber) ? yarn.fiber : fibraSugerida ?? fibras[0] ?? null
@@ -253,8 +262,8 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
     ? yarn.colors.map((c) => ({ nombre: c.name, hex: c.hex ?? null, foto: c.image_url ?? null }))
     : HEBRAS
   const tonos = colores.map((c) => paraElegir.find((x) => x.nombre === c)?.hex ?? tonoDe(c) ?? '#D8CBB8')
-  const dibujo: Dibujo = dibujoSel ?? dibujoPara(prenda?.name ?? '', colores.length)
-  const tejidoDado = !verTejido && !dibujoSel && (Boolean(prenda) || camino === 'foto')
+  const dibujo: Dibujo = dibujos.at(-1) ?? dibujoPara(prenda?.name ?? '', colores.length)
+  const tejidoDado = !verTejido && dibujos.length === 0 && (Boolean(prenda) || camino === 'foto')
 
   const sumarFotos = async (lista: FileList | File[] | null) => {
     if (!lista) return
@@ -294,7 +303,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
   const enviado = useRef(false)
   const pasoActual = [
     prendaSlug && 'prenda', fotos.length > 0 && 'foto', yarnId && 'lana', colores.length > 0 && 'color',
-    (talle || medidas.trim()) && 'talle', canal === 'web' && 'datos',
+    (talle || medidas.trim()) && 'talle', contacto.trim() && 'datos',
   ].filter(Boolean) as string[]
   useEffect(() => {
     for (const p of pasoActual) {
@@ -314,6 +323,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
     return () => window.removeEventListener('pagehide', alIrse)
   }, [prenda?.slug])
 
+  const nombresTejido = DIBUJOS.filter(([d]) => dibujos.includes(d)).map(([, n], i) => (i ? n.toLowerCase() : n)).join(', ').replace(/, ([^,]*)$/, ' y $1')
   const resumen = (): string[] => {
     const l: string[] = []
     if (prenda) l.push(`• Prenda: ${prenda.name} (${SITE_URL}/tienda/${prenda.slug})`)
@@ -326,7 +336,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
       return code ? `${c} (${code})` : c
     }), otroColor === 'Que me aconseje Anush' ? 'aconsejame vos' : otroColor.trim()].filter(Boolean)
     if (cols.length) l.push(`• Colores: ${cols.join(', ')}`)
-    if (dibujoSel) l.push(`• Tejido: ${DIBUJOS.find(([d]) => d === dibujoSel)![1].toLowerCase()}`)
+    if (dibujos.length) l.push(`• Tejido: ${nombresTejido.toLowerCase()}`)
     if (talle === 'medida') l.push(`• A medida${medidas.trim() ? `: ${medidas.trim()}` : ' (te paso mis medidas)'}`)
     else if (talle) l.push(`• Talle: ${talle}${medidas.trim() ? ` (${medidas.trim()})` : ''}`)
     if (notas.trim()) l.push(`• Detalles: ${notas.trim()}`)
@@ -344,6 +354,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
     if (prenda) q.set('desde', prenda.slug); else if (idea.trim()) q.set('idea', idea.trim())
     if (yarnId) q.set('lana', yarnId)
     colores.forEach((c) => q.append('color', c))
+    dibujos.forEach((d) => q.append('tejido', d))
     if (talle) q.set('talle', talle)
     if (medidas.trim()) q.set('medidas', medidas.trim())
     if (notas.trim()) q.set('detalles', notas.trim())
@@ -356,8 +367,8 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
     setError(null)
     if (!listo) { setError(!tieneQue ? 'Sumá una foto, elegí una prenda o contame tu idea.' : 'Elegí tu talle o poné tus medidas.'); return }
     if (name.trim().length < 2) { setError('Contame cómo te llamás.'); return }
-    if (!whatsapp.trim() && !email.trim()) { setError('Dejá tu WhatsApp o tu mail para poder responderte.'); return }
-    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setError('El mail no parece válido.'); return }
+    const { whatsapp, email } = whatsappOMail(contacto)
+    if (!whatsapp && !email) { setError(contacto.includes('@') ? 'El mail no parece válido.' : 'Dejá tu WhatsApp o tu mail para poder responderte.'); return }
     const fd = new FormData()
     fd.set('name', name)
     fd.set('email', email)
@@ -377,7 +388,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
       if (!res.ok) { setError(res.error || 'No se pudo enviar el encargo.'); return }
       enviado.current = true
       track('encargo_sent', eventoProps(), { name: 'generate_lead', params: { lead_source: 'encargo', value: total ?? undefined, currency: total != null ? 'UYU' : undefined } })
-      onEnviado({ code: res.code ?? null, name: name.trim(), email: email.trim(), fotosFallidas: res.fotosFallidas ?? 0 })
+      onEnviado({ code: res.code ?? null, name: name.trim(), email, fotosFallidas: res.fotosFallidas ?? 0 })
     })
   }
 
@@ -400,7 +411,6 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
       {/* Qué: tres caminos a la vista (24/12/2026). */}
       <div>
         <Titulo n={numero()} hecho={tieneQue}>¿Qué querés que te teja?</Titulo>
-        <button type="button" className="ac-invita" onClick={() => preguntar('Quiero encargar algo a medida, ¿me ayudás a armarlo?')}>Prefiero armarlo charlando con la IA</button>
         <div role="radiogroup" aria-label="¿Qué querés que te teja?" className="armar-caminos">
           {([
             ['tienda', 'shopping-bag', 'Algo de la tienda'],
@@ -414,6 +424,8 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
           ))}
         </div>
 
+        {!camino && <PreguntaIA titulo="¿Lo armamos charlando?" sirve={`Contale tu idea a ${NOMBRE}, la IA de Dahila, y te completa el encargo.`} ejemplos={['Tengo una idea', 'No sé qué lana elegir']} desde="encargo" />}
+
         {camino === 'tienda' && (
           <div style={{ marginTop: 18 }}>
             <div className="armar-grupos" role="group" aria-label="Tipo de prenda">
@@ -421,7 +433,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
                 <button key={g} type="button" aria-pressed={g === grupoVisible} onClick={() => setGrupo(g)} style={{ ...chip(g === grupoVisible), flexShrink: 0 }}>{g}</button>
               ))}
             </div>
-            <div ref={rielPrendas} role="radiogroup" aria-label="Prenda" className="armar-prendas">
+            <Riel rielRef={rielPrendas} role="radiogroup" aria-label="Prenda" className="armar-prendas">
               {(grupos.find(([g]) => g === grupoVisible)?.[1] ?? []).map((p) => (
                 <button key={p.slug} type="button" role="radio" aria-checked={p.slug === prendaSlug} onClick={() => setPrenda(p.slug)}>
                   <span className="armar-prenda-foto">
@@ -432,7 +444,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
                   {p.precio != null && <span className="armar-prenda-precio">{p.desde ? 'Desde ' : ''}{formatPrice(p.precio)}</span>}
                 </button>
               ))}
-            </div>
+            </Riel>
             {prenda && hoy && prenda.semanasMax ? (
               <p className="armar-fecha"><strong>{prenda.name}.</strong> Si la encargás hoy, sale aprox. {prenda.semanasMin && prenda.semanasMin !== prenda.semanasMax ? rangoEn(prenda.semanasMin, prenda.semanasMax) : `el ${fechaEn(prenda.semanasMax)}`}.</p>
             ) : null}
@@ -470,59 +482,46 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
         <div>
           <Titulo n={numero()} hecho={Boolean(yarn)}>La lana <span style={nota}>si querés elegirla</span></Titulo>
           {yarn && <p className="armar-dice">Elegiste <strong>{yarn.name}</strong>. <button type="button" onClick={() => { setLana(''); setColores([]) }}>Sacarla</button></p>}
+          {/* Pocas, con para qué sirve cada una (27/12/2026): las 224 de entrada no le
+              decían nada a quien no teje. */}
+          {!yarn && <p className="armar-dice lanas-pocas-dice">{prenda || idea.trim() ? <>Para {prenda ? <strong>{prenda.name}</strong> : 'lo tuyo'} te recomiendo la primera.</> : 'Si no sabés de lanas, arrancá por una de estas.'}</p>}
+          <Riel role="radiogroup" aria-label="Lanas para empezar" className="armar-lanas lanas-pocas">
+            {principales.map(({ yarn: y, dice }, i) => <TarjetaLana key={y.id} y={y} on={y.id === yarnId} suma={extra(y)} dice={dice} cartel={i === 0 && (prenda || idea.trim() || suya) ? 'Te la recomiendo' : cartelDe(y)} onClick={() => elegirLana(y.id)} />)}
+          </Riel>
           <div className="armar-puertas">
-            <button type="button" aria-expanded={(verLana ?? (lanaUrl ? 'todas' : null)) === 'todas'} onClick={() => setVerLana((x) => ((x ?? (lanaUrl ? 'todas' : null)) === 'todas' ? 'nada' : 'todas'))}>
-              <strong>La elijo yo</strong>
-              <span>Ves las {lanasPrenda.length} con foto, grosor y precio.</span>
-            </button>
-            <button type="button" aria-expanded={verLana === 'ayuda'} onClick={() => setVerLana((x) => (x === 'ayuda' ? 'nada' : 'ayuda'))}>
+            <button type="button" aria-expanded={abierta === 'ayuda'} onClick={() => setVerLana(abierta === 'ayuda' ? 'nada' : 'ayuda')}>
               <strong>Ayudame a elegir</strong>
-              <span>Me decís cómo la querés y te muestro tres.</span>
+              <span>Que abrigue, que no pique, que sea fresca.</span>
+            </button>
+            <button type="button" aria-expanded={abierta === 'todas'} onClick={() => setVerLana(abierta === 'todas' ? 'nada' : 'todas')}>
+              <strong>Ver todas</strong>
+              <span>Las {lanasPrenda.length}, por tipo y con foto.</span>
             </button>
           </div>
-          {!yarn && recomendada && (
-            <div className="lana-destacada">
-              {recomendada.image_url && <span className="lana-destacada-foto"><Image src={recomendada.image_url} alt="" fill sizes="56px" quality={82} unoptimized={recomendada.image_url.startsWith('/lanas/')} style={{ objectFit: 'cover' }} /></span>}
-              <div>
-                <p>Estos días recomiendo <strong>{recomendada.name}</strong>.{destacada!.frase && <span>{destacada!.frase}</span>}</p>
-                <button type="button" onClick={() => { elegirLana(recomendada.id); setFibra(null); setVerLana('todas') }}>Elegir esta lana</button>
-              </div>
-            </div>
-          )}
-          {!yarn && <p className="armar-dice armar-puertas-pie">¿No tenés idea? Seguí de largo y la elegimos juntas por WhatsApp.</p>}
-          {verLana === 'ayuda' && <AyudaLana prenda={prenda ? `${prenda.grupo} ${prenda.name}` : idea} yarns={lanasPrenda} elegida={yarnId} onElegir={elegirLana} tejido={dibujoSel} onTejido={setDibujo} />}
-          {(verLana ?? (lanaUrl ? 'todas' : null)) === 'todas' && (
+          {abierta === 'ayuda' && <AyudaLana prenda={prenda ? `${prenda.grupo} ${prenda.name}` : idea} yarns={lanasPrenda} elegida={yarnId} onElegir={elegirLana} tejidos={dibujos} onTejido={alternarDibujo} />}
+          {abierta === 'todas' && (
             <div className="armar-todas">
               {fibras.length > 1 && (
-                <div ref={rielTipos} role="tablist" aria-label="Tipo de lana" className="armar-grupos">
+                <Riel rielRef={rielTipos} role="tablist" aria-label="Tipo de lana" className="lana-tipos">
                   {fibras.map((f) => (
-                    <button key={f} type="button" role="tab" aria-selected={f === fibra} onClick={() => setFibra(f)} style={{ ...chip(f === fibra), flexShrink: 0 }}>{FIBER_INFO[f].label}</button>
+                    <button key={f} type="button" role="tab" aria-selected={f === fibra} onClick={() => setFibra(f)}><strong>{FIBER_INFO[f].label}</strong><span>{FIBER_INFO[f].breve}</span></button>
                   ))}
-                </div>
+                </Riel>
               )}
-              {fibra && <p className="armar-dice" style={{ marginBottom: 12 }}>{FIBER_INFO[fibra].corto}</p>}
-              <div ref={rielLanas} role="radiogroup" aria-label="Lana" className="armar-lanas">
-                {lanasVisibles.map((y) => {
-                  const on = y.id === yarnId, e = extra(y), g = grosorDe(y.specs), t = temporadaDe(y.specs)
-                  return (
-                    <button key={y.id} type="button" role="radio" aria-checked={on} onClick={() => elegirLana(y.id)}>
-                      <span className="armar-lana-foto">
-                        {y.image_url && <Image src={y.image_url} alt="" fill sizes="164px" quality={82} unoptimized={y.image_url.startsWith('/lanas/')} placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover' }} />}
-                        {y.id === recomendada?.id ? <em>La que recomiendo</em> : esFavorita(y) && <em>La que más uso</em>}
-                        {on && <i aria-hidden="true">✓</i>}
-                      </span>
-                      <strong>{y.name}</strong>
-                      {/* Grosor y temporada en palabras: "aguja 6 - 7 mm" no le dice nada a quien no teje. */}
-                      <span>{[g && `Grosor ${g.label.toLowerCase()}`, g ? t?.toLowerCase() : t].filter(Boolean).join(', ') || y.specs}</span>
-                      <span>{y.colors.length + (y.otrosColores?.length ?? 0)} colores</span>
-                      {e != null && <span className={e === 0 ? undefined : 'armar-lana-suma'}>{e === 0 ? 'Sin costo extra' : `Suma aprox. ${formatPrice(e)}`}</span>}
-                    </button>
-                  )
-                })}
-              </div>
-              <p className="armar-dice" style={{ marginTop: 10 }}><Link href="/lanas">Ver el catálogo de lanas completo</Link></p>
+              {fibra && (
+                <dl className="lana-datos">
+                  <div><dt>Abriga</dt><dd>{FIBER_INFO[fibra].abriga}</dd></div>
+                  <div><dt>¿Pica?</dt><dd>{FIBER_INFO[fibra].pica}</dd></div>
+                  <div><dt>Sirve para</dt><dd>{FIBER_INFO[fibra].ideal}</dd></div>
+                </dl>
+              )}
+              <Riel rielRef={rielLanas} role="radiogroup" aria-label="Lana" className="armar-lanas">
+                {lanasVisibles.map((y) => <TarjetaLana key={y.id} y={y} on={y.id === yarnId} suma={extra(y)} dice={paraQue(y)} cartel={cartelDe(y)} onClick={() => elegirLana(y.id)} />)}
+              </Riel>
+              <p className="armar-dice" style={{ marginTop: 10 }}><Link href="/lanas">Buscar por nombre o color en el catálogo</Link></p>
             </div>
           )}
+          {!yarn && <p className="armar-dice armar-puertas-pie">Si no la elegís, seguí de largo: la vemos juntas por WhatsApp.</p>}
         </div>
       )}
 
@@ -559,9 +558,9 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
             <p className="armar-dice">El tejido es el mismo de {prenda ? <strong>{prenda.name}</strong> : 'tu foto'}. <button type="button" onClick={() => setVerTejido(true)}>Quiero otro</button></p>
           ) : (
             <>
-              <h4 id="armar-tejido-t">¿Cómo te gusta el tejido? <span style={nota}>opcional</span></h4>
-              <div className="tejidos" role="radiogroup" aria-labelledby="armar-tejido-t">
-                {DIBUJOS.map(([d, t, q]) => <button key={d} type="button" role="radio" aria-checked={d === dibujoSel} onClick={() => setDibujo(d === dibujoSel ? null : d)}><span className="tejido-foto"><Image src={FOTO_TEJIDO[d]} alt="" fill sizes="(max-width: 720px) 40vw, 160px" unoptimized style={{ objectFit: 'cover' }} /></span><strong>{t}</strong><span>{q}</span></button>)}
+              <h4 id="armar-tejido-t">¿Cómo te gusta el tejido? <span style={nota}>podés marcar más de uno</span></h4>
+              <div className="tejidos" role="group" aria-labelledby="armar-tejido-t">
+                {DIBUJOS.map(([d, t, q]) => <button key={d} type="button" aria-pressed={dibujos.includes(d)} onClick={() => alternarDibujo(d)}><span className="tejido-foto"><Image src={FOTO_TEJIDO[d]} alt="" fill sizes="(max-width: 720px) 40vw, 160px" unoptimized style={{ objectFit: 'cover' }} />{dibujos.includes(d) && <i aria-hidden="true"><Icon name="check" size={15} color="#fff" /></i>}</span><strong>{t}</strong><span>{q}</span></button>)}
               </div>
             </>
           )}
@@ -595,44 +594,15 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
             ['Qué', prenda?.name ?? (idea.trim() || (fotos.length ? 'Como en tu foto' : null)), 'Falta elegirlo'],
             ['Lana', yarn?.name ?? null, 'La vemos juntas'],
             ['Colores', [...colores, otroColor === 'Que me aconseje Anush' ? 'Te aconsejo yo' : otroColor.trim()].filter(Boolean).join(', ') || null, 'Los vemos juntas'],
+            ...(dibujos.length ? [['Tejido', nombresTejido, '']] as const : []),
             ['Talle', talle === 'medida' ? 'Con tus medidas' : talle || medidas.trim() || null, 'Falta elegirlo'],
             ['Precio', total != null ? <>Aprox. {prenda!.desde ? 'desde ' : ''}{formatPrice(total)}{lanaAConfirmar ? ', más lo que sume la lana' : ''}</> : null, 'Te lo paso por WhatsApp'],
           ] as const).map(([k, v, si]) => <div key={k}><dt>{k}</dt><dd data-falta={v ? undefined : ''}>{v ?? si}</dd></div>)}
         </dl>
         {total != null && <p className="armar-dice">{extraElegida ? `La lana suma ${formatPrice(extraElegida)}. ` : ''}El precio final te lo confirmo antes de empezar.</p>}
 
-        {!soloWhatsApp && (
-          <div role="radiogroup" aria-label="Cómo seguimos" style={{ display: 'flex', gap: 10 }}>
-            {([
-              ['whatsapp', 'Por WhatsApp', 'Se abre el chat con todo escrito.'],
-              ['web', 'Dejar mis datos', 'Te escribo yo con el precio y el plazo.'],
-            ] as const).map(([v, t, d]) => (
-              <button key={v} type="button" role="radio" aria-checked={canal === v} onClick={() => setCanal(v)} style={{
-                flex: '1 1 0', minWidth: 0, textAlign: 'left', cursor: 'pointer', borderRadius: 12, padding: '12px 14px', background: '#fff',
-                border: `${canal === v ? 2 : 1}px solid ${canal === v ? dahila.ink900 : dahila.borderStrong}`,
-              }}>
-                <span style={{ display: 'block', marginBottom: 3, fontFamily: dahila.fontSans, fontSize: 16, fontWeight: 500, color: dahila.ink900 }}>{t}</span>
-                <span style={{ display: 'block', fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 400, lineHeight: 1.4, color: dahila.ink700 }}>{d}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {canal === 'web' && !soloWhatsApp && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: 10 }}>
-            <input aria-label="Tu nombre" placeholder="Tu nombre" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} style={input} maxLength={80} />
-            <input aria-label="Tu WhatsApp" placeholder="Tu WhatsApp" type="tel" inputMode="tel" autoComplete="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} style={input} maxLength={40} />
-            <input aria-label="Tu mail (opcional)" placeholder="Tu mail (opcional)" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} style={input} maxLength={120} />
-          </div>
-        )}
-
-        {canal === 'whatsapp' && fotos.length > 0 && !soloWhatsApp && (
-          <p style={{ ...nota, margin: 0 }}>Las fotos no viajan solas por WhatsApp: adjuntalas en el chat, o elegí «Dejar mis datos» y se mandan desde acá.</p>
-        )}
-
         {error && <p role="alert" style={{ fontFamily: dahila.fontSans, fontSize: 13, color: '#7a1e2f', background: 'rgba(182,49,74,0.06)', border: '1px solid rgba(182,49,74,0.24)', borderRadius: 8, padding: '10px 12px', margin: 0 }}>{error}</p>}
 
-        {canal === 'whatsapp' || soloWhatsApp ? (
           <a
             // Siempre con href: sin él el <a> no recibe foco con teclado ni es
             // "link" para lectores de pantalla, y el aviso de qué falta no se oye.
@@ -649,21 +619,25 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
             }}
             style={{
               display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 9, minHeight: 52, borderRadius: 10,
-              padding: '0 22px', textDecoration: 'none', fontFamily: dahila.fontSans, fontSize: 17, fontWeight: 500,
+              padding: '0 12px', whiteSpace: 'nowrap', textDecoration: 'none', fontFamily: dahila.fontSans, fontSize: 17, fontWeight: 500,
               color: '#fff', cursor: 'pointer',
               background: listo ? dahila.whatsapp : dahila.ink500,
             }}
           >
             <Icon name="whatsapp-logo" weight="fill" size={18} color="#fff" /> Mandarlo por WhatsApp
           </a>
-        ) : (
-          <button type="button" onClick={enviarWeb} disabled={enviando} style={{
-            minHeight: 52, borderRadius: 10, border: 0, cursor: enviando ? 'wait' : 'pointer', background: dahila.ink900, color: '#fff',
-            fontFamily: dahila.fontSans, fontSize: 17, fontWeight: 500,
-          }}>{enviando ? (fotos.length ? 'Enviando las fotos…' : 'Enviando…') : 'Enviar mi encargo'}</button>
-        )}
         {!listo && !error && (
           <p style={{ ...nota, margin: 0 }}>Falta {!tieneQue ? 'sumar una foto, elegir una prenda o contar tu idea' : 'elegir tu talle o poner tus medidas'}.</p>
+        )}
+        {/* Sin elegir antes "cómo seguimos" (27/12/2026): el botón de arriba y, si
+            prefiere, dos casilleros y listo. */}
+        {!soloWhatsApp && (
+          <form className="armar-datos" onSubmit={(e) => { e.preventDefault(); enviarWeb() }} noValidate>
+            <p><strong>¿Preferís que te escriba yo?</strong> Dejame dónde y te mando el precio y el plazo{fotos.length ? '. Tus fotos van con el pedido' : ''}.</p>
+            <input aria-label="Tu nombre" placeholder="Tu nombre" name="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} style={input} maxLength={80} />
+            <input aria-label="Tu WhatsApp o tu mail" placeholder="Tu WhatsApp o tu mail" autoComplete="tel" value={contacto} onChange={(e) => setContacto(e.target.value)} style={input} maxLength={120} />
+            <button type="submit" disabled={enviando}>{enviando ? (fotos.length ? 'Enviando las fotos…' : 'Enviando…') : 'Enviar'}</button>
+          </form>
         )}
         {opinion && <Cita t={opinion} />}
         {pasoActual.length > 0 && (
@@ -674,5 +648,21 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, s
         )}
       </div>
     </section>
+  )
+}
+
+/** Una lana para elegir, con para qué sirve en una línea. */
+function TarjetaLana({ y, on, suma, dice, cartel, onClick }: { y: Yarn; on: boolean; suma: number | null; dice: string; cartel: string | null; onClick: () => void }) {
+  return (
+    <button type="button" role="radio" aria-checked={on} onClick={onClick}>
+      <span className="armar-lana-foto">
+        {y.image_url && <Image src={y.image_url} alt="" fill sizes="220px" quality={82} unoptimized={y.image_url.startsWith('/lanas/')} placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover' }} />}
+        {cartel && <em>{cartel}</em>}
+        {on && <i aria-hidden="true">✓</i>}
+      </span>
+      <strong>{y.name}</strong>
+      <span>{dice}</span>
+      <small>{y.colors.length + (y.otrosColores?.length ?? 0)} colores{suma != null && (suma === 0 ? ', sin costo extra' : `, suma aprox. ${formatPrice(suma)}`)}</small>
+    </button>
   )
 }

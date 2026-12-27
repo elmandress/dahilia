@@ -201,8 +201,6 @@ export function Footer({
             <FooterCol
               title="Info"
               items={[
-                // "Envíos y cambios" quedó de antes de la limpieza legal del
-                // 04/09: /info ya no habla de cambios (y el sitio no los ofrece).
                 { label: 'Envíos y pagos',    href: '/info' },
                 { label: 'Notas',             href: '/blog' },
                 { label: 'Sobre nosotros',    href: '/atelier' },
@@ -231,10 +229,13 @@ export function Footer({
         <div style={{
           marginTop: 40, paddingTop: 22,
           borderTop: `1px solid ${dahila.border}`,
-          display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12,
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12,
           fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 400, color: dahila.ink700,
           letterSpacing: '0.06em',
         }}>
+          {/* Estas palabras exactas y a la vista en todas las páginas (27/12/2026):
+              es como la nombra la ley y como la busca quien la necesita. */}
+          <Link href="/arrepentimiento" className="footer-arrepentimiento">Botón de arrepentimiento</Link>
           <span>© {new Date().getFullYear()} Dahila Crochet — hecho a mano en Uruguay</span>
           <span>Montevideo · Uruguay</span>
         </div>

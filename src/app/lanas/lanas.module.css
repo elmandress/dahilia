@@ -203,6 +203,7 @@ details[open] > .desplegable .siCerrado { display: none; }
    la página (pie) gana aire para que la barra no lo cubra. */
 :global(body):has(.barraEleccion) { padding-bottom: 96px; }
 :global(body):has(.barraEleccion) :global(.whatsapp-float) { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px) !important; }
+:global(body):has(.barraEleccion) :global(.lanita) { bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); }
 :global(body):has(.barraEleccion) :global(.back-to-top) { bottom: calc(env(safe-area-inset-bottom, 0px) + 160px) !important; }
 
 /* Tarjetas (13/12): clases en vez de estilos inline. Son ~2.000 colores y

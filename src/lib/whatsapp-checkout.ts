@@ -105,6 +105,9 @@ export function buildWhatsAppMessage(
     lines.push('')
     lines.push(`Código de pedido: ${trackingCode} (para seguirlo en ${siteUrl.replace(/^https?:\/\//, '')}/pedido)`)
   }
+  // El derecho a arrepentirse queda escrito en el chat de la compra (27/12/2026).
+  if (!trackingCode) lines.push('')
+  lines.push(`Hay 10 días para arrepentirse de la compra, salvo lo hecho a medida: ${siteUrl.replace(/^https?:\/\//, '')}/arrepentimiento`)
 
   return lines.join('\n')
 }

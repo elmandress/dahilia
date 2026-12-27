@@ -14,7 +14,7 @@ import { NavidadHome } from '@/components/NavidadAviso'
 import { ReelsSection } from '@/components/ReelsSection'
 import { GoogleReviews } from '@/components/GoogleReviews'
 import { ClientasGallery } from '@/components/ClientasGallery'
-import { resolverVidriera } from '@/lib/vidriera'
+import { resolverVidriera, seccionesConFoto } from '@/lib/vidriera'
 import { formatPrice, getListingPrice, getPrimaryPhoto, hasPriceRange } from '@/lib/types'
 import { PortadaSimple } from '@/components/simple/Simple'
 import { DelPanel } from '@/components/simple/DelPanel'
@@ -71,13 +71,8 @@ export default async function Home() {
   // Con el drop abierto, la primera sección son sus piezas (lib/home-sections).
   const secciones = armarSeccionesHome(activeProducts, { dropColeccionId: dropLive ? dropCollectionId : null })
   // Cada sección con su foto: la que eligió Anush o la de su primera prenda.
-  const elegidas = new Map((settings.secciones_fotos ?? '').split(',').map((x) => x.trim().split('=')).filter((x) => x.length === 2) as [string, string][])
-  const fotosSecciones = catalog.categories.flatMap((c) => {
-    const suyas = activeProducts.filter((x) => x.category_id === c.id)
-    const [pieza] = resolverVidriera(elegidas.get(c.slug), activeProducts)
-    const p = pieza?.product ?? suyas[0]
-    return p ? [{ nombre: c.name, href: `/tienda/${c.slug}`, foto: pieza?.foto ?? getPrimaryPhoto(p), slug: p.slug, cuantas: suyas.length }] : []
-  })
+  const fotosSecciones = seccionesConFoto(settings, catalog.categories, activeProducts)
+    .map((x) => ({ nombre: x.nombre, href: x.slug === 'ya' ? '/tienda?ya=1' : `/tienda/${x.slug}`, foto: x.foto, slug: x.prenda, ...(x.slug === 'ya' ? {} : { cuantas: x.cuantas }) }))
   // FAQPage schema — Google can render FAQ dropdowns in search results.
   const faqItems = [1, 2, 3, 4, 5]
     .map((n) => ({ q: settings[`faq_${n}_q`], a: settings[`faq_${n}_a`] }))
@@ -130,7 +125,7 @@ export default async function Home() {
     // transferencia o Mercado Pago — nada de "Cash" para piezas hechas a
     // pedido y coordinadas por WhatsApp.
     paymentAccepted: 'Bank Transfer, Mercado Pago',
-    openingHours: 'Mo-Fr 09:00-18:00',
+    openingHours: 'Mo-Sa 09:00-17:00',
   }
 
   // La portada nueva: fotos, secciones y prendas elegidas en Configuración, con
@@ -146,17 +141,13 @@ export default async function Home() {
     const encuadre = settings.hero_image_position?.trim() && settings.hero_image_position.trim() !== '54% 59%' ? settings.hero_image_position.trim() : undefined
     // Primero las que hablan de medida, calidad y cómo quedó; las demás, abajo.
     const opiniones = [...(settings.opiniones ?? '').split(',').map((x) => testimonials.find((t) => t.id === x.trim() || t.author?.trim() === x.trim())).filter((t) => t != null), ...testimonials].filter((t, i, l) => l.indexOf(t) === i)
-    const [fotoYa] = resolverVidriera(elegidas.get('ya'), activeProducts)
     return <PortadaSimple
       textos={settings}
       fotos={[
         ...(settings.hero_image_url?.trim() ? [{ ...(deLaFoto ? conPrecio(deLaFoto) : { slug: '', nombre: '', precio: '' }), foto: settings.hero_image_url.trim(), respaldo: '/fotos-respaldo/hero.jpg', posicion: encuadre }] : []),
         ...pasan.map(({ product: p, foto }) => ({ ...conPrecio(p), foto })),
       ]}
-      secciones={[
-        ...(listas.length ? [{ nombre: 'Ya tejidas', href: '/tienda?ya=1', foto: fotoYa?.foto ?? getPrimaryPhoto(listas[0]), slug: fotoYa?.product.slug ?? listas[0].slug }] : []),
-        ...fotosSecciones,
-      ]}
+      secciones={fotosSecciones}
       // Siempre ocho: si una de las elegidas ya no está, entra la que sigue.
       destacadas={[...lista, ...secciones.nuevo, ...secciones.enStock, ...activeProducts].filter((p, i, l) => l.findIndex((x) => x.id === p.id) === i).slice(0, 8)}
       // Las que se tejen a pedido, una de cada sección, en el orden de las destacadas.
@@ -164,6 +155,8 @@ export default async function Home() {
         .map((c) => [...lista, ...activeProducts].find((p) => p.category?.slug === c && !isReadyToShip(p) && (p.media?.length ?? 0) > 0))
         .filter((p) => p != null)
         .map((p) => ({ slug: p.slug, nombre: p.name, foto: getPrimaryPhoto(p) }))}
+      // Todo lo tejido, para el buscador de esa franja. El box y las tarjetas no llevan color.
+      buscables={activeProducts.filter((p) => p.category && (p.media?.length ?? 0) > 0 && !/^box|gift|tarjeta/.test(p.slug)).map((p) => ({ slug: p.slug, nombre: p.name, foto: getPrimaryPhoto(p), tipo: p.category!.name }))}
       yaTejidas={listas.slice(0, 8)} totalYa={listas.length}
       discounts={discounts}
       opiniones={opiniones.slice(0, 3)} masOpiniones={opiniones.slice(3)}

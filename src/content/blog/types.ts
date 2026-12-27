@@ -39,11 +39,19 @@ export type Block =
    *  los reales del archivo: el espacio queda reservado y la foto no mueve el
    *  texto al cargar. Con href, la foto lleva a la ficha del producto. */
   | { type: 'image'; src: string; alt: string; width: number; height: number; caption?: Inline; href?: string }
-  /** Horas de tejido MEDIDAS (12/10/2026): las prendas con knit_hours cargado
+  /** Horas de tejido (12/10/2026): las prendas con knit_hours cargado
    *  en el admin, leídas del catálogo en cada regeneración. Dato propio que
-   *  ninguna otra página tiene, y se actualiza solo cuando Anush cronometra
-   *  una pieza nueva. Sin prendas medidas, el bloque no se dibuja. */
+   *  ninguna otra página tiene, y se actualiza solo cuando se carga una
+   *  pieza nueva. Hasta que Anush confirme cómo las toma, el texto dice "aproximadas"
+   *  (27/12/2026). Sin prendas con horas, el bloque no se dibuja. */
   | { type: 'measuredHours'; title: string; text?: Inline }
+  /** Prendas del catálogo con foto, nombre, precio de HOY y una línea propia de
+   *  la nota (27/12/2026). El precio sale de la tienda en cada regeneración: en
+   *  el texto quedaba viejo. Una prenda que ya no está a la venta no se dibuja. */
+  | { type: 'prendas'; items: { slug: string; text?: Inline }[] }
+  /** Tabla "Qué / Hoy sale" (27/12/2026). Cada fila junta prendas del mismo
+   *  tipo y muestra del precio más bajo al más alto, leídos de la tienda. */
+  | { type: 'precios'; title: string; text?: Inline; rows: { label: string; href: string; slugs: string[] }[] }
   /** Tabla comparativa (01/12/2026). Las respuestas de Google y de las IAs
    *  citan mucho las comparaciones en tabla: una fila = un dato que se puede
    *  levantar suelto. La primera columna es el encabezado de cada fila. */

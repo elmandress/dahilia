@@ -142,7 +142,7 @@ export const article: Article = {
         },
         {
           q: '¿Cuánto tarda en tejerse un cardigan?',
-          a: 'Es la prenda de más horas del catálogo: más de veinte horas de tejido efectivo, sin contar la cola de pedidos. El detalle está en [cuánto demora una prenda tejida a mano](/blog/cuanto-demora-una-prenda-tejida-a-mano).',
+          a: 'Es la prenda de más horas del catálogo: de dieciséis horas de tejido para arriba, sin contar la cola de pedidos. El detalle está en [cuánto demora una prenda tejida a mano](/blog/cuanto-demora-una-prenda-tejida-a-mano).',
         },
         {
           q: '¿Puedo pedirlo en otro color?',

@@ -46,11 +46,11 @@ const NAV_ITEMS = [
 // el catálogo cacheado (lib/catalog.ts) y le pasa las categorías reales, sin
 // consultas extra. La lista queda solo como red de seguridad para el modo
 // snapshot/DB caída.
-const MEGA_CATEGORIES_FALLBACK = [
-  { slug: 'tops',       label: 'Tops' },
-  { slug: 'cardigans',  label: 'Cardigans' },
-  { slug: 'accesorios', label: 'Accesorios' },
-  { slug: 'sets',       label: 'Sets' },
+const MEGA_CATEGORIES_FALLBACK: SeccionDeMenu[] = [
+  { slug: 'tops',       nombre: 'Tops' },
+  { slug: 'cardigans',  nombre: 'Cardigans' },
+  { slug: 'accesorios', nombre: 'Accesorios' },
+  { slug: 'sets',       nombre: 'Sets' },
 ]
 
 export interface PromoBar {
@@ -90,6 +90,24 @@ function LinkConIntencion({ onMouseEnter, onFocus, onTouchStart, ...props }: Rea
   )
 }
 
+/** Una sección de la tienda en el menú. Sin foto (base caída) va solo el nombre. */
+export interface SeccionDeMenu { slug: string; nombre: string; foto?: string; prenda?: string }
+
+function Secciones({ lista, conFotos, sizes, prefetch, alTocar }: { lista: SeccionDeMenu[]; conFotos: boolean; sizes: string; prefetch?: false | null; alTocar: () => void }) {
+  return (
+    <ul className="menu-secciones">
+      {lista.map((c) => (
+        <li key={c.slug}>
+          <Link href={c.slug === 'ya' ? '/tienda?ya=1' : `/tienda/${c.slug}`} prefetch={prefetch} onClick={alTocar}>
+            {c.foto && <span>{conFotos && <ImagenConRespaldo slug={c.prenda} src={c.foto} alt="" fill quality={82} sizes={sizes} style={{ objectFit: 'cover' }} />}</span>}
+            {c.nombre}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function Header({
   promo,
   showOfertas = true,
@@ -105,15 +123,14 @@ export function Header({
   showRegalo?: boolean
   /** Categorías reales del catálogo (las pasa el layout raíz). Vacío o ausente
    *  → se usa el fallback estático. */
-  categories?: { slug: string; label: string }[]
-  /** Piezas ya tejidas, listas para despachar (isReadyToShip). En 0 el enlace
-   *  "En stock" del menú no se muestra: nunca se linkea una página vacía. */
+  categories?: SeccionDeMenu[]
+  /** Piezas ya tejidas (isReadyToShip). En 0 el buscador no ofrece "En stock". */
   readyToShipCount?: number
   /** WhatsApp de Configuración (contact_whatsapp_url): antes el menú tenía el
    *  número escrito a mano (VIS-12). */
   waUrl?: string
 }) {
-  const megaCategories = categories && categories.length > 0 ? categories : MEGA_CATEGORIES_FALLBACK
+  const secciones = categories && categories.length > 0 ? categories : MEGA_CATEGORIES_FALLBACK
   // "Ofertas" y "Colecciones" son ítems estacionales: el layout los prende
   // solo cuando hay contenido real detrás (descuentos vigentes / colecciones
   // publicadas o teaser de drop). Un ítem permanente hacia una página vacía
@@ -133,13 +150,16 @@ export function Header({
   const noResultsSent = useRef<Set<string>>(new Set())
   const [searching, setSearching] = useState(false)
   const [megaOpen, setMegaOpen] = useState(false)
+  // Las fotos del menú se piden recién la primera vez que se abre: cerrado está
+  // igual en la página, y cada visita las bajaba sin verlas.
+  const [megaVisto, setMegaVisto] = useState(false), [menuVisto, setMenuVisto] = useState(false)
   // Small close delay so moving the mouse from the "Tienda" trigger down into
   // the panel (crossing the gap below the header) doesn't snap it shut.
   const megaTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cancelMegaClose = useCallback(() => {
     if (megaTimer.current) { clearTimeout(megaTimer.current); megaTimer.current = null }
   }, [])
-  const openMega = useCallback(() => { cancelMegaClose(); setMegaOpen(true) }, [cancelMegaClose])
+  const openMega = useCallback(() => { cancelMegaClose(); setMegaVisto(true); setMegaOpen(true) }, [cancelMegaClose])
   const scheduleMegaClose = useCallback(() => {
     cancelMegaClose()
     megaTimer.current = setTimeout(() => setMegaOpen(false), 180)
@@ -289,7 +309,7 @@ export function Header({
               here, because an inline display would override the class's
               `display:none` and leak the hamburger onto desktop. */}
           <button
-            onClick={() => setOpen(!open)}
+            onClick={() => { setMenuVisto(true); setOpen(!open) }}
             className="nav-mobile"
             aria-label="Menú"
             aria-expanded={open}
@@ -350,6 +370,7 @@ export function Header({
                       aria-haspopup="true"
                       aria-expanded={megaOpen}
                       onFocus={openMega}
+                      onClick={() => setMegaOpen(false)}
                     >
                       {it.label}
                     </Link>
@@ -557,88 +578,24 @@ export function Header({
             borderBottom: `1px solid ${dahila.border}`,
             boxShadow: megaOpen ? dahila.shadowMd : 'none',
             overflow: 'hidden',
-            maxHeight: megaOpen ? 360 : 0,
+            maxHeight: megaOpen ? 460 : 0,
             opacity: megaOpen ? 1 : 0,
             transition: `max-height 220ms ${dahila.ease}, opacity 180ms ${dahila.ease}`,
             pointerEvents: megaOpen ? 'auto' : 'none',
           }}
         >
-          <div style={{
-            maxWidth: 1280, margin: '0 auto', padding: '28px 24px',
-            display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr)', gap: 32, alignItems: 'start',
-          }}>
-            {/* Categories */}
-            <div>
-              <div style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.22em', textTransform: 'uppercase', color: dahila.ink500, marginBottom: 14 }}>
-                Categorías
-              </div>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <li>
-                  <Link href="/tienda" onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: dahila.ink900 }}>
-                    Toda la colección
-                  </Link>
-                </li>
-                {/* "En stock" vive acá y no como bloque destacado arriba de la
-                    grilla de /tienda (pedido de Mati, 04/09/2026): es una forma
-                    más de recorrer el catálogo, al lado de las categorías. */}
-                {readyToShipCount > 0 && (
-                  <li>
-                    <Link href="/tienda?ya=1" onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: dahila.ink900, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                      <span aria-hidden style={{ width: 7, height: 7, borderRadius: 999, background: '#1E8449' }} />
-                      Ya tejidas
-                      <span style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500 }}>({readyToShipCount})</span>
-                    </Link>
-                  </li>
-                )}
-                {megaCategories.map((c) => (
-                  <li key={c.slug}>
-                    <Link href={`/tienda/${c.slug}`} onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: dahila.ink700 }}>
-                      {c.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Quick links */}
-            <div>
-              <div style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.22em', textTransform: 'uppercase', color: dahila.ink500, marginBottom: 14 }}>
-                Descubrir
-              </div>
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {showOfertas && (
-                  <li><Link href="/ofertas" onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: '#B6314A' }}>Ofertas</Link></li>
-                )}
-                {showColecciones && (
-                  <li><Link href="/colecciones" onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: dahila.ink700 }}>Colecciones</Link></li>
-                )}
-                {showRegalo && (
-                  <li><Link href="/regalo" onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: dahila.wine600 }}>Tarjeta de regalo</Link></li>
-                )}
-                <li><Link href="/encargo" onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: dahila.ink700 }}>Encargo a medida</Link></li>
-                <li><Link href="/atelier" onClick={() => setMegaOpen(false)} style={{ textDecoration: 'none', fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 17, color: dahila.ink700 }}>Sobre nosotros</Link></li>
-              </ul>
-            </div>
-
-            {/* Featured promo tile — con ofertas activas manda ahí; si no, a la colección */}
-            <Link
-              href={showOfertas ? '/ofertas' : '/tienda'}
-              onClick={() => setMegaOpen(false)}
-              style={{
-                position: 'relative', display: 'block',
-                borderRadius: 12, overflow: 'hidden',
-                background: dahila.cream100, minHeight: 150, textDecoration: 'none',
-              }}
-            >
-              <div style={{ position: 'relative', width: '100%', height: 150 }}>
-                <Image src="/photos/top-lace-parque.jpg" alt="" fill quality={82} sizes="420px" style={{ objectFit: 'cover' }} />
-                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(31,26,27,0.55), rgba(31,26,27,0))' }} />
-                <div style={{ position: 'absolute', left: 16, bottom: 14, color: '#fff' }}>
-                  <div style={{ fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', opacity: 0.9 }}>Temporada</div>
-                  <div style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 22 }}>{showOfertas ? 'Ver ofertas →' : 'Ver la colección →'}</div>
-                </div>
-              </div>
-            </Link>
+          {/* Las secciones con foto y nombre, y al costado lo que no es una sección
+              (27/12/2026). Mirado en Toast, Jenni Kayne y Everlane: texto corto,
+              fotos paradas y ningún cartel encima. Son las mismas fotos del inicio:
+              Anush las elige en Vidriera. */}
+          <div className="menu-tienda">
+            <ul className="menu-tienda-links">
+              <li><Link href="/tienda" onClick={() => setMegaOpen(false)}>Ver toda la tienda</Link></li>
+              {showOfertas && <li><Link href="/ofertas" onClick={() => setMegaOpen(false)} style={{ color: '#B6314A' }}>Ofertas</Link></li>}
+              <li><Link href="/lanas" onClick={() => setMegaOpen(false)}>Lanas y colores</Link></li>
+              {showRegalo && <li><Link href="/regalo" onClick={() => setMegaOpen(false)}>Tarjeta de regalo</Link></li>}
+            </ul>
+            <Secciones lista={secciones} conFotos={megaVisto} sizes="180px" alTocar={() => setMegaOpen(false)} />
           </div>
         </div>
 
@@ -677,12 +634,12 @@ export function Header({
       >
         <div style={{
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '16px 20px', borderBottom: `1px solid ${dahila.border}`,
+          padding: '8px 20px', borderBottom: `1px solid ${dahila.border}`,
         }}>
           <span style={{ fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 20, letterSpacing: '0.16em', color: dahila.ink900 }}>DAHILA</span>
           <button onClick={() => setOpen(false)} aria-label="Cerrar menú" style={{
             background: 'transparent', border: 'none', cursor: 'pointer', color: dahila.ink900,
-            width: 32, height: 32, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            width: 44, height: 44, marginRight: -12, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
           }}>
             <Icon name="x" size={20} />
           </button>
@@ -706,38 +663,14 @@ export function Header({
                   display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                 }}>
                   <span>{it.label}</span>
-                  {on && <span aria-hidden style={{ width: 6, height: 6, borderRadius: 999, background: it.accent ? '#B6314A' : dahila.ink900 }} />}
+                  {it.mega
+                    ? <span style={{ fontSize: 15, fontWeight: 300, letterSpacing: 0, textDecoration: 'underline', textDecorationColor: 'var(--wine-600)', textUnderlineOffset: 4 }}>Ver toda</span>
+                    : on && <span aria-hidden style={{ width: 6, height: 6, borderRadius: 999, background: it.accent ? '#B6314A' : dahila.ink900 }} />}
                 </Link>
-                {/* Categorías bajo "Tienda" — paridad con el mega-menú de
-                    desktop: desde Instagram (mobile) una categoría queda a
-                    2 taps en vez de obligar a scrollear la tienda entera. */}
+                {/* Las secciones abajo de "Tienda", con foto y de a tres: desde Instagram
+                    una queda a dos toques, y la foto se toca más fácil que un renglón. */}
                 {it.mega && (
-                  <div style={{ display: 'flex', flexDirection: 'column', paddingBottom: 10 }}>
-                    {/* Paridad con el mega-menú de desktop. 12 px arriba y
-                        abajo: con 7 medían 35 px, debajo de los 44 del
-                        dedo (VIS-12, 04/11/2026). */}
-                    {readyToShipCount > 0 && (
-                      <Link href="/tienda?ya=1" prefetch={siMenu} onClick={() => setOpen(false)} style={{
-                        textDecoration: 'none',
-                        fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 400,
-                        color: dahila.ink900, padding: '12px 0 12px 14px',
-                        letterSpacing: '0.03em', display: 'inline-flex', alignItems: 'center', gap: 8,
-                      }}>
-                        <span aria-hidden style={{ width: 7, height: 7, borderRadius: 999, background: '#1E8449' }} />
-                        Ya tejidas ({readyToShipCount})
-                      </Link>
-                    )}
-                    {megaCategories.map((c) => (
-                      <Link key={c.slug} href={`/tienda/${c.slug}`} prefetch={siMenu} onClick={() => setOpen(false)} style={{
-                        textDecoration: 'none',
-                        fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300,
-                        color: dahila.ink700, padding: '12px 0 12px 14px',
-                        letterSpacing: '0.03em',
-                      }}>
-                        {c.label}
-                      </Link>
-                    ))}
-                  </div>
+                  <Secciones lista={secciones} conFotos={menuVisto} sizes="100px" prefetch={siMenu} alTocar={() => setOpen(false)} />
                 )}
               </div>
             )

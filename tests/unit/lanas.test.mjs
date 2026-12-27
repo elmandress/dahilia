@@ -112,3 +112,30 @@ test('orden: Sole primero siempre; según la prenda suben las fibras que le van'
   assert.equal(usoDePrenda('Accesorios Tote bag de playa'), 'bolso')
   assert.ok(esAmigurumi({ name: 'Ecoamigurumi' }) && esAmigurumi({ name: 'Puff Amigurumi' }) && !esAmigurumi({ name: 'Sole' }))
 })
+
+import { readFileSync } from 'node:fs'
+import { cartelDe, paraEmpezar, paraQue } from '@/lib/lanas'
+const CATALOGO = JSON.parse(readFileSync(new URL('../../src/content/lanas-pilares.json', import.meta.url), 'utf8')).map(normalizeYarn)
+
+test('para empezar: pocas, la primera según la prenda y ninguna que no le vaya', () => {
+  const de = (prenda) => paraEmpezar(CATALOGO, usoDePrenda(prenda)).map((x) => x.yarn.name)
+  assert.deepEqual(de('').slice(0, 1), ['Sole'])
+  assert.match(de('Sweaters Sweater Senda')[0], /merino/i)
+  assert.equal(de('Tops Top Roma')[0], 'Sole')
+  assert.ok(!de('Tops Top Roma').some((n) => /merino/i.test(n)))
+  assert.ok(de('Accesorios Bolso Margot').some((n) => /trapillo/i.test(n)))
+  for (const p of ['', 'Tops Top Roma', 'Sweaters Sweater Senda', 'Accesorios Bolso Margot']) {
+    const l = paraEmpezar(CATALOGO, usoDePrenda(p))
+    assert.ok(l.length >= 2 && l.length <= 4 && l.every((x) => x.dice && x.yarn.colors.length), p)
+  }
+  // Con dos habilitadas por Anush para esa prenda, salen esas dos y nada más.
+  assert.equal(paraEmpezar(CATALOGO.slice(0, 2)).length, 2)
+})
+
+test('carteles: solo Sole es la que más usa; el vellón de fieltro no es de las suyas', () => {
+  assert.equal(cartelDe({ name: 'Sole' }), 'La que más uso')
+  assert.equal(cartelDe({ name: 'Ecosoft' }), 'También la uso')
+  assert.equal(cartelDe({ name: 'Vellón Merino' }), null)
+  assert.equal(cartelDe({ name: 'Duna' }), null)
+  assert.ok(CATALOGO.every((y) => /^Para .+\.$/.test(paraQue(y))))
+})

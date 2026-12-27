@@ -44,6 +44,31 @@ export function cleanSlug(raw: string): string | null {
 }
 
 /**
+ * Prendas que ya no se muestran y que Google todavía manda (27/12/2026: el
+ * bikini-set salía en la primera página de "bikini crochet uruguay" y daba 404).
+ * Van a lo más parecido que hay hoy, nunca al inicio. Solo se usa cuando la
+ * prenda NO está en la base o está oculta: si Anush la vuelve a publicar, gana su
+ * ficha sin tocar nada acá. No quiere decir que no se teja más.
+ */
+const PRENDAS_GUARDADAS: Record<string, string> = {
+  'bikini-set': '/tienda/sets',
+  'set-brisa': '/tienda/sets',
+  'falda-serenada': '/tienda/sets',
+  // No hay sección de vestidos: esta nota explica cómo se encarga uno.
+  'vestido-gala': '/blog/vestido-de-crochet-a-medida',
+  'top-halter': '/tienda/tops',
+  'top-cherry': '/tienda/tops',
+  'top-maresia': '/tienda/tops',
+  'top-higgie': '/tienda/tops',
+  'top-race': '/tienda/tops',
+  'top-lagom': '/tienda/tops',
+}
+
+export function destinoDeGuardada(slug: string): string | null {
+  return Object.hasOwn(PRENDAS_GUARDADAS, slug) ? PRENDAS_GUARDADAS[slug] : null
+}
+
+/**
  * Si `raw` trae basura pegada, devuelve el slug limpio para redirigir.
  * Si ya está limpio (el caso normal), devuelve `null` — no hay que hacer nada.
  */

@@ -1,6 +1,6 @@
 'use client'
 
-// Portadas del blog. El texto de cada nota vive en el repo (src/content/blog)
+// La foto de portada y las prendas de cada nota. El texto de cada nota vive en el repo (src/content/blog)
 // y cambiarlo requiere un deploy; la foto de portada no: se guarda en
 // site_settings (claves en src/content/blog/hero.ts) y el sitio la toma al
 // guardar. Se ve en la nota, en el listado, en Google Imágenes y en la
@@ -14,6 +14,9 @@ import { blogHeroKey, blogHeroAltKey } from '@/content/blog/hero'
 import { mediaPath, prepareImageForUpload, STORAGE_CACHE_SECONDS } from '@/lib/media'
 import { notifySiteWideChange } from '@/lib/seo-notify'
 import { useUnsavedWarning } from '@/lib/use-unsaved-warning'
+import type { Product } from '@/lib/types'
+import { prendasDeNotaKey } from '@/lib/vidriera'
+import { PrendasDeNota } from './PrendasDeNota'
 
 const ARTICLES = getAllArticles()
 
@@ -35,6 +38,8 @@ export default function BlogAdminPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [toast, setToast] = useState('')
+  const [prendas, setPrendas] = useState<Product[]>([])
+  const [deNota, setDeNota] = useState<Record<string, string | null>>({})
   const fileRef = useRef<HTMLInputElement>(null)
   // Para qué nota se abrió el selector de archivos (hay uno solo, compartido).
   const pickFor = useRef<string | null>(null)
@@ -44,7 +49,11 @@ export default function BlogAdminPage() {
 
   const loadData = useCallback(async () => {
     const supabase = createClient()
-    const { data, error } = await supabase.from('site_settings').select('key, value').like('key', 'blog_hero%')
+    const [{ data, error }, prod] = await Promise.all([
+      supabase.from('site_settings').select('key, value').like('key', 'blog_%'),
+      supabase.from('products').select('*, media:product_media(*)').eq('status', 'active').order('sort_order'),
+    ])
+    setPrendas((prod.data ?? []) as Product[])
     if (error) {
       setLoadError('No se pudieron leer las portadas guardadas (no es que no haya: no se pudo leer la base). Probá recargar la página.')
     } else {
@@ -54,6 +63,7 @@ export default function BlogAdminPage() {
         next[a.slug] = { src: values.get(blogHeroKey(a.slug)) || null, alt: values.get(blogHeroAltKey(a.slug)) || null }
       }
       setSaved(next)
+      setDeNota(Object.fromEntries(ARTICLES.map((a) => [a.slug, values.get(prendasDeNotaKey(a.slug)) || null])))
     }
     setLoading(false)
   }, [])
@@ -186,7 +196,7 @@ export default function BlogAdminPage() {
       <div className="admin-page-header">
         <div>
           <h2>Blog</h2>
-          <p>La foto de portada de cada nota. Mejor horizontal, con lo importante en el centro. Los textos se los pedís a Mati.</p>
+          <p>La foto de portada y las prendas de cada nota. La foto, mejor horizontal y con lo importante en el centro. Los textos se los pedís a Mati.</p>
         </div>
       </div>
 
@@ -288,6 +298,7 @@ export default function BlogAdminPage() {
                   )}
                   {errors[a.slug] && <div role="alert" style={errorBox}>{errors[a.slug]}</div>}
                 </div>
+                {!loadError && prendas.length > 0 && <PrendasDeNota slug={a.slug} prendas={prendas} guardado={deNota[a.slug] ?? null} alGuardar={(v) => { setDeNota((x) => ({ ...x, [a.slug]: v })); showToast('Guardado. En un minuto se ve en la nota.') }} />}
               </div>
             )
           })}

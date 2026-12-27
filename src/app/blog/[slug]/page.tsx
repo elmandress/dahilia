@@ -7,17 +7,21 @@ import { getAllArticles, getArticle, getRelatedArticles } from '@/content/blog'
 import type { Article, Block } from '@/content/blog/types'
 import { nombreDeTema, temaDe } from '@/content/blog/temas'
 import { readingMinutes, tableOfContents } from '@/content/blog/toc'
-import { ArticleBody, type MeasuredPiece } from '@/components/blog/ArticleBody'
-import { LinkMedido } from '@/components/LinkMedido'
+import { ArticleBody, type MeasuredPiece, type FotoDeBoton, type PrendaDeNota } from '@/components/blog/ArticleBody'
+import { IndiceNota } from '@/components/blog/IndiceNota'
+import { DudaNota } from '@/components/blog/DudaNota'
+import { LanasParaEmpezar } from '@/components/LanasParaEmpezar'
+import { getYarns } from '@/lib/lanas'
 import { ProductCard } from '@/components/ProductCard'
 import { waLink } from '@/lib/whatsapp'
 import { getCatalog } from '@/lib/catalog'
-import { Breadcrumb } from '@/components/ui/Primitives'
 import { dahila } from '@/components/ui/tokens'
-import { BLUR_DATA_URL } from '@/lib/types'
+import { BLUR_DATA_URL, formatListingPrice, formatPrice, getFinalPrice, getListingPrice, getPrimaryPhoto, getPrimaryPhotoAlt, type Discount, type Product } from '@/lib/types'
 import { SITE_URL } from '@/lib/env'
 import { OG_BASE } from '@/lib/og'
 import { botImageUrl } from '@/lib/media'
+import { conPrendas, delFinal } from '@/lib/nota-prendas'
+import { LANAS_ARRANQUE_KEY, leerLista, prendasDeNotaKey } from '@/lib/vidriera'
 import { withHeroOverride } from '@/content/blog/hero'
 
 // Una página estática por nota, generada en el build. El contenido vive en el
@@ -44,6 +48,8 @@ export const revalidate = 3600
 // `robots: noindex` en generateMetadata, así Google no indexa la URL basura.
 // Es el mismo trade-off, y perder un soft 404 raro es mucho mejor que perder
 // el blog entero.
+
+const DE_LANAS = new Set(['la-lana-pica-fibras-piel-sensible', 'materiales-de-una-prenda-tejida'])
 
 export function generateStaticParams() {
   return getAllArticles().map((a) => ({ slug: a.slug }))
@@ -104,81 +110,61 @@ export default async function ArticlePage({
   // La portada elegida en /admin/blog, si hay (settings del catálogo cacheado).
   const catalog = await getCatalog()
   const article = withHeroOverride(found, catalog.settings)
-  // Horas medidas en el taller (bloque measuredHours): solo prendas activas
+  // Horas de tejido cargadas en la ficha (bloque measuredHours): solo prendas activas
   // con knit_hours cargado — el mismo dato que muestra cada ficha.
   const measured: MeasuredPiece[] = article.body.some((b) => b.type === 'measuredHours')
     ? catalog.products
       .filter((p) => p.status === 'active' && Number(p.knit_hours) > 0)
-      .map((p) => ({ name: p.name, slug: p.slug, hours: Number(p.knit_hours) }))
+      .map((p) => ({ name: p.name, slug: p.slug, hours: Number(p.knit_hours), precio: formatListingPrice(p, catalog.discounts) }))
       .sort((a, b) => a.hours - b.hours)
     : []
 
   // Prendas que hoy existen para el público (activas, agotadas o categorías).
   const alive = new Set([...catalog.products.map((p) => p.slug), ...catalog.categories.map((c) => c.slug)])
-  const body = withoutDeadProductLinks(article.body, alive)
+  // En las que hablan de fibras, antes de la tercera parte van las lanas para tocar.
+  const lanas = DE_LANAS.has(article.slug) ? await getYarns() : []
+  const activas = catalog.products.filter((p) => p.status === 'active'), seVenden = new Set(activas.map((p) => p.slug))
+  const elegidas = pickProducts(article, activas).map((p) => p.slug)
+  const deAnush = leerLista(catalog.settings[prendasDeNotaKey(article.slug)]).map((x) => x.slug)
+  const conFotos = conPrendas(article.body, elegidas, seVenden, lanas.length > 0 ? 2 : -1, deAnush)
+  const body = withoutDeadProductLinks(conFotos, alive)
+  const prendas = prendasDeNota(conFotos, catalog.products, catalog.discounts)
+  const final = delFinal(conFotos, elegidas, seVenden, deAnush)
+  const products = final.slugs.flatMap((s) => activas.find((p) => p.slug === s) ?? [])
 
   const toc = tableOfContents(article.body)
   const related = getRelatedArticles(article)
-  const products = await pickProducts(article)
+  // El primer botón de la nota va también arriba, con el precio al lado: quien ya sabe
+  // lo que busca no tiene que bajar. Cada botón muestra la foto de lo que abre.
+  const ctas = Object.fromEntries(body.flatMap((b) => (b.type === 'shopCta' ? [[b.href, fotoDeBoton(b.href, products[0], activas, catalog.discounts, prendas)]] : [])))
+  const boton = body.find((b) => b.type === 'shopCta') ?? { href: '/tienda', label: 'Ver la tienda' }
   const duda = waLink(catalog.settings.contact_whatsapp_url?.trim() || 'https://wa.me/59899850073', `Hola! Leí la nota «${article.title}» y tengo una consulta 🧶`)
 
   return (
-    <article className="blog-article" style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 24px 96px' }}>
+    <article className="blog-article nota" style={{ maxWidth: 1080, margin: '0 auto', padding: '32px 24px 96px' }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLdScript(articleJsonLd(article)) }}
       />
+      {/* Cuánto falta para terminar: una línea arriba, hecha solo con CSS. */}
+      <span className="nota-avance" aria-hidden />
 
-      <Breadcrumb items={[
-        { label: 'Inicio', href: '/' },
-        { label: 'Notas', href: '/blog' },
-        { label: article.title },
-      ]} />
+      {/* La miga corta: el título entero en mayúsculas repetía el h1 y en el
+          celular se iba a dos renglones. El JSON-LD sigue con los tres pasos. */}
+      <nav aria-label="Miga de pan" className="nota-miga"><Link href="/blog">Notas</Link><span aria-hidden>/</span><Link href={`/blog#${temaDe(article)}`}>{nombreDeTema(article)}</Link></nav>
 
-      <div style={{ maxWidth: 720, margin: '0 auto' }}>
-        <header style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 30 }}>
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap',
-            fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.14em',
-            textTransform: 'uppercase', color: dahila.ink500,
-          }}>
-            <Link href={`/blog#${temaDe(article)}`} className="nota-tema">{nombreDeTema(article)}</Link>
-            <span aria-hidden>·</span>
-            <span>{readingMinutes(article)} min de lectura</span>
-          </div>
-
-          <h1 style={{
-            fontFamily: dahila.fontDisplay, fontWeight: 300,
-            fontSize: 'clamp(30px, 5vw, 46px)', lineHeight: 1.08,
-            letterSpacing: '-0.02em', color: dahila.ink900, margin: 0,
-          }}>
-            {article.title}
-          </h1>
-
-          <p style={{
-            fontFamily: dahila.fontSans, fontSize: 17, fontWeight: 300, lineHeight: 1.7,
-            color: dahila.ink700, margin: 0,
-          }}>
-            {article.excerpt}
+      <header className={article.hero ? 'nota-cab' : 'nota-cab nota-cab--sola'}>
+        <div className="nota-cab-texto">
+          <h1>{article.title}</h1>
+          <p className="nota-bajada">{article.excerpt}</p>
+          <p className="nota-firma">
+            Del taller de Dahila. {readingMinutes(article)} min de lectura.{' '}
+            <time dateTime={article.updatedAt ?? article.publishedAt}>{formatDate(article.updatedAt ?? article.publishedAt)}</time>
           </p>
-
-          <div style={{
-            fontFamily: dahila.fontSans, fontSize: 12.5, fontWeight: 300, color: dahila.ink500,
-            paddingTop: 6,
-          }}>
-            Escrito por el taller de Dahila Crochet ·{' '}
-            <time dateTime={article.updatedAt ?? article.publishedAt}>
-              {formatDate(article.updatedAt ?? article.publishedAt)}
-            </time>
-          </div>
-        </header>
-
+          <p className="nota-compra"><Link href={boton.href}>{boton.label}</Link>{ctas[boton.href]?.precio && <span>{ctas[boton.href]?.precio}</span>}</p>
+        </div>
         {article.hero && (
-          <div style={{
-            position: 'relative', width: '100%', aspectRatio: '16 / 10',
-            borderRadius: 18, overflow: 'hidden', background: dahila.cream50,
-            marginBottom: 36,
-          }}>
+          <div className="nota-foto">
             <Image
               src={article.hero.src}
               alt={article.hero.alt}
@@ -186,47 +172,30 @@ export default async function ArticlePage({
               quality={90}
               fetchPriority="high"
               loading="eager"
-              sizes="(max-width: 780px) 100vw, 720px"
+              sizes="(max-width: 780px) 100vw, 520px"
               placeholder="blur"
               blurDataURL={BLUR_DATA_URL}
               style={{ objectFit: 'cover', objectPosition: article.hero.position }}
             />
           </div>
         )}
+      </header>
 
-        {toc.length > 0 && (
-          <nav aria-label="Contenido de la nota" style={{
-            background: dahila.cream50, border: `1px solid ${dahila.border}`,
-            borderRadius: 16, padding: '20px 24px', marginBottom: 36,
-          }}>
-            <div style={{
-              fontFamily: dahila.fontSans, fontSize: 11, fontWeight: 500,
-              letterSpacing: '0.16em', textTransform: 'uppercase',
-              color: dahila.ink500, marginBottom: 12,
-            }}>
-              En esta nota
-            </div>
-            <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {toc.map((h) => (
-                <li key={h.id}>
-                  <a href={`#${h.id}`} style={{
-                    fontFamily: dahila.fontSans, fontSize: 14.5, fontWeight: 300,
-                    lineHeight: 1.5, color: dahila.ink700, textDecoration: 'none',
-                  }}>
-                    {h.text}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+      <div className={toc.length > 1 ? 'nota-cuerpo nota-cuerpo--lado' : 'nota-cuerpo'}>
+        {toc.length > 1 && <IndiceNota partes={toc} />}
+        <div>
+        {toc.length > 1 && (
+          <details className="nota-indice desplegable">
+            <summary>En esta nota <small>{toc.length} partes</small></summary>
+            <ol>{toc.map((h) => <li key={h.id}><a href={`#${h.id}`}>{h.text}</a></li>)}</ol>
+          </details>
         )}
 
-        <ArticleBody blocks={body} measured={measured} />
+        <ArticleBody blocks={body} measured={measured} prendas={prendas} fotos={lanas.length > 0 ? <><p className="nota-lanas-t">Cuatro lanas para arrancar</p><LanasParaEmpezar yarns={lanas} primero={catalog.settings[LANAS_ARRANQUE_KEY]} /></> : null} ctas={ctas} />
 
         {/* En el celular el botón verde de WhatsApp tapaba el texto de la nota: acá va al final, en su lugar. */}
-        {duda && (
-          <p className="nota-duda">¿Te quedó una duda? <LinkMedido href={duda} target="_blank" rel="noopener noreferrer" evento="whatsapp_click" props={{ source: 'nota', nota: article.slug }}>Escribime por WhatsApp</LinkMedido></p>
-        )}
+        <DudaNota whatsapp={duda ?? ''} nota={article.slug} />
+        </div>
       </div>
 
       {/* Productos reales relacionados. Salen del catálogo cacheado, así que
@@ -239,17 +208,16 @@ export default async function ArticlePage({
             gap: 16, flexWrap: 'wrap', marginBottom: 26,
           }}>
             <h2 style={{
-              fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 22,
-              letterSpacing: '0.06em', textTransform: 'uppercase',
-              color: dahila.ink900, margin: 0,
+              fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 28,
+              lineHeight: 1.2, color: dahila.ink900, margin: 0,
             }}>
-              Del taller a tu placard
+              {final.todasDeLaNota ? 'Las prendas de esta nota' : 'Del taller a tu placard'}
             </h2>
             <Link href={article.relatedCategorySlug ? `/tienda/${article.relatedCategorySlug}` : '/tienda'} style={{
-              fontFamily: dahila.fontSans, fontSize: 12.5, letterSpacing: '0.06em',
-              color: dahila.ink700, textDecoration: 'none',
+              fontFamily: dahila.fontSans, fontSize: 16,
+              color: dahila.ink900, textDecoration: 'underline', textDecorationColor: dahila.wine600, textUnderlineOffset: 4,
             }}>
-              Ver la tienda →
+              Ver la tienda
             </Link>
           </div>
           <div className="product-grid" style={{
@@ -265,45 +233,52 @@ export default async function ArticlePage({
       {related.length > 0 && (
         <section style={{ marginTop: 64, paddingTop: 40, borderTop: `1px solid ${dahila.border}` }}>
           <h2 style={{
-            fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 22,
-            letterSpacing: '0.06em', textTransform: 'uppercase',
-            color: dahila.ink900, margin: '0 0 26px',
+            fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 28,
+            lineHeight: 1.2, color: dahila.ink900, margin: '0 0 22px',
           }}>
             Seguir leyendo
           </h2>
-          <div className="blog-grid" style={{
-            display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 28,
-          }}>
-            {related.map((r) => (
-              <Link key={r.slug} href={`/blog/${r.slug}`} style={{
-                display: 'flex', flexDirection: 'column', gap: 8,
-                textDecoration: 'none', color: 'inherit', minWidth: 0,
-              }}>
-                <span style={{
-                  fontFamily: dahila.fontSans, fontSize: 11, letterSpacing: '0.14em',
-                  textTransform: 'uppercase', color: dahila.wine600,
-                }}>
-                  {nombreDeTema(r)}
-                </span>
-                <span style={{
-                  fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 19,
-                  lineHeight: 1.25, color: dahila.ink900,
-                }}>
-                  {r.title}
-                </span>
-                <span style={{
-                  fontFamily: dahila.fontSans, fontSize: 14, fontWeight: 300,
-                  lineHeight: 1.6, color: dahila.ink700,
-                }}>
-                  {r.excerpt}
-                </span>
-              </Link>
-            ))}
-          </div>
+          {/* La misma fila con foto de la lista de notas. */}
+          <ul className="notas-tres" style={{ marginTop: 0 }}>
+            {related.map((r) => {
+              const n = withHeroOverride(r, catalog.settings)
+              return (
+                <li key={r.slug}>
+                  <Link href={`/blog/${r.slug}`}>
+                    <span className="notas-foto">{n.hero && <Image src={n.hero.src} alt="" fill quality={82} sizes="(max-width: 720px) 104px, 340px" placeholder="blur" blurDataURL={BLUR_DATA_URL} style={{ objectFit: 'cover', objectPosition: n.hero.position }} />}</span>
+                    <span className="notas-titulo">{r.title}<small>{readingMinutes(r)} min</small></span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
         </section>
       )}
     </article>
   )
+}
+
+/** Lo que se ve al lado de un botón: la prenda que abre o una de esa sección, y desde cuánto.
+ *  Los que abren otra cosa (la tienda, A medida) muestran la primera de la nota, sin precio. */
+function fotoDeBoton(href: string, primera: Product | undefined, activas: Product[], discounts: Discount[], yaVistas: Record<string, unknown>): FotoDeBoton | undefined {
+  const de = /^\/tienda\/([a-z0-9-]+)/.exec(href)?.[1]
+  const una = activas.find((p) => p.slug === de)
+  const deLaSeccion = activas.filter((p) => de && p.category?.slug === de && getPrimaryPhoto(p))
+  const p = una ?? deLaSeccion.find((x) => !(x.slug in yaVistas)) ?? deLaSeccion[0] ?? primera
+  if (!p) return undefined
+  const precio = una ? formatListingPrice(una, discounts) : deLaSeccion.length > 0 ? `desde ${formatPrice(Math.min(...deLaSeccion.map((x) => getListingPrice(x, discounts))))}` : null
+  return { slug: p.slug, foto: getPrimaryPhoto(p) ?? '', alt: getPrimaryPhotoAlt(p), precio }
+}
+
+/** Foto y precio de hoy de las prendas que nombra un bloque `prendas` o `precios`.
+ *  Solo las que se pueden comprar: una agotada o en borrador no aparece. */
+function prendasDeNota(blocks: Block[], products: Product[], discounts: Discount[]): Record<string, PrendaDeNota> {
+  const slugs = new Set(blocks.flatMap((b) => (b.type === 'prendas' ? b.items.map((x) => x.slug) : b.type === 'precios' ? b.rows.flatMap((r) => r.slugs) : b.type === 'image' && b.href ? [b.href.replace('/tienda/', '')] : [])))
+  return Object.fromEntries(products.filter((p) => slugs.has(p.slug) && p.status === 'active').map((p) => {
+    const porTalle = (p.sizes ?? []).filter((s) => s.available !== false).map((s) => getFinalPrice(p, s.size, discounts))
+    const min = getListingPrice(p, discounts)
+    return [p.slug, { talles: porTalle.length > 1, name: p.name, foto: getPrimaryPhoto(p) ?? '', alt: getPrimaryPhotoAlt(p), precio: formatListingPrice(p, discounts), min, max: Math.max(min, ...porTalle) }]
+  }))
 }
 
 /** Las notas viven en el repo y las prendas en la base: cuando una prenda pasa a
@@ -337,20 +312,15 @@ function withoutDeadProductLinks(blocks: Block[], alive: Set<string>): Block[] {
 
 /** Productos recomendados: los declarados en el artículo (respetando el orden)
  *  y, si no alcanzan, se completa con activos de la categoría relacionada. */
-async function pickProducts(article: Article) {
-  const { products } = await getCatalog()
-  const active = products.filter((p) => p.status === 'active')
-
+function pickProducts(article: Article, active: Product[]) {
   const picked = (article.relatedProductSlugs ?? [])
     .map((slug) => active.find((p) => p.slug === slug))
     .filter((p): p is NonNullable<typeof p> => !!p)
 
-  if (picked.length >= 4) return picked.slice(0, 4)
-
   const fill = active.filter(
     (p) => p.category?.slug === article.relatedCategorySlug && !picked.includes(p)
   )
-  return [...picked, ...fill].slice(0, 4)
+  return [...picked, ...fill].slice(0, 6)
 }
 
 function articleJsonLd(article: Article) {

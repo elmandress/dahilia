@@ -17,7 +17,7 @@ const QUIERO: [string, string, string][] = [['pica', 'Que no pique', 'que no piq
 const PARA: [string, string][] = [['top', 'Un top'], ['abrigo', 'Un buzo'], ['entretiempo', 'Un cardigan'], ['bolso', 'Un bolso'], ['bufanda', 'Una bufanda'], ['set', 'Un set']]
 const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 
-export function AyudaLana({ prenda, yarns, elegida, onElegir, tejido, onTejido }: { /** El que eligió ella; null si todavía no. */ tejido: Dibujo | null; onTejido: (d: Dibujo) => void; /** Nombre y tipo de la prenda, o la idea que escribió. */ prenda: string; yarns: Yarn[]; elegida: string; onElegir: (id: string) => void }) {
+export function AyudaLana({ prenda, yarns, elegida, onElegir, tejidos, onTejido }: { /** Los que marcó ella. */ tejidos: Dibujo[]; onTejido: (d: Dibujo) => void; /** Nombre y tipo de la prenda, o la idea que escribió. */ prenda: string; yarns: Yarn[]; elegida: string; onElegir: (id: string) => void }) {
   const [g, setG] = useState<Guia | null>(null)
   const [quiere, setQuiere] = useState<string[]>([]), [para, setPara] = useState(''), [texto, setTexto] = useState('')
   // La guía pesa 70 KB: se baja recién acá, cuando piden ayuda.
@@ -66,9 +66,9 @@ export function AyudaLana({ prenda, yarns, elegida, onElegir, tejido, onTejido }
         </ul>
       ) : <p className="ayuda-lana-p" role="status">Con todo eso junto no hay una segura. Sacá una condición o dejá que la elija Anush.</p>)}
       {g && q && (
-        <button type="button" className="ayuda-tejido" aria-pressed={tejido === conviene} onClick={() => onTejido(conviene)}>
+        <button type="button" className="ayuda-tejido" aria-pressed={tejidos.includes(conviene)} onClick={() => onTejido(conviene)}>
           <Image src={FOTO_TEJIDO[conviene]} alt="" width={76} height={76} unoptimized />
-          <span><strong>Tejido {DIBUJOS.find(([d]) => d === conviene)![1].toLowerCase()}</strong><span>{porque}</span><span className="lanas-tres-va">{tejido === conviene ? <><Icon name="check" size={16} /> Elegido</> : 'Elegir este'}</span></span>
+          <span><strong>Tejido {DIBUJOS.find(([d]) => d === conviene)![1].toLowerCase()}</strong><span>{porque}</span><span className="lanas-tres-va">{tejidos.includes(conviene) ? <><Icon name="check" size={16} /> Elegido</> : 'Elegir este'}</span></span>
         </button>
       )}
       <div className="ayuda-lana-ia">

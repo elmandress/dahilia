@@ -19,7 +19,7 @@ export const ROWS: Array<{ size: string; busto: string; cintura: string; cadera:
 ]
 
 // ---- "¿Qué talle soy?" (08/10/2026) ----
-// La tabla sola obliga a cruzar números a ojo, y sin devoluciones la duda de
+// La tabla sola obliga a cruzar números a ojo, y la duda de
 // talle frena la compra. Con el busto (y la cadera, si la pone) se marca el
 // talle de esta misma tabla; si cae fuera, se ofrece a medida.
 function parseRange(r: string): [number, number] {

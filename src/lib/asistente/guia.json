@@ -748,6 +748,28 @@
 "ojo": "Va el archivo del video, no el link de Instagram: parado y de hasta 20 MB. Entran hasta 8 y la prenda tiene que estar activa."
 },
 {
+"id": "vidriera",
+"q": "¿Cómo elijo lo que se ve primero en la web?",
+"p": [
+"vidriera",
+"destacadas",
+"destacar prenda",
+"prendas destacadas",
+"fotos de la portada",
+"foto de una sección",
+"lanas para arrancar",
+"lo primero que se ve"
+],
+"link": "/admin/vidriera",
+"boton": "Abrir Vidriera",
+"pasos": [
+"Abrí la parte que querés cambiar: Destacadas, Foto de cada sección, Fotos que pasan en la portada o Lanas para arrancar.",
+"Ordená con las flechas, sacá con la × y sumá con el botón de abajo.",
+"Tocá \"Guardar\"."
+],
+"ojo": "Lo que no toques queda como está. \"Volver a como venía\" deshace lo que elegiste."
+},
+{
 "id": "destacar-lana",
 "q": "¿Cómo destaco una lana?",
 "p": [

@@ -102,8 +102,8 @@ export default async function BlogIndexPage() {
               ))}
             </ul>
             {resto.length > 0 && (
-              <details className="notas-mas">
-                <summary>{resto.length === 1 ? 'Ver una más' : `Ver las otras ${resto.length}`}</summary>
+              <details className="notas-mas desplegable">
+                <summary><span className="si-cerrado">{resto.length === 1 ? 'Ver una más' : `Ver las otras ${resto.length}`}</span><span className="si-abierto">Ver menos</span></summary>
                 <ul>{resto.map((a) => <li key={a.slug}><Link href={`/blog/${a.slug}`}>{a.title}</Link></li>)}</ul>
               </details>
             )}

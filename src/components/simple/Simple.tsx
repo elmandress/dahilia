@@ -7,18 +7,20 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ImagenConRespaldo } from '@/components/ui/ImagenConRespaldo'
 import { Icon } from '@/components/ui/Primitives'
-import { LugarAsistente } from '@/components/LugarAsistente'
 import type { Testimonial } from '@/components/TestimonialsStrip'
 import type { Discount, Product } from '@/lib/types'
 import { PaseFotos, type FotoPase } from './PaseFotos'
 import { Elegidas } from './Elegidas'
+import type { PrendaBuscable } from '@/lib/buscar-prenda'
 import { HilosEnPortada, type PrendaFranja } from './HilosEnPortada'
 
 export interface SeccionSimple { nombre: string; href: string; foto: string; slug?: string }
 type Textos = Partial<Record<string, string>>
 const val = (s: Textos, k: string, d: string) => s[k]?.trim() || d
 
-export function PortadaSimple({ textos, fotos, secciones, destacadas, yaTejidas, totalYa, discounts, opiniones, masOpiniones = [], faq, aviso = null, reels = null, resenas = null, notas = [], paraOtroColor = [] }: {
+export function PortadaSimple({ textos, fotos, secciones, destacadas, yaTejidas, totalYa, discounts, opiniones, masOpiniones = [], faq, aviso = null, reels = null, resenas = null, notas = [], paraOtroColor = [], buscables = [] }: {
+  /** Todas las que se pueden buscar en esa franja. */
+  buscables?: PrendaBuscable[]
   /** Cuatro prendas que se tejen a pedido, para la franja de otro color. */
   paraOtroColor?: PrendaFranja[]
   notas?: { slug: string; title: string }[]
@@ -61,9 +63,7 @@ export function PortadaSimple({ textos, fotos, secciones, destacadas, yaTejidas,
 
       <Elegidas destacadas={destacadas} yaTejidas={yaTejidas} totalYa={totalYa} discounts={discounts} />
 
-      <div className="sim-asistente"><LugarAsistente donde="entre" /></div>
-
-      <HilosEnPortada prendas={paraOtroColor} />
+      <HilosEnPortada prendas={paraOtroColor} todas={buscables} />
 
       {reels}
 

@@ -46,39 +46,45 @@ export const FIBERS: Fiber[] = ['algodon', 'lana', 'mezcla', 'acrilico', 'fantas
 
 /** Para quien no sabe de lanas: lo mismo que la tabla de la nota "¿La lana
  *  pica?", en una línea por fibra. Cuidado textil general, no promesas. */
-export const FIBER_INFO: Record<Fiber, { label: string; corto: string; abriga: string; pica: string; ideal: string }> = {
+export const FIBER_INFO: Record<Fiber, { label: string; /** En tres palabras, al lado del nombre. */ breve: string; corto: string; abriga: string; pica: string; ideal: string }> = {
   algodon: {
     label: 'Algodón',
+    breve: 'Fresco, no pica',
     corto: 'Fresco y suave, no pica. Se lava fácil y abriga poco.',
     abriga: 'Poco', pica: 'No',
     ideal: 'Tops, sets de verano, bolsos y prendas para piel sensible.',
   },
   lana: {
     label: 'Lana',
+    breve: 'La que más abriga',
     corto: 'La que más abriga y mejor regula la temperatura. Se lava a mano con agua fría. A algunas pieles les pica; la merino, mucho menos.',
     abriga: 'Mucho', pica: 'Puede',
     ideal: 'Buzos y cardigans para el invierno de verdad.',
   },
   mezcla: {
     label: 'Mezclas',
+    breve: 'Abriga y pica poco',
     corto: 'Dos fibras juntas, lo mejor de cada una. Con lana abriga y pica menos que la lana pura; con algodón queda suave y fácil de cuidar.',
     abriga: 'Medio a bastante', pica: 'Poco',
     ideal: 'Prendas de todos los días, de entretiempo a invierno.',
   },
   acrilico: {
     label: 'Acrílico',
+    breve: 'Liviano, fácil de lavar',
     corto: 'Liviano, suave y no pica. Muchos colores y se lava fácil. Con punto cerrado abriga bien.',
     abriga: 'Medio', pica: 'No',
     ideal: 'Prendas de colores vivos y para quien no tolera la lana.',
   },
   fantasia: {
     label: 'Fantasía',
+    breve: 'Con brillo o textura',
     corto: 'Hilados con brillo, textura o relieve: lurex, bouclé, chenille, lentejuelas. Le dan el toque especial a una prenda.',
     abriga: 'Según la fibra', pica: 'Casi nunca',
     ideal: 'Tops de fiesta, detalles, bordes y prendas para lucir.',
   },
   trapillo: {
     label: 'Trapillo y macramé',
+    breve: 'Firme, para bolsos',
     corto: 'Tira de tela o cordón grueso y firme. Aguanta peso y mantiene la forma.',
     abriga: '—', pica: 'No',
     ideal: 'Bolsos, canastos y accesorios.',
@@ -87,6 +93,7 @@ export const FIBER_INFO: Record<Fiber, { label: string; corto: string; abriga: s
     // Incluye los hilados que la tienda no detalla por fibra (Simpson publica de
     // muchos solo gramaje, aguja y temporada): no se les inventa una.
     label: 'Más opciones',
+    breve: 'Para probar otras',
     corto: 'Hilados especiales y de temporada que no vienen detallados por fibra. En cada uno ves el grosor y para qué época es; cómo se sienten y cómo se cuidan, preguntame.',
     abriga: 'Según la temporada', pica: 'Preguntame',
     ideal: 'Probar texturas y colores distintos.',
@@ -256,7 +263,7 @@ export function temporadaDe(specs: string | null | undefined): string | null {
 
 const FAVORITAS: [RegExp, number][] = [
   [/^sole\b/i, 100],
-  [/merino/i, 70],
+  [/^(?!.*vell[oó]n).*merino/i, 70],
   [/ecosoft/i, 60],
 ]
 
@@ -265,7 +272,14 @@ export function esAmigurumi(y: Pick<Yarn, 'name'>): boolean {
   return /amigurumi|gurumi|amigo|\bbaly\b|\bpuff\b/i.test(y.name)
 }
 
-/** "La que más uso": una de las favoritas de Anush. */
+/** El cartelito de las que Anush más usa. Solo Sole es «la que más uso»: Merino y
+ *  Ecosoft las usa a veces (Mati, 13/12 y 27/12/2026). Las demás, sin cartel. */
+export function cartelDe(y: Pick<Yarn, 'name'>): string | null {
+  const i = FAVORITAS.findIndex(([re]) => re.test(y.name))
+  return i < 0 ? null : i === 0 ? 'La que más uso' : 'También la uso'
+}
+
+/** Una de las que Anush usa. */
 export function esFavorita(y: Pick<Yarn, 'name'>): boolean {
   return FAVORITAS.some(([re]) => re.test(y.name))
 }
@@ -308,4 +322,48 @@ export function ordenarLanas<T extends Yarn>(lanas: T[], uso: UsoPrenda = null):
     .map((y, i) => ({ y, i, p: puntajeLana(y, uso) }))
     .sort((a, b) => b.p - a.p || a.i - b.i)
     .map((x) => x.y)
+}
+
+// ── Para quien no sabe de lanas (27/12/2026) ───────────────────────
+// SIAR: "recomendá una, o un par, para que aprenda". Son las que Anush usa más el
+// acrílico antipilling, que es de lo que están hechos sus cardigans Amour y Spring
+// (campo material de las prendas). Cuál de cada marca, por confirmar con Anush. La
+// "Merino 50" no va: es mitad acrílico. El resto, en "Ver todas".
+const PARA_EMPEZAR: [RegExp, string][] = [
+  [/^sole\b/i, 'Algodón. Fresca y suave, no pica. Sirve casi todo el año.'],
+  [/^lana merino worsted/i, 'Lana merino. La que más abriga, y pica mucho menos que la lana común.'],
+  [/^ecosoft/i, 'Casi todo algodón reciclado. Fresca, mate y con cuerpo. No pica.'],
+  [/^fidelio/i, 'Acrílico que no hace pelotitas. Liviano, no pica y se lava fácil.'],
+  [/^trapillo/i, 'Tira de tela gruesa. Firme y resistente, para que el bolso no se deforme.'],
+]
+
+/** Hasta cuatro lanas para arrancar, la primera es la que mejor le va a la prenda.
+ *  Con pocas de estas entre las habilitadas, se completa con las de arriba del orden.
+ *  `deAnush`: las que eligió en Vidriera (sus id), en su orden. Reemplazan a las de acá,
+ *  menos en un bolso, que arranca igual por el trapillo. */
+export function paraEmpezar(lanas: Yarn[], uso: UsoPrenda = null, primero?: string | null, deAnush: string[] = []): { yarn: Yarn; dice: string }[] {
+  const conColor = lanas.filter((y) => y.colors.length > 0)
+  let elegidas = PARA_EMPEZAR.flatMap(([re, dice]) => {
+    if (re.test('trapillo') && uso !== 'bolso') return []
+    const yarn = ordenarLanas(conColor.filter((y) => re.test(y.name)), uso)[0]
+    // Una lana de abrigo no se recomienda para un top, ni un algodón fino de tela para un buzo.
+    return yarn && puntajeLana({ ...yarn, name: '' }, uso) >= 0 ? [{ yarn, dice }] : []
+  })
+  const orden = ordenarLanas(elegidas.map((x) => x.yarn), uso)
+  elegidas.sort((a, b) => orden.indexOf(a.yarn) - orden.indexOf(b.yarn))
+  const suyas = deAnush.flatMap((id) => lanas.find((y) => y.id === id && puntajeLana({ ...y, name: '' }, uso) >= 0) ?? [])
+  if (suyas.length > 0) {
+    const trapillo = uso === 'bolso' ? elegidas.filter((x) => /^trapillo/i.test(x.yarn.name) && !suyas.includes(x.yarn)) : []
+    elegidas = [...trapillo, ...suyas.map((yarn) => ({ yarn, dice: PARA_EMPEZAR.find(([re]) => re.test(yarn.name))?.[1] ?? FIBER_INFO[yarn.fiber].corto }))]
+  }
+  const dest = primero ? lanas.find((y) => y.id === primero) : undefined
+  const lista = dest ? [{ yarn: dest, dice: elegidas.find((x) => x.yarn.id === dest.id)?.dice ?? FIBER_INFO[dest.fiber].corto }, ...elegidas.filter((x) => x.yarn.id !== dest.id)] : elegidas
+  if (lista.length < 2) for (const y of ordenarLanas(lanas, uso)) if (lista.length < 3 && !lista.some((x) => x.yarn.id === y.id)) lista.push({ yarn: y, dice: FIBER_INFO[y.fiber].corto })
+  return lista.slice(0, 4)
+}
+
+/** "Para tops, sets de playa y prendas caladas": lo que dice su ficha o, si no, su tipo. */
+export function paraQue(y: Pick<Yarn, 'about' | 'fiber'>): string {
+  const m = /Ideal para ([^.]+)\./i.exec(y.about ?? '')
+  return m ? `Para ${m[1]}.` : `Para ${FIBER_INFO[y.fiber].ideal.charAt(0).toLowerCase()}${FIBER_INFO[y.fiber].ideal.slice(1)}`
 }

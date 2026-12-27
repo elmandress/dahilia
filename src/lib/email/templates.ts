@@ -31,7 +31,7 @@ export interface WeaverApplicationEmailData {
   experience?: string | null
   skills?: string | null
   availability?: string | null
-  hasMaterials?: boolean
+  hasMaterials?: boolean | null
   portfolio?: string | null
   message?: string | null
 }
@@ -149,7 +149,7 @@ export function ownerNewWeaverApplication(d: WeaverApplicationEmailData): Render
         ['Experiencia', d.experience || '—'],
         ['Sabe tejer', d.skills || '—'],
         ['Disponibilidad', d.availability || '—'],
-        ['Materiales propios', d.hasMaterials ? 'Sí' : 'No'],
+        ...(d.hasMaterials == null ? [] : [['Materiales propios', d.hasMaterials ? 'Sí' : 'No'] as [string, string]]),
         ['Trabajos', d.portfolio || '—'],
         ['Mensaje', d.message || '—'],
       ]),
@@ -321,7 +321,7 @@ export function customerOrderConfirmation(d: OrderEmailData): RenderedEmail {
           'Coordinamos el envío a todo Uruguay o el retiro en Montevideo.',
         ]),
       button: { label: 'Seguir mirando la tienda', url: SHOP_URL },
-      footerNote: '¿Alguna duda? Respondé este mail o escribinos por WhatsApp.',
+      footerNote: `¿Alguna duda? Respondé este mail o escribinos por WhatsApp. Tenés 10 días para arrepentirte de la compra, salvo lo hecho a medida: <a href="${SITE_URL}/arrepentimiento" style="color:#8F3B53;">Botón de arrepentimiento</a>.`,
     }),
   }
 }

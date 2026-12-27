@@ -1,6 +1,6 @@
 import { jsonLdScript } from '@/lib/json-ld'
 import { createClient } from '@/lib/supabase/public'
-import { notFound, permanentRedirect, unstable_rethrow } from 'next/navigation'
+import { notFound, permanentRedirect, redirect, unstable_rethrow } from 'next/navigation'
 import type { Metadata } from 'next'
 import { dropVisibility, type Product, type Category, type Discount } from '@/lib/types'
 import {
@@ -14,11 +14,12 @@ import { ProductDetailsClient } from './ProductDetailsClient'
 import { MaintenanceScreen } from '@/components/MaintenanceScreen'
 import { getEncargosCuposState } from '@/components/EncargosDisponibles'
 import { TiendaClient } from '../TiendaClient'
+import { vidrieraDeTienda } from '@/lib/vidriera'
 import { SITE_URL } from '@/lib/env'
 import { OG_BASE } from '@/lib/og'
 import { botImageUrl } from '@/lib/media'
 import { COMPLEMENT_PREFS } from '@/lib/complements'
-import { slugRedirectTarget } from '@/lib/slug'
+import { destinoDeGuardada, slugRedirectTarget } from '@/lib/slug'
 import { getCategoryGuides } from '@/content/blog'
 import { resolveReels } from '@/lib/reels'
 import { opinionDePrenda } from '@/lib/testimonios'
@@ -136,7 +137,8 @@ export async function generateMetadata({
     // acrílico; sets de playa, de salida y de abrigo). El resto, la fórmula.
     const CATEGORY_TITLES: Record<string, string> = {
       tops: 'Tops de crochet y de hilo tejidos a mano en Uruguay',
-      accesorios: 'Bolsos, bufandas y bandanas tejidos a crochet en Uruguay',
+      // 27/12/2026: se busca "accesorios crochet" (puesto 5) y no estaba la palabra.
+      accesorios: 'Accesorios de crochet: bolsos, bandanas y bufandas en Uruguay',
       // 13/12/2026: "set de crochet" (pos. 2,8–4,2), "conjunto crochet mujer"
       // (5,3) y "set crochet" (4,6): ~47 impresiones uruguayas en 28 días y
       // 0 clics. El title no decía "conjunto" ni "Uruguay".
@@ -300,7 +302,7 @@ export async function generateMetadata({
 
 async function CategoryPage({ slug, category }: { slug: string; category: Category }) {
   // Catálogo cacheado con fallback al snapshot si la DB está caída (ver src/lib/catalog.ts).
-  const { products, categories, colors, discounts, source } = await getCatalog()
+  const { products, categories, colors, discounts, settings, source } = await getCatalog()
 
   const categoryProducts = products.filter((p) => p.category?.slug === slug)
 
@@ -345,6 +347,7 @@ async function CategoryPage({ slug, category }: { slug: string; category: Catego
         conFotoPrimero={source === 'snapshot'}
         key={`cat:${slug}`}
         initialProducts={products}
+        {...vidrieraDeTienda(settings, products)}
         categories={categories}
         colors={colors}
         discounts={discounts}
@@ -368,6 +371,8 @@ async function ProductPage({ slug }: { slug: string }) {
     if (source === 'snapshot') {
       throw new Error(`Supabase caído y sin snapshot para /tienda/${slug}`)
     }
+    const guardada = destinoDeGuardada(slug)
+    if (guardada) redirect(guardada)
     notFound()
   }
 
@@ -548,8 +553,8 @@ async function ProductPage({ slug }: { slug: string }) {
     priceCurrency: 'UYU',
     itemCondition: 'https://schema.org/NewCondition',
     priceValidUntil,
-    // Sin hasMerchantReturnPolicy (04/09/2026): se sacó del sitio todo lo
-    // referido a cambios y devoluciones. Es un campo opcional para Google.
+    // Sin hasMerchantReturnPolicy: es opcional para Google, y los 10 días para
+    // arrepentirse (/arrepentimiento) no corren igual para lo hecho a medida.
     // Merchant listings: destino + tiempos. El "handling" es el tejido de la
     // pieza (semanas del producto → días); el tránsito es el courier en UY.
     shippingDetails: {
@@ -628,7 +633,11 @@ async function ProductPage({ slug }: { slug: string }) {
         hasVariant: variantes.map((v) => ({
           '@type': 'Product',
           name: porModelo ? `${product.name}, ${v.size}` : `${product.name}, talle ${v.size}`,
-          sku: `${product.id}-${v.size}`,
+          // Cada talle repite la descripción: Search Console la pedía en las
+          // fichas de comerciantes, que miran el talle y no el grupo.
+          ...(product.description ? { description: product.description } : {}),
+          // Sin espacios: "Con lurex" daba "sku no válido" (27/12/2026).
+          sku: `${product.id}-${v.size}`.replace(/\s+/g, '-'),
           image: schemaImages[0],
           ...(porModelo ? { pattern: v.size } : { size: v.size }),
           brand,
@@ -753,6 +762,9 @@ export default async function TiendaSlugPage({
         permanentRedirect(`/tienda/${target}`)
       }
     }
+    // Prenda guardada: temporal (307) a propósito, porque puede volver.
+    const guardada = destinoDeGuardada(target ?? slug)
+    if (guardada) redirect(guardada)
     notFound()
   }
 

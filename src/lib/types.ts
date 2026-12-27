@@ -194,7 +194,7 @@ export interface WeaverApplication {
   experience: string | null;      // '<1' | '1-3' | '3-5' | '5+' años
   skills: string | null;          // qué sabe tejer, lista separada por comas
   availability: string | null;    // horas semanales
-  has_materials: boolean;
+  has_materials: boolean | null; // null: no se le preguntó (desde el 27/12/2026)
   portfolio: string | null;       // links a trabajos
   message: string | null;
   status: 'new' | 'contacted' | 'sample' | 'approved' | 'rejected';

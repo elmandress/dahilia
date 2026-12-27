@@ -3,10 +3,12 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { fotoLocal } from '@/lib/media'
 import { dahila } from '@/components/ui/tokens'
-import { FIBERS, FIBER_INFO, GROSORES, esFavorita, getYarns, grosorDe, temporadaDe, type Fiber, type Yarn, type YarnColor } from '@/lib/lanas'
+import { FIBERS, FIBER_INFO, GROSORES, cartelDe, getYarns, grosorDe, temporadaDe, type Fiber, type Yarn, type YarnColor } from '@/lib/lanas'
 import { getCatalog } from '@/lib/catalog'
 import { LANA_DESTACADA_KEY, destacadaDe } from '@/lib/lana-destacada'
 import { OG_BASE } from '@/lib/og'
+import { LanasParaEmpezar } from '@/components/LanasParaEmpezar'
+import { LANAS_ARRANQUE_KEY } from '@/lib/vidriera'
 import { SITE_URL } from '@/lib/env'
 import { jsonLdScript } from '@/lib/json-ld'
 import CatalogoLanas, { type GrupoLanas } from './CatalogoLanas'
@@ -132,8 +134,7 @@ export default async function LanasPage() {
           Las lanas y sus colores
         </h1>
         <p style={{ fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 300, lineHeight: 1.7, color: dahila.ink700, margin: 0 }}>
-          Casi todas las prendas se pueden tejer con otra lana u otro color. Acá están las {yarns.length} lanas con las que trabajo, con sus colores y para qué sirve cada una. Las que más uso van primero.
-          Filtrá por tipo, grosor o temporada, buscá un color y tocalo para verlo en grande. Si no sabés cuál elegir, contame para qué la querés y te aconsejo.
+          Casi todas las prendas se pueden tejer con otra lana u otro color. Son {yarns.length} para elegir; si no sabés de lanas, arrancá por estas cuatro.
         </p>
         <Link href="/encargo#armar" style={{
           display: 'inline-flex', alignItems: 'center', marginTop: 18, minHeight: 48, padding: '0 22px', borderRadius: 999,
@@ -162,6 +163,11 @@ export default async function LanasPage() {
           </div>
         </section>
       )}
+
+      <section aria-labelledby="para-arrancar" style={{ marginBottom: 32 }}>
+        <h2 id="para-arrancar" style={{ ...h2, marginBottom: 16 }}>Para arrancar</h2>
+        <LanasParaEmpezar yarns={yarns} primero={settings[LANAS_ARRANQUE_KEY]} colores="ancla" />
+      </section>
 
       {/* La guía queda plegada: el HTML la trae entera (Google y las IA la
           leen igual), pero la clienta llega directo a elegir. */}
@@ -213,6 +219,7 @@ export default async function LanasPage() {
         </div>
       </details>
 
+      <h2 style={{ ...h2, marginBottom: 16 }}>Todas las lanas</h2>
       <CatalogoLanas grupos={grupos} />
 
       {/* Delegación: CatalogoLanas escucha los clics de los colores acá. */}
@@ -285,7 +292,7 @@ function TarjetaLana({ yarn, fiber }: { yarn: Yarn; fiber: Fiber }) {
       )}
       <div className={s.cuerpo}>
         <div>
-          {esFavorita(yarn) && <span className={`${s.chipInfo} ${s.favorita}`}>La que más uso</span>}
+          {cartelDe(yarn) && <span className={`${s.chipInfo} ${s.favorita}`}>{cartelDe(yarn)}</span>}
           <h3 className={s.nombre}>{yarn.name}</h3>
           {credito && <p className={s.dato}>{credito}</p>}
           {yarn.specs && <p className={s.dato}>{yarn.specs}</p>}

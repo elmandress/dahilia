@@ -1,4 +1,3 @@
-import { LugarAsistente } from '@/components/LugarAsistente'
 import { CabezalIg } from '@/components/CabezalIg'
 import type { Metadata } from 'next'
 import { LinkMedido } from '@/components/LinkMedido'
@@ -177,7 +176,6 @@ export default async function IgLandingPage() {
         </section>
       )}
       <Link href="/tienda?utm_source=instagram&utm_medium=bio&utm_campaign=tienda" className="ig-tienda">Ver toda la tienda</Link>
-      <LugarAsistente donde="ig" />
 
       {/* A medida, arriba (08/12/2026). Lo que más se pide por Instagram y
           WhatsApp es encargar, y el anuncio que mejor anduvo ("te tejemos un

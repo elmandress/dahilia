@@ -10,6 +10,7 @@ import { OG_BASE } from '@/lib/og'
 import { SITE_URL } from '@/lib/env'
 import { getYarns, getProductYarns } from '@/lib/lanas'
 import { LANA_DESTACADA_KEY, destacadaDe } from '@/lib/lana-destacada'
+import { LANAS_ARRANQUE_KEY, leerLista } from '@/lib/vidriera'
 import { getListingPrice, getPrimaryPhoto, hasPriceRange } from '@/lib/types'
 import type { PrendaArmador } from './ArmaTuEncargo'
 
@@ -146,6 +147,7 @@ export default async function EncargoPage() {
         prendas={prendas}
         yarns={yarnsPublicas}
         destacada={destacada && { id: destacada.lana.id, frase: destacada.frase }}
+        arranque={leerLista(settings[LANAS_ARRANQUE_KEY]).map((x) => x.slug)}
         encargosCupos={getEncargosCuposState(settings)}
         processEnabled={getSetting('pdp_process_enabled') === 'true'}
         // Pasos propios del encargo (13/12/2026): los de la ficha decían

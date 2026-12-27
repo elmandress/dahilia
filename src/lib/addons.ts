@@ -50,7 +50,7 @@ export type AddonAction =
 /**
  * Qué ofrece cada sugerencia (QA-06, CRO-22). Un toque solo si no hay nada que
  * elegir: 0 o 1 variante disponible. Con más (Pulseras Terra: Lisas, Con lurex,
- * Con caracolas), un link a la ficha: sin devoluciones, una variante que nadie
+ * Con caracolas), un link a la ficha: una variante que nadie
  * eligió es un pedido equivocado. Es la misma regla que "Completá el look".
  */
 export function addonAction(p: Product, discounts: Discount[] = []): AddonAction {

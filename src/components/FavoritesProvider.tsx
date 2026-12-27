@@ -168,6 +168,7 @@ function FavoriteToast({ show }: { show: boolean }) {
     <div
       role="status"
       aria-live="polite"
+      className="aviso-abajo"
       style={{
         position: 'fixed', left: '50%', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 22px)',
         transform: `translateX(-50%) translateY(${show ? '0' : '14px'})`,

@@ -21,7 +21,7 @@ import { ArmaTuEncargo, type EncargoEnviado, type PrendaArmador } from './ArmaTu
 const encargoAtajo: React.CSSProperties = { color: dahila.wine600, fontWeight: 400, textDecoration: 'underline', textUnderlineOffset: 3 }
 
 export default function EncargoForm({
-  whatsappUrl, encargosCupos, processEnabled = false, processSteps = [], porWhatsApp = false, prendas, yarns, destacada = null, opinion = null,
+  whatsappUrl, encargosCupos, processEnabled = false, processSteps = [], porWhatsApp = false, prendas, yarns, destacada = null, arranque, opinion = null,
 }: {
   whatsappUrl: string
   encargosCupos: EncargosCuposState
@@ -33,6 +33,8 @@ export default function EncargoForm({
   yarns: Yarn[]
   /** La lana que Anush promociona estos días (/admin/lanas). */
   destacada?: { id: string; frase: string } | null
+  /** Las lanas para arrancar que eligió Anush en Vidriera. */
+  arranque?: string[]
   opinion?: Opinion | null
 }) {
   const { shippingEstimate } = useCart()
@@ -171,7 +173,7 @@ export default function EncargoForm({
       <ArmaTuEncargo
         whatsappUrl={whatsappUrl}
         prendas={prendas}
-        yarns={yarns} destacada={destacada}
+        yarns={yarns} destacada={destacada} arranque={arranque}
         soloWhatsApp={porWhatsApp}
         onEnviado={setEnviado}
         opinion={opinion}
