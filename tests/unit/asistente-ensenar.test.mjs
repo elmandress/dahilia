@@ -29,7 +29,7 @@ test('vacío, todo queda igual: la misma hoja y las mismas respuestas', async ()
   assert.equal(N.instruccionesClienta(sin), N.instruccionesClienta(vacio))
   assert.equal(N.hojaRevisor(sin), N.hojaRevisor(vacio))
   assert.doesNotMatch(N.instruccionesClienta(sin) + N.hojaRevisor(sin), /ENSEÑÓ|"anush"/)
-  assert.match((await preguntar(sin, 'hacen cambios?')).respuesta, /los ves con Anush antes de comprar/)
+  assert.match((await preguntar(sin, 'hacen cambios?')).respuesta, /10 días corridos para arrepentirte/)
   assert.match(readFileSync(new URL('../../src/lib/asistente/tienda.ts', import.meta.url), 'utf8'), /ensenado: leerPares\(s\.asistente_saber\)/)
   // Aunque la IA invente el número de una que no existe.
   assert.doesNotMatch((await preguntar(sin, 'das clases?', { anush: [1], respuesta: 'Contame qué buscás.' })).respuesta, /Anush dice/)
@@ -58,13 +58,13 @@ test('en cambios, retiro, pago, reservas y alergias reemplaza al texto de siempr
   assert.equal((await preguntar(E, 'hay que pagar una seña?')).respuesta, 'Anush dice: «Sí, el 50% de seña y el resto al terminar.»')
   // Preguntó otra cosa del mismo tema: va lo de siempre y lo que ella enseñó.
   assert.match((await preguntar(E, 'aceptan mercado pago?')).respuesta, /Se paga con Anush por WhatsApp/)
-  assert.match((await preguntar(tienda(PARES), 'y las devoluciones?')).respuesta, /los ves con Anush antes de comprar\. Anush dice: «Sí, hasta 7 días/)
+  assert.match((await preguntar(tienda(PARES), 'y las devoluciones?')).respuesta, /10 días corridos.*lo ves con Anush\. Anush dice: «Sí, hasta 7 días/)
 })
 
 test('borrada, deja de decirla', async () => {
   const E = tienda(PARES.slice(1)), r = await preguntar(E, 'das clases de crochet?', { anush: [1], respuesta: 'Eso no lo tengo, te lo dice Anush.' })
   assert.doesNotMatch(r.respuesta + hojas[0], /sábados/)
-  assert.match((await preguntar(tienda([]), 'hacen cambios?')).respuesta, /los ves con Anush/)
+  assert.match((await preguntar(tienda([]), 'hacen cambios?')).respuesta, /10 días corridos/)
 })
 
 test('no pisa un precio, un talle, un plazo, el stock, un descuento ni el envío, y el panel dice por qué', async () => {

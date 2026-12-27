@@ -6,6 +6,7 @@ import { CartProvider } from '@/components/CartProvider'
 import { FavoritesProvider } from '@/components/FavoritesProvider'
 import { CartDrawer } from '@/components/CartDrawer'
 import { BackToTop } from '@/components/BackToTop'
+import { seccionesConFoto } from '@/lib/vidriera'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { WhatsAppFloat } from '@/components/WhatsAppFloat'
@@ -304,7 +305,7 @@ export default async function RootLayout({
               showOfertas={showOfertas}
               showColecciones={showColecciones}
               showRegalo={catalog.settings.regalo_enabled !== 'false'}
-              categories={catalog.categories.map((c) => ({ slug: c.slug, label: c.name }))}
+              categories={seccionesConFoto(catalog.settings, catalog.categories, catalog.products.filter((p) => p.status === 'active')).map(({ slug, nombre, foto, prenda }) => ({ slug, nombre, foto, prenda }))}
               readyToShipCount={catalog.products.filter(isReadyToShip).length}
               waUrl={waUrl}
             />

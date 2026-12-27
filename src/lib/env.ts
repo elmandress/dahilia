@@ -27,5 +27,5 @@ export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://dahila.uy'
 
 // Studio / agency credit — surfaced in the footer and meta tags.
 export const STUDIO_NAME = 'SIAR'
-export const STUDIO_URL = 'https://siaruy.netlify.app'
+export const STUDIO_URL = 'https://siar.uy/'
 export const STUDIO_INSTAGRAM = 'https://instagram.com/siar.uy'

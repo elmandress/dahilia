@@ -2,7 +2,7 @@ import type { Article } from '../types'
 
 // 12/10/2026. Pregunta de quien duda por el precio ("¿cuánto dura?", aparece
 // en Search Console). Sin prometer años: lo que hace durar o gastar una
-// prenda tejida, por fibra, con los cuidados del catálogo y las horas reales.
+// prenda tejida, por fibra, con los cuidados del catálogo y las horas de cada ficha.
 export const article: Article = {
   slug: 'cuanto-dura-una-prenda-tejida-a-mano',
   title: '¿Cuánto dura una prenda tejida a mano? Lo que la gasta y lo que la cuida',
@@ -70,7 +70,7 @@ export const article: Article = {
     },
     {
       type: 'p',
-      text: 'Detrás de cada pieza hay horas reales de trabajo: el Spring cardigan, por ejemplo, lleva unas 16 horas de tejido, medidas. Ese tiempo es también lo que hace que esté pensada para durar, y no para una sola temporada.',
+      text: 'Detrás de cada pieza hay horas de trabajo: el Spring cardigan, por ejemplo, lleva unas 16 horas de tejido. Ese tiempo es también lo que hace que esté pensada para durar, y no para una sola temporada.',
     },
     {
       type: 'shopCta',

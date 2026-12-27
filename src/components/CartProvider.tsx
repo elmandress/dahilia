@@ -610,6 +610,7 @@ export function CartProvider({
       <div
         role="alert"
         aria-live="assertive"
+        className="aviso-abajo"
         style={{
           position: 'fixed', left: '50%', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 22px)',
           transform: `translateX(-50%) translateY(${addError ? '0' : '14px'})`,

@@ -13,15 +13,9 @@ export default function TiendaLoading() {
   return (
     <div role="status" aria-live="polite" style={{ maxWidth: 1280, margin: '0 auto', padding: '40px 24px 0' }}>
       <span className="sr-only">Cargando la tienda…</span>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 32 }}>
-        <div className="sk-shimmer" style={{ width: 60, height: 11, borderRadius: 4 }} />
-        <div className="sk-shimmer" style={{ width: 320, height: 44, borderRadius: 6 }} />
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, marginBottom: 32, paddingBottom: 24, borderBottom: '1px solid rgba(31,26,27,0.08)' }}>
-        {[1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="sk-shimmer" style={{ width: 80, height: 32, borderRadius: 999 }} />
-        ))}
+      <div className="sk-shimmer" style={{ width: 120, height: 40, borderRadius: 6, marginBottom: 28 }} />
+      <div className="sk-rubros">
+        {[1, 2, 3, 4, 5, 6, 7].map((i) => <div key={i} className="sk-shimmer" />)}
       </div>
 
       <div
@@ -55,6 +49,9 @@ export default function TiendaLoading() {
           background-size: 200% 100%;
           animation: sk-shimmer-anim 1.6s linear infinite;
         }
+        .sk-rubros { display: flex; gap: 14px; margin-bottom: 108px; overflow: hidden; }
+        .sk-rubros > div { flex: 0 0 104px; height: 124px; border-radius: 12px; }
+        @media (max-width: 640px) { .sk-rubros { gap: 10px; margin-bottom: 92px; } .sk-rubros > div { flex-basis: 76px; height: 88px; } }
         @media (max-width: 720px) {
           .tienda-skeleton-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 14px !important; row-gap: 32px !important; }
         }

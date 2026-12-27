@@ -1,92 +1,49 @@
 /* Los ovillos del asistente (components/ovillos). Rosa del logo, fondos de la tienda. */
 .ov { display: block; flex: none; background-repeat: no-repeat; pointer-events: none; }
+/* Lanita chica: un solo cuadro de 7 KB que viaja adentro de esta hoja. Se dibuja junto con
+   la página, sin esperar otra descarga (27/12/2026). */
+.ov[data-gesto="asoma"] { background: url("data:image/webp;base64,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") 0 0 / 100% 100% no-repeat; }
 @keyframes ov-pasa { from { background-position-x: 0; } to { background-position-x: var(--ov-fin); } }
-.ac-lugar:empty { display: none; }
-.ov-traza { fill: none; stroke: #fff; stroke-width: 14; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ov-dibuja 1s cubic-bezier(.45, .05, .35, 1) forwards; }
-@keyframes ov-dibuja { to { stroke-dashoffset: 0; } }
-@keyframes ov-sube { from { opacity: 0; transform: translateY(10px); } }
-.ov-ia { position: absolute; left: 50%; bottom: -3px; padding: 0 8px; transform: translateX(-50%); white-space: nowrap; border: 2px solid #fff; border-radius: 999px; background: #8F3B53; color: #fff; font: 600 11px/18px var(--font-sans); }
-.ov-cerrar { position: absolute; right: 2px; top: 2px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #4A4143; cursor: pointer; }
-.ov-campo { display: flex; align-items: center; min-height: 52px; padding: 0 5px 0 0; border: 1px solid rgba(31, 26, 27, .22); border-radius: 14px; background: #fff; transition: border-color .2s; }
-.ov-campo:focus-within { border-color: #8F3B53; }
-.ov-campo input { flex: 1; min-width: 0; height: 50px; padding: 0 4px 0 16px; border: 0; background: none; color: #1F1A1B; font: 400 16px var(--font-sans); outline: 0; }
-.ov-campo input::placeholder { color: #6B6063; opacity: 1; }
-.ov-camara, .ov-ir { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 11px; background: none; color: #1F1A1B; cursor: pointer; }
-.ov-ir { background: #1F1A1B; color: #fff; transition: background .2s; }
-.ov-ir:disabled { background: #EFE7E8; color: #6B6063; cursor: default; }
-.ov-nota { margin: 14px 0 0; color: #5B5053; font: 400 12.5px/1.4 var(--font-sans); }
-.ov-toda { min-height: 44px; padding: 0; border: 0; background: none; color: #8F3B53; font: 400 14.5px var(--font-sans); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; cursor: pointer; }
-.ov-respuesta { display: flex; flex-direction: column; align-items: stretch; gap: 14px; margin-top: 18px; color: #1F1A1B; font: 400 16px/1.45 var(--font-sans); text-align: left; }
-.ov-respuesta .ac-msj { animation: ov-sube .4s ease both; }
-.ov-respuesta .ac-tarjetas { margin-inline: 0; padding-inline: 0; }
-.ov-respuesta .ac-tarjeta { max-width: 190px; }
-.ov-respuesta .ov-toda { align-self: flex-start; }
-.ov-aviso { margin: 0; font-size: 14.5px; }
-.ov1 :focus-visible, .ov5 :focus-visible { outline: 2px solid #8F3B53; outline-offset: 2px; }
-.ov-campo input:focus-visible { outline: 0; }
-@media (hover: hover) { .ov-ir:not(:disabled):hover { background: #8F3B53; } }
-
-/* 1. Rueda y subraya */
-.ov1 { position: fixed; left: max(8px, env(safe-area-inset-left)); bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 40; width: 84px; height: 84px; }
-.ov1-bola { display: block; position: relative; z-index: 3; width: 84px; height: 84px; }
-.ov1-bola button { position: relative; display: block; width: 84px; height: 84px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.ov1-cartel { position: absolute; left: 74px; bottom: 6px; z-index: 1; width: min(286px, calc(100vw - 166px)); padding: 14px 14px 10px 18px; border-radius: 18px; background: #fff; box-shadow: 0 10px 34px -12px rgba(31, 26, 27, .38), 0 0 0 1px rgba(31, 26, 27, .06); animation: ov-sube .35s ease both; transform-origin: 0 100%; }
-.ov1-cartel b { display: block; padding-right: 26px; color: #1F1A1B; font: 400 17px/1.25 var(--font-sans); white-space: nowrap; }
-.ov1-cartel .ov-campo { min-height: 46px; margin-top: 18px; border-radius: 12px; }
-.ov1-cartel .ov-campo input { height: 44px; padding-left: 12px; }
-.ov1-cartel .ov-ir { width: 38px; height: 38px; border-radius: 9px; }
-.ov1-cartel small { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 -6px; color: #5B5053; font: 400 12.5px var(--font-sans); }
-.ov1-cartel small button { min-height: 40px; padding: 0 0 0 12px; border: 0; background: none; color: #5B5053; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.ov1-hilo { position: absolute; left: 0; bottom: 6px; z-index: 2; overflow: visible; pointer-events: none; }
-
-/* El canasto, al bajar */
-.ov5 { container-type: inline-size; position: relative; overflow: hidden; padding: 28px 18px 18px; border-radius: 18px; background: #FFFAEB; text-align: center; }
-.ov5 h2 { margin: 0; color: #1F1A1B; font: 300 26px/1.15 var(--font-display); text-wrap: balance; }
-.ov5-dice { max-width: 46ch; margin: 10px auto 0; color: #4A4143; font: 400 15.5px/1.45 var(--font-sans); text-wrap: pretty; }
-.ov5-campo { position: relative; z-index: 2; max-width: 560px; margin: 16px auto 0; }
-.ov5-campo .ov-campo { min-height: 58px; padding: 0 9px 0 6px; border-color: transparent; border-radius: 999px; }
-.ov5-campo .ov-ir { width: 42px; height: 42px; border-radius: 50%; }
-.ov5-costura { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.ov5-o { position: relative; z-index: 2; margin: 10px 0 -4px; color: #5B5053; font: 400 14px var(--font-sans); }
-.ov5-canasto { position: relative; z-index: 1; display: flex; justify-content: center; gap: clamp(4px, 4cqi, 56px); margin: 6px 0; }
-.ov5-uno { position: relative; flex: 0 1 116px; min-width: 0; padding: 0 0 10px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* El ovillo va centrado sobre su texto aunque la columna sea más angosta que él. */
-.ov5-bola { display: block; height: 92px; }
-.ov5-bola > .ov { position: relative; left: 50%; margin-left: -46px; }
-.ov5-uno[data-salta] .ov5-bola { animation: ov5-salto .62s ease; }
-@keyframes ov5-salto { 0%, 12% { transform: none; } 42% { transform: translateY(-22px); } 72% { transform: none; } 84% { transform: translateY(-5px); } 100% { transform: none; } }
-.ov5-uno b { position: relative; display: inline-block; padding: 0 5px; background: #FFFAEB; color: #1F1A1B; font: 400 15px/1.3 var(--font-sans); text-wrap: balance; }
-.ov5-uno svg { position: absolute; left: 50%; bottom: 0; margin-left: -42px; overflow: visible; }
-.ov5 .ov-respuesta { max-width: 720px; margin: 14px auto 0; }
-.ov5 .ov-respuesta .ac-msj { position: relative; z-index: 1; }
-.ov5 .ov-nota { max-width: 52ch; margin-inline: auto; text-wrap: balance; }
-.ov-nota a { color: #8F3B53; text-decoration: underline; text-underline-offset: 3px; }
-.ov-teje p { margin: 12px 0 0; color: #4A4143; font-size: 15px; text-align: center; }
-.ov-teje { min-height: 122px; padding-top: 14px; --punto: url("/pj/o/punto.webp"); --borde: url("/pj/o/borde.webp"); }
-.ov-teje[data-color="celeste"] { --punto: url("/pj/o/punto-cel.webp"); --borde: url("/pj/o/borde-cel.webp"); }
-.ov-teje[data-color="mostaza"] { --punto: url("/pj/o/punto-mos.webp"); --borde: url("/pj/o/borde-mos.webp"); }
-.ov-tela { position: relative; z-index: 1; width: 280px; height: 76px; margin: 0 auto; }
+.ov-teje { padding-left: 4px; --punto: url("/pj/o/punto.webp"); --borde: url("/pj/o/borde.webp"); }
+.ov-teje p { margin: 6px 0 0; color: #1F1A1B; font-size: 17px; }
+.ov-tela { position: relative; width: 160px; height: 58px; margin: 0 80px 22px 0; transform: scale(1.4); transform-origin: 0 0; }
 .ov-hechas, .ov-fila { position: absolute; left: 0; background: var(--punto) 0 0 / 20px 11px; }
 .ov-hechas::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 6px; background: var(--borde) 0 100% / 20px 17px repeat-x; }
 .ov-fila { height: 17px; background: var(--borde) 0 0 / 20px 17px repeat-x; }
 .ov-aguja { position: absolute; left: 0; top: 0; width: 27px; height: 30px; background: url("/pj/o/aguja.webp") 0 0 / 100% 100% no-repeat; }
-.ov-hilo-largo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
-@container (min-width: 700px) {
-  .ov5 h2 { font-size: 32px; }
-  .ov-tela { width: 420px; }
-}
 
-/* Un solo ovillo por vez, y nunca encima de lo que hay que tocar. */
-body:has(.asistente-chat) .ov1 { display: none; }
-@media (min-width: 721px) { body:has(.ov1) .vip-callout { bottom: 122px !important; } body:has(.asistente-chat) .ov1 { display: block; } body:has(.ov1[data-abierto]) .vip-callout { display: none; } }
+/* La entrada: una pastilla blanca abajo a la izquierda, con el ovillo entero y "Preguntame".
+   Está siempre a la vista. Al presentarse crece hasta la frase y vuelve a su tamaño en el
+   mismo lugar: nunca se va. La bola mide 43 px adentro de un dibujo de 64. */
+.lanita { position: fixed; left: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 40; transition: bottom .25s, margin .25s; }
+.lanita-boton { position: relative; display: block; width: 184px; height: 48px; padding: 0; border: 0; border-radius: 24px; background: #fff; box-shadow: 0 10px 26px -10px rgba(31, 26, 27, .5), 0 0 0 1px rgba(143, 59, 83, .35); color: #7A2F45; font-family: var(--font-sans); text-align: left; cursor: pointer; transition: width .6s cubic-bezier(.3, .8, .3, 1), height .6s cubic-bezier(.3, .8, .3, 1), box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+.lanita-bola { position: absolute; left: -6px; bottom: -4px; transform-origin: 20% 90%; transition: transform .6s cubic-bezier(.3, .8, .3, 1); }
+.lanita-corta, .lanita-dice { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; white-space: nowrap; transition: opacity .25s .3s; }
+.lanita-corta { left: 53px; gap: 7px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.lanita-corta svg { position: absolute; left: -4px; bottom: 3px; overflow: visible; }
+.lanita-corta i { padding: 0 6px; border-radius: 6px; background: #8F3B53; color: #fff; font: 600 13px/20px var(--font-sans); }
+.lanita-dice { left: 72px; color: #1F1A1B; font-size: 18px; font-weight: 500; opacity: 0; }
+.lanita[data-estado="saluda"] .lanita-boton { width: min(334px, calc(100vw - 24px)); height: 60px; border-radius: 30px; }
+.lanita[data-estado="saluda"] .lanita-bola { transform: scale(1.28); }
+.lanita[data-estado="saluda"] .lanita-corta { opacity: 0; transition-delay: 0s; }
+.lanita[data-estado="saluda"] .lanita-dice { opacity: 1; }
+.lanita[data-baja] .lanita-boton { width: 48px; transition-duration: .25s; }
+.lanita[data-baja] .lanita-corta { opacity: 0; transition: opacity .1s; }
+.lanita[data-estado="chica"] .lanita-dice { transition-delay: 0s; }
+.lanita-boton:focus-visible { outline: 3px solid #8F3B53; outline-offset: 3px; }
+@media (hover: hover) { .lanita-boton:hover { box-shadow: 0 10px 26px -8px rgba(31, 26, 27, .55), 0 0 0 2px #8F3B53; } }
+@media (min-width: 721px) { .lanita { left: 24px; bottom: 26px; } }
+@media (max-width: 480px) { body:has(.lanita[data-estado="saluda"]) .whatsapp-float { opacity: 0 !important; pointer-events: none; } }
+@media (max-width: 345px) { .lanita-dice { left: 62px; font-size: 16px; } }
+/* Con ella siempre abajo, lo demás que se fija de ese lado va arriba y nada se pisa. */
+.vip-callout { transition: bottom .25s; }
+body:has(.lanita) .vip-callout { bottom: 92px !important; }
+body:has(.lanita) .pregunta-freno { bottom: calc(env(safe-area-inset-bottom, 0px) + 82px) !important; }
 @media (max-width: 720px) {
-  body:has(.vip-callout) .ov1 { display: none; }
-  body:has(.pdp-sticky-bar.is-visible) .ov1 { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
+  body:has(.lanita) .aviso-abajo { bottom: calc(env(safe-area-inset-bottom, 0px) + 82px) !important; }
+  body:has(.lanita) .vip-callout { bottom: 80px !important; }
+  body:has(.pdp-sticky-bar.is-visible) .lanita { bottom: calc(env(safe-area-inset-bottom, 0px) + 92px); }
+  body:has(.pdp-sticky-bar):has(.lanita) .vip-callout { bottom: 158px !important; }
+  html[data-asistente] .site-footer { padding-bottom: 84px !important; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ov, .ov-respuesta .ac-msj, .ov1-cartel, .ov5-uno[data-salta] .ov5-bola { animation: none !important; }
-  .ov-traza { animation: none; stroke-dashoffset: 0; }
-}
-
-@media (max-width: 389px) { .ov5-uno b { padding: 0 2px; font-size: 14px; } .ov5-canasto { gap: 2px; } }
+@media (prefers-reduced-motion: reduce) { .ov { animation: none !important; } .lanita *, .lanita, .vip-callout { transition: none !important; } }

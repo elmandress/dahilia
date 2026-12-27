@@ -141,6 +141,15 @@ const NAV_ITEMS = [
     ),
   },
   {
+    href: '/admin/vidriera',
+    label: 'Vidriera',
+    icon: (
+      <svg fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 10.5v9h15v-9M3 7.5L5.25 3.75h13.5L21 7.5a2.6 2.6 0 01-4.5 1.75A3 3 0 0112 9.25a3 3 0 01-4.5 0A2.6 2.6 0 013 7.5zM8.25 13.5h7.5v6" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/reels',
     label: 'Videos',
     icon: (
@@ -221,7 +230,7 @@ const SIN_RESPUESTA_MS = 48 * 3_600_000
 const NAV_GROUPS: Array<{ title: string | null; hrefs: string[]; mas?: string[] }> = [
   { title: null, hrefs: ['/admin', '/admin/asistente'] },
   { title: 'Día a día', hrefs: ['/admin/encargos', '/admin/pedidos', '/admin/produccion', '/admin/tejedoras', '/admin/carritos'] },
-  { title: 'Tu tienda', hrefs: ['/admin/productos', '/admin/lanas', '/admin/reels', '/admin/colecciones'], mas: ['/admin/categorias', '/admin/colores'] },
+  { title: 'Tu tienda', hrefs: ['/admin/productos', '/admin/vidriera', '/admin/lanas', '/admin/reels', '/admin/colecciones'], mas: ['/admin/categorias', '/admin/colores'] },
   { title: 'Vender más', hrefs: ['/admin/estrategia', '/admin/descuentos'], mas: ['/admin/cupones', '/admin/testimonios', '/admin/suscriptores', '/admin/blog'] },
   { title: 'Ajustes', hrefs: ['/admin/configuracion'] },
 ]

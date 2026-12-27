@@ -896,7 +896,8 @@ export default function CarritoClient({ whatsappUrl, whatsappLabel, featuredProd
           margin: 0, textAlign: 'center',
           fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink700, lineHeight: 1.5,
         }}>
-          No pagás nada ahora: se abre WhatsApp con tu pedido ya escrito y coordinamos {sinTalles ? 'envío y pago' : 'talle, envío y pago'}.
+          No pagás nada ahora: se abre WhatsApp con tu pedido ya escrito y coordinamos {sinTalles ? 'envío y pago' : 'talle, envío y pago'}. Tenés 10 días para{' '}
+          <Link href="/arrepentimiento" style={{ color: 'inherit', textUnderlineOffset: 3 }}>arrepentirte</Link>, salvo lo hecho a tu medida.
         </p>
 
         {/* Prueba social pegada al botón (13/12/2026), el mismo bloque que la

@@ -1,111 +1,103 @@
 import type { Article } from '../types'
 
-// Temporada de verano. Search Console (13/09/2026) ya muestra búsquedas de
-// playa sin una página que las conteste: "bolso playa" (posición 78), "bolso
-// para playa" (63), "tote bag playa" (9), "conjunto tejido playa" (1).
+// Temporada de verano. Search Console, Uruguay, 28/11 al 25/12/2026: "tote bag
+// playa" (59 veces, puesto 5,7), "tote playa", "bolso tejido playa". El título y
+// la dirección no se tocan. 27/12/2026: rehecha con prendas y fotos de la tienda.
+// PARA ANUSH: ¿qué llevás vos en la tote un día de playa? Su lista va en el arranque.
 export const article: Article = {
   slug: 'accesorios-tejidos-para-la-playa',
   title: 'Accesorios tejidos para la playa: bolsos, sets y bandanas que aguantan el verano',
   metaTitle: 'Bolso de playa tejido a crochet y otros accesorios',
   description:
-    'Qué bolso tejido llevar a la playa, cómo usar un set o una bandana con sol y viento, y cómo cuidar el algodón de la sal y la arena para que dure varios veranos.',
+    'Qué bolso tejido llevar a la playa, qué ponerte al salir del agua y cómo sacarle la sal y la arena al algodón para que te dure varios veranos.',
   excerpt:
-    'El crochet y la playa se llevan bien por una razón práctica: el tejido abierto respira y deja salir la arena. Qué llevar y cómo cuidarlo para que dure.',
+    'Qué entra en el bolso, qué te ponés al salir del agua y qué hacer al volver para que todo llegue bien al verano que viene.',
   cluster: 'comprar',
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-13',
-  updatedAt: '2026-12-25',
-  hero: { src: '/photos/blog/tote-de-playa-arena.jpg', alt: 'Tote de playa tejida a crochet sobre la arena, con protector solar y lentes de sol', position: '50% 55%' },
+  updatedAt: '2026-12-27',
+  hero: { src: '/photos/blog/tote-de-playa-arena.jpg', alt: 'Tote de playa tejida a crochet, abierta sobre la arena, con cremas, lentes de sol y flores', position: '50% 55%' },
   relatedCategorySlug: 'accesorios',
-  relatedProductSlugs: ['tote-bag-de-playa', 'beach-set', 'poncho-ete', 'bandana'],
-  relatedArticleSlugs: ['tops-de-crochet-para-verano', 'bolsos-de-crochet-por-que-duran', 'como-lavar-crochet-a-mano'],
+  relatedProductSlugs: ['cinturon-nudo-dia', 'bolso-lola', 'bolso-a-cuadros', 'top-summer'],
+  relatedArticleSlugs: ['salida-de-playa-tejida-cual-elegir', 'tops-de-crochet-para-verano', 'como-lavar-crochet-a-mano'],
   body: [
     {
       type: 'p',
-      text: 'Un bolso tejido en la playa no es solo una cuestión de estilo. El tejido abierto deja pasar el aire y deja salir la arena, que es justo lo que no hace un bolso de tela cerrada. Es el truco de siempre de los bolsos de red.',
+      text: 'La toalla, el mate, el protector y el libro que no vas a leer. Todo eso entra en la [tote de playa](/tienda/tote-bag-de-playa). Y a la vuelta, cuando la sacudís, la arena se va sola: el tejido es abierto y no tiene dónde quedarse.',
     },
-    { type: 'callout', title: 'La versión corta', text: 'Para la playa conviene un bolso tejido en algodón, como una tote: el tejido abierto respira y deja salir la arena. Sumá un set tejido para tomar sol y una bandana para el viento. Después de cada día, enjuagalos con agua dulce y secalos en plano a la sombra, así duran varios veranos.' },
+    { type: 'callout', title: 'La versión corta', text: 'Para la playa conviene un bolso de algodón y tejido abierto. Arriba de la malla, un poncho calado o un conjunto. Para el viento, una bandana. Al volver, agua dulce y a secar a la sombra.' },
 
-    { type: 'h2', text: 'El bolso' },
+    { type: 'h2', text: 'El bolso, según el plan' },
     {
-      type: 'p',
-      text: 'La [tote de playa](/tienda/tote-bag-de-playa) está pensada para eso: entra la toalla, el mate, el protector y el libro, y el tejido abierto deja salir la arena solo. Está tejida en algodón.',
-    },
-    {
-      type: 'p',
-      text: 'Para la tarde en la rambla o para salir después de la playa, la [mini tote](/tienda/mini-tote-bag) alcanza: celular, llaves, billetera y listo.',
-    },
-    {
-      type: 'p',
-      text: 'Si querés un bolso que vaya de la ciudad a la arena, el Margot está tejido en trapillo premium, con flecos y asa ajustable: el [Margot butter](/tienda/bolso-margot-butter) en colores de tendencia y el [Margot cherry](/tienda/bolso-margot-cherry) en los tonos del atardecer, para darle color a un look neutro.',
-    },
-    {
-      type: 'ul',
+      type: 'prendas',
       items: [
-        '**Para llevar todo a la playa:** la tote de playa, en algodón y con el tejido abierto que deja salir la arena.',
-        '**Para ir de la ciudad a la playa:** un Margot, con asa ajustable.',
-        '**Para lo justo:** la mini tote.',
+        { slug: 'tote-bag-de-playa', text: '**Todo el día.** Grande y abierta, de algodón.' },
+        { slug: 'mini-tote-bag', text: '**Una vuelta por la rambla.** Celular, llaves, billetera y listo.' },
+        { slug: 'bolso-margot-butter', text: '**De la arena a la cena.** De trapillo, con flecos y asa que se ajusta.' },
+        { slug: 'bolso-margot-cherry', text: '**Si vas de un solo color.** El mismo Margot, en los tonos del atardecer.' },
       ],
-    },
-
-    { type: 'h2', text: 'El set' },
-    {
-      type: 'p',
-      text: 'Un set de playa tejido son piezas pensadas juntas, del mismo hilado y el mismo punto. El [BEACH set](/tienda/beach-set) funciona junto o por separado, del balneario al chiringuito sin pasar por casa. Si buscás algo para ponerte arriba de la malla, en [salida de playa tejida](/blog/salida-de-playa-tejida-cual-elegir) están comparados el poncho, la falda y el vestido.',
     },
     {
       type: 'image',
-      src: '/photos/blog/beach-set-en-plano.jpg',
-      alt: 'BEACH set tejido a crochet en algodón: top y falda, apoyados en plano',
-      width: 1000,
-      height: 1361,
-      caption: 'El [BEACH set](/tienda/beach-set): piezas que funcionan juntas o por separado.',
-      href: '/tienda/beach-set',
-    },
-    {
-      type: 'note',
-      text: 'Algo general de cualquier traje de baño tejido, no de un modelo en particular: es para tomar sol y para el agua tranquila más que para nadar mucho. Mojado, el algodón pesa más y el punto cede un poco.',
+      src: '/photos/blog/margot-y-pulseras-en-la-playa.jpg',
+      alt: 'Dos bolsos Margot con flecos y tres pulseras tejidas, sobre una toalla a rayas en la arena',
+      width: 900,
+      height: 1200,
+      caption: 'Los dos Margot y las [pulseras Terra](/tienda/pulseras-terra), que vienen lisas, con brillo o con caracolas.',
     },
 
-    { type: 'h2', text: 'La bandana' },
+    { type: 'h2', text: 'Qué te ponés al salir del agua' },
     {
       type: 'p',
-      text: 'Con el viento de la costa, una [bandana](/tienda/bandana) sujeta el pelo. Después de la playa pasa al cuello o se ata a la cartera. Son cuatro horas de crochet en algodón.',
+      text: 'Seguís mojada, hay viento y falta un rato para irse. Ahí sirve algo que se ponga de una y que deje pasar el aire.',
     },
-
-    { type: 'h2', text: 'Cómo cuidarlos para que duren varios veranos' },
     {
-      type: 'steps',
+      type: 'prendas',
       items: [
-        {
-          title: 'Enjuagá con agua dulce',
-          text: 'Después de la playa, un enjuague con agua fría y sin jabón saca la sal y la arena. La sal que queda seca en la fibra la vuelve más áspera.',
-        },
-        {
-          title: 'Sacá el agua sin retorcer',
-          text: 'Apretá con una toalla, como en el [lavado a mano](/blog/como-lavar-crochet-a-mano). Retorcer deforma el punto.',
-        },
-        {
-          title: 'Secá a la sombra y en plano',
-          text: 'El sol directo aclara los colores, y colgado, el peso del agua estira el tejido.',
-        },
-        {
-          title: 'Vaciá la arena antes de guardar',
-          text: 'Dale vuelta al bolso y sacudilo: la arena que queda adentro raspa el tejido con el uso.',
-        },
+        { slug: 'poncho-ete', text: 'Calado y con flecos. Va arriba de la malla de tarde y arriba de un jean a la noche.' },
+        { slug: 'beach-set', text: 'En algodón. Las piezas se usan juntas o por separado.' },
       ],
     },
     {
-      type: 'note',
-      text: 'Lo del sol y la sal vale para cualquier fibra natural. El detalle de cada material está en la [guía de materiales](/blog/materiales-de-una-prenda-tejida).',
+      type: 'p',
+      text: 'Si estás entre un poncho, una falda y un vestido, están comparados en [salida de playa tejida: cuál elegir](/blog/salida-de-playa-tejida-cual-elegir).',
+    },
+
+    { type: 'h2', text: 'La bandana, para algo más que el pelo' },
+    {
+      type: 'p',
+      text: 'En la costa siempre hay viento, y una [bandana](/tienda/bandana) te saca el pelo de la cara. Después pasa al cuello, a la cartera o a la cadera, como en la foto.',
+    },
+    {
+      type: 'image',
+      src: '/photos/blog/bandana-flecos-cadera.jpg',
+      alt: 'Bandana tejida a crochet con flecos, atada a la cadera sobre un jean claro',
+      width: 1080,
+      height: 1378,
+      caption: 'La bandana, atada a la cadera. Lleva unas cuatro horas de tejido.',
+      href: '/tienda/bandana',
+    },
+
+    { type: 'h2', text: 'Al volver, tres cosas' },
+    {
+      type: 'steps',
+      items: [
+        { title: 'Sacudí la arena', text: 'El bolso, dado vuelta. La arena que queda adentro raspa el tejido.' },
+        { title: 'Enjuagá con agua dulce y fría', text: 'La sal seca deja la fibra áspera. Para sacar el agua, apretá con una toalla y no retuerzas.' },
+        { title: 'Secá a la sombra, en plano', text: 'El sol se come el color. Y colgado, el tejido se estira con el peso del agua.' },
+      ],
+    },
+    {
+      type: 'p',
+      text: 'Cuando toque un lavado de verdad, el paso a paso está en [cómo lavar crochet a mano](/blog/como-lavar-crochet-a-mano).',
     },
     {
       type: 'shopCta',
-      title: 'Todo para la playa',
-      text: 'Totes, bandanas y bolsos tejidos a mano, con el precio a la vista.',
-      href: '/tienda/accesorios',
-      label: 'Ver accesorios',
+      title: 'Para llevarte algo estas vacaciones',
+      text: 'Lo que ya está tejido sale sin espera. Lo demás se teje cuando lo pedís, y la ficha te dice entre qué fechas estaría.',
+      href: '/tienda?ya=1',
+      label: 'Ver lo que ya está tejido',
     },
 
     { type: 'h2', text: 'Preguntas frecuentes' },
@@ -114,25 +106,17 @@ export const article: Article = {
       items: [
         {
           q: '¿Un bolso tejido aguanta el peso de las cosas de playa?',
-          a: 'Sí, si está bien tejido y el asa está bien unida al cuerpo del bolso. Qué mirar está en la nota sobre [por qué duran los bolsos de crochet](/blog/bolsos-de-crochet-por-que-duran).',
+          a: 'Sí, si está bien tejido y el asa está bien unida al cuerpo del bolso. Qué mirar está en [por qué duran los bolsos de crochet](/blog/bolsos-de-crochet-por-que-duran).',
         },
         {
-          q: '¿Se puede meter al agua un set tejido?',
-          a: 'Sí, pero es para tomar sol y para el agua tranquila más que para nadar mucho. Después, enjuague con agua dulce y secado en plano a la sombra.',
+          q: '¿Me puedo meter al agua con un conjunto tejido?',
+          a: 'Un baño tranquilo, sí. Para nadar mucho, no: mojado, el algodón pesa más y el punto cede un poco. Al salir, agua dulce.',
         },
         {
           q: '¿Qué material conviene para la playa?',
-          a: 'El algodón, que respira y se lava fácil. Los bolsos del catálogo en trapillo reciclado son más firmes y aguantan más peso.',
-        },
-        {
-          q: '¿Llega para estas vacaciones?',
-          a: 'Lo que ya está tejido sale enseguida: está junto en [ya tejidas](/tienda?ya=1). Lo demás se teje cuando lo pedís y la ficha muestra entre qué fechas estaría.',
+          a: 'El algodón: es fresco y se lava fácil.',
         },
       ],
-    },
-    {
-      type: 'note',
-      text: 'Las tres formas de llevar la bandana (pelo, cuello y cartera) están en [bandana tejida: cómo usarla](/blog/bandana-tejida-como-usarla).',
     },
   ],
 }

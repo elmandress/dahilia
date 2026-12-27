@@ -1,111 +1,105 @@
 import type { Article } from '../types'
 
+// Segunda más vista: 2.604 apariciones en tres meses, 0,9 % de clics ("como lavar
+// crochet", puesto 5,3). 27/12/2026: el paso a paso va primero y más corto.
+// PARA ANUSH: faltan fotos de ella lavando (la pileta, el pionono con la toalla y
+// la prenda secando). Hoy no hay ninguna y es lo que más le falta a esta nota.
 export const article: Article = {
   slug: 'como-lavar-crochet-a-mano',
   title: 'Cómo lavar una prenda de crochet a mano, paso a paso',
   metaTitle: 'Cómo lavar crochet a mano sin que se deforme',
   description:
-    'El paso a paso para lavar a mano una prenda tejida a crochet: temperatura, jabón, cuánto tiempo y los cuatro errores que arruinan el punto.',
+    'Seis pasos para lavar crochet a mano sin que se estire: qué agua, qué jabón, el truco de la toalla y qué cambia si es algodón, acrílico o lana.',
   excerpt:
-    'Diez minutos y una palangana. El lavado es el momento donde más prendas tejidas se arruinan, y también el más fácil de hacer bien.',
+    'Diez minutos, una palangana y dos toallas. Qué hacer, y los tres errores que más prendas arruinan.',
   cluster: 'cuidados',
   role: 'support',
   funnel: 'TOFU',
   publishedAt: '2026-08-31',
-  // 12/10/2026: sección por fibra con las prendas reales (573 impresiones en
-  // 28 días y casi sin clics hacia la tienda).
-  updatedAt: '2026-10-12',
+  updatedAt: '2026-12-27',
   hero: { src: '/photos/blog/mini-bufanda-rayas-en-plano.jpg', alt: 'Mini bufanda tejida a crochet a rayas verdes y crudas, apoyada en plano', position: '50% 50%' },
   relatedCategorySlug: 'tops',
-  relatedProductSlugs: ['top-summer', 'cardigan-cruzado'],
-  relatedArticleSlugs: ['como-cuidar-prendas-de-crochet', 'como-guardar-prendas-tejidas'],
+  relatedProductSlugs: ['mini-tote-bag', 'mini-bufandas', 'poncho', 'cardigan-3-4'],
+  relatedArticleSlugs: ['primeros-auxilios-prenda-tejida', 'como-guardar-prendas-tejidas', 'como-cuidar-prendas-de-crochet'],
   body: [
     {
       type: 'p',
-      text: 'Si tenés una prenda tejida a mano y estás por lavarla por primera vez, esta es la parte que importa. El lavado es donde se arruina la mayoría de las prendas de crochet, y no por falta de cuidado: por hacer lo mismo que uno hace con el resto de la ropa.',
+      text: 'La mancha casi nunca es el problema. Las prendas tejidas se arruinan después, en el lavarropas o colgadas de un broche. A mano son diez minutos, y sale igual que entró.',
     },
     {
       type: 'callout',
       title: 'La versión corta',
-      text: 'Agua fría, jabón neutro disuelto antes, movimientos suaves, sin retorcer, y a secar en horizontal a la sombra. Nada de lavarropas ni secarropas.',
-    },
-
-    { type: 'h2', text: 'Qué necesitás' },
-    {
-      type: 'ul',
-      items: [
-        'Una palangana o la pileta del baño limpia.',
-        'Jabón neutro. Sirve un jabón específico para lana o prendas delicadas, o un jabón neutro común. Evitá detergentes con blanqueadores o suavizantes fuertes.',
-        'Dos toallas secas grandes.',
-        'Una superficie plana donde extender la prenda mientras seca.',
-      ],
+      text: 'Agua fría, jabón neutro disuelto antes, movimientos suaves. No la retuerzas: sacale el agua con una toalla. A secar en plano, a la sombra.',
     },
 
     { type: 'h2', text: 'El paso a paso' },
     {
+      type: 'p',
+      text: 'Necesitás una palangana, jabón neutro o para lana y dos toallas grandes. Nada con blanqueador.',
+    },
+    {
       type: 'steps',
       items: [
-        {
-          title: 'Preparás el agua',
-          text: 'Llenás la palangana con agua fría y disolvés el jabón **antes** de meter la prenda. Si tirás el jabón encima del tejido queda concentrado en un punto y cuesta enjuagarlo.',
-        },
-        {
-          title: 'Sumergís, no dejás en remojo',
-          text: 'Metés la prenda y la movés con suavidad durante dos o tres minutos. No hace falta dejarla horas: el remojo largo no limpia más y sí afloja el punto.',
-        },
-        {
-          title: 'Apretás, no frotás',
-          text: 'Para las zonas más usadas (cuellos, puños) apretás con la mano abierta. Frotar el tejido contra sí mismo es lo que hace que la lana se apelmace.',
-        },
-        {
-          title: 'Enjuagás con agua a la misma temperatura',
-          text: 'Cambiás el agua las veces que haga falta hasta que salga sin jabón. El salto de temperatura entre lavado y enjuague es otro de los motivos por los que una prenda se afieltra.',
-        },
-        {
-          title: 'Sacás el agua con toalla',
-          text: 'Apretás sin retorcer, extendés la prenda sobre una toalla seca, enrollás toalla y prenda juntas como un pionono y presionás. La toalla se lleva el agua sin estirar el tejido.',
-        },
-        {
-          title: 'Secás en plano',
-          text: 'Extendés sobre la segunda toalla seca, a la sombra, y le devolvés la forma con las manos: hombros derechos, puños parejos, largo acomodado. Así como la dejes, así va a secar.',
-        },
+        { title: 'Primero el jabón, después la prenda', text: 'Llená la palangana con agua fría y disolvé el jabón. Si lo tirás arriba del tejido, queda en un solo lugar y cuesta sacarlo.' },
+        { title: 'Dos o tres minutos', text: 'Metela y movela despacio. Dejarla horas en remojo no limpia más, y afloja el punto.' },
+        { title: 'Apretá, no frotes', text: 'En cuello y puños, con la mano abierta. Frotar es lo que apelmaza la lana.' },
+        { title: 'Enjuagá con agua igual de fría', text: 'Hasta que salga sin espuma. El cambio brusco de temperatura también la apelmaza.' },
+        { title: 'Hacé un pionono', text: 'Extendela sobre una toalla seca, enrollá las dos juntas y apretá. La toalla se lleva el agua y el tejido no se estira.' },
+        { title: 'Acomodala y dejala', text: 'En plano, a la sombra, sobre la otra toalla. Hombros derechos y largo parejo: como la dejes, así va a secar.' },
       ],
     },
-
-    { type: 'h2', text: 'Los cuatro errores que hay que evitar' },
     {
-      type: 'ol',
-      items: [
-        '**Agua caliente.** Combinada con movimiento, es lo que afieltra la lana. Y el afieltrado no tiene vuelta atrás.',
-        '**Retorcer para escurrir.** Es el gesto más natural del mundo y el que más deforma. Toalla siempre.',
-        '**Colgar mojada.** El peso del agua estira los hombros y el largo. Una prenda colgada mojada puede crecer varios centímetros y no volver.',
-        '**Secarropas.** Calor y tambor: encoge, endurece y aplasta el relieve del punto.',
-      ],
+      type: 'image',
+      src: '/photos/blog/bufanda-y-guantes-crochet-crudo.jpg',
+      alt: 'Bufanda y mitones tejidos a crochet en crudo, extendidos en plano',
+      width: 1200,
+      height: 1600,
+      caption: 'Así, extendida y sin nada encima. Calculá entre uno y dos días, y dala vuelta a la mitad.',
     },
 
-    { type: 'h2', text: 'Según la fibra de tu prenda Dahila' },
-    {
-      type: 'p',
-      text: 'El paso a paso de arriba sirve para todas. Lo que cambia, según de qué está tejida, es dónde tener más cuidado. La fibra de cada pieza está en su ficha.',
-    },
+    { type: 'h2', text: 'Los tres errores que más arruinan' },
     {
       type: 'ul',
       items: [
-        '**Algodón** (los tops [SUMMER](/tienda/top-summer) y [DUNA](/tienda/top-duna), el [Granny’s cardigan](/tienda/granny-s-cardigan), la [Bandana](/tienda/bandana)): es la más fácil. Lo que más la cuida es secarla a la sombra, para que no pierda color.',
-        '**Acrílico antipilling** (el [Spring cardigan](/tienda/spring-cardigan), el [Cardigan amour](/tienda/cardigan-amour)): aguanta bien el lavado; lo importante es no retorcerlo para que no pierda la forma.',
-        '**Con lana** (el [Sweater cherry](/tienda/sweater-cherry), la [Bufanda SOPHIE](/tienda/bufanda-sophie)): agua fría y sin frotar. El agua caliente y el roce la apelmazan.',
-        '**Trapillo** (los bolsos como el [Bolso LOLA](/tienda/bolso-lola)): a mano, y que seque bien abierto antes de guardarlo.',
+        '**Agua caliente.** Con movimiento, afieltra la lana. Encoge, y casi nunca vuelve.',
+        '**Colgarla mojada.** El agua pesa y el tejido cede. Crece varios centímetros.',
+        '**Secarropas.** Calor y golpes: encoge y aplasta el punto.',
       ],
+    },
+    {
+      type: 'p',
+      text: 'Si ya pasó, todavía puede haber arreglo: está en [primeros auxilios para una prenda tejida](/blog/primeros-auxilios-prenda-tejida).',
+    },
+
+    { type: 'h2', text: 'Algodón, acrílico o lana: qué cambia' },
+    {
+      type: 'table',
+      head: ['Es de', 'Lo que más importa'],
+      rows: [
+        ['Algodón', 'Secar a la sombra, para que no pierda color. Es la más fácil'],
+        ['Acrílico', 'No retorcer, para que no pierda la forma'],
+        ['Lana o mezcla', 'Agua fría y nada de frotar'],
+        ['Trapillo', 'Que seque bien abierto. Es grueso y guarda agua'],
+      ],
+    },
+    {
+      type: 'p',
+      text: 'En la tienda, la fibra está en cada ficha, en "¿De qué es?".',
     },
 
     { type: 'h2', text: '¿Cada cuánto conviene lavar?' },
     {
       type: 'p',
-      text: 'Menos seguido de lo que pensás. La lana y el algodón se ventilan solos, así que si no hay mancha ni olor, airear la prenda entre usos alcanza. Cada lavado, por más cuidadoso que sea, es desgaste: lavar solo cuando hace falta es en sí mismo una forma de cuidarla.',
+      text: 'Menos de lo que pensás. Si no hay mancha ni olor, con airearla una noche alcanza. Cada lavado gasta un poco, aunque lo hagas bien.',
     },
+
+    { type: 'h2', text: 'Si querés algo que no te dé trabajo' },
     {
-      type: 'note',
-      text: 'La instrucción base (agua fría, jabón neutro, secado horizontal a la sombra, sin secarropas) es la que Dahila entrega con cada prenda. El resto del paso a paso es cuidado textil general para tejidos a mano.',
+      type: 'prendas',
+      items: [
+        { slug: 'top-summer', text: 'Algodón. En verano es lo que más se lava.' },
+        { slug: 'bandana', text: 'Algodón, y chiquita: se lava en el momento.' },
+      ],
     },
 
     { type: 'h2', text: 'Preguntas frecuentes' },
@@ -113,34 +107,30 @@ export const article: Article = {
       type: 'faq',
       items: [
         {
+          q: '¿Se puede lavar el crochet en el lavarropas?',
+          a: 'Mejor no. El tambor estira y golpea el tejido, y eso no siempre vuelve. A mano son diez minutos.',
+        },
+        {
           q: '¿Puedo usar suavizante?',
-          a: 'Mejor no. El suavizante deja una película que apelmaza la fibra natural y le quita el aire al punto, que es justamente lo que da la caída del tejido a mano.',
+          a: 'Mejor no. Deja una película que apelmaza la fibra y le quita aire al punto.',
         },
         {
           q: '¿Cuánto tarda en secar?',
-          a: 'Depende del grosor y del clima, pero calculá entre un día y dos. Si la das vuelta a mitad del proceso, seca más parejo y sin olor a humedad.',
+          a: 'Entre uno y dos días, según el grosor y el clima. Dala vuelta a la mitad para que seque parejo.',
         },
         {
           q: '¿Y si destiñe?',
-          a: 'En el primer lavado puede soltar algo de color, sobre todo en tonos intensos. Lavala sola las primeras veces y con agua fría, que es la que menos suelta color.',
+          a: 'En el primer lavado puede soltar algo, sobre todo los colores fuertes. Lavala sola las primeras veces y con agua fría.',
         },
         {
-          q: '¿Sirve el lavado en seco?',
-          a: 'No hace falta. Una prenda tejida a mano se lava mejor en casa, en frío y a mano, que con los solventes de una tintorería.',
+          q: '¿Sirve la tintorería?',
+          a: 'No hace falta. En casa, en frío y a mano queda mejor.',
         },
       ],
     },
     {
       type: 'p',
-      text: 'Si querés el panorama completo (lavado, secado, guardado y arreglos en un solo lugar), está todo en la [guía de cuidado de prendas de crochet](/blog/como-cuidar-prendas-de-crochet).',
-    },
-
-    {
-      type: 'shopCta',
-      title: 'Tejido para usar, no para guardar',
-      text: 'Tops, cardigans y accesorios tejidos a mano en Montevideo, en tu talle y tus colores.',
-      href: '/tienda',
-      label: 'Ver la tienda',
+      text: 'Guardado, bolitas y arreglos están en la [guía de cuidado de prendas de crochet](/blog/como-cuidar-prendas-de-crochet).',
     },
   ],
 }

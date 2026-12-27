@@ -355,6 +355,11 @@ export default function AdminDashboardPage() {
       {/* 3. Lo que Anush puede mostrar: las lanas y los reels estaban al fondo del menú. */}
       <h3 className="ini-titulo">Mostrá en la tienda</h3>
       <div className="ini-vidriera">
+        <Link href="/admin/vidriera">
+          <b>Vidriera</b>
+          <span>Las destacadas, las fotos y las lanas que se ven primero</span>
+          <small>Abrir</small>
+        </Link>
         <Link href="/admin/lanas">
           <b>Lanas</b>
           <span>{vidriera.destacada ? `Destacás ${vidriera.destacada}` : 'Elegí una para destacar esta semana'}</span>

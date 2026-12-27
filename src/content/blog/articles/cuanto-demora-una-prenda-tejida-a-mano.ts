@@ -1,119 +1,105 @@
 import type { Article } from '../types'
 
+// 27/12/2026: rehecha. Las horas cargadas en cada ficha van primero; las otras se
+// corrigieron para que no las contradigan (decía tops de 11 a 16 horas
+// y el Top Roma lleva 5 y media; conjuntos de 16 a 20 y el de playa lleva 10).
 export const article: Article = {
   slug: 'cuanto-demora-una-prenda-tejida-a-mano',
   title: 'Cuánto demora una prenda tejida a mano (y por qué)',
   metaTitle: 'Cuánto demora tejer una prenda a mano a crochet',
   description:
-    'Cuántas horas lleva tejer a crochet un top, un cardigan o un bolso, cuánto tarda desde el pedido hasta que llega y qué hace que una pieza demore más.',
+    'Las horas que lleva tejer un top, un cardigan o un bolso, prenda por prenda, y cuánto falta entre que lo pedís y que te llega.',
   excerpt:
-    'Un bolso chico son unas cinco horas de trabajo. Un cardigan, de 16 a más de 20. Acá está el detalle de por qué una prenda tejida a mano tarda lo que tarda.',
+    'Un bolso son unas cuatro horas. Un cardigan, dieciséis o más. Cuánto se tarda en tejer cada cosa y cuánto en llegarte, que es otra cuenta.',
   cluster: 'a-medida',
   role: 'support',
   funnel: 'BOFU',
   publishedAt: '2026-09-04',
-  // 12/10/2026: primera medición cronometrada (Spring cardigan, 16 h) y bloque
-  // measuredHours, que suma solo cada prenda que se mida en el admin.
-  updatedAt: '2026-12-25',
-  hero: { src: '/photos/blog/top-maresia-flor-tejida.jpg', alt: 'Top MARESIA tejido a crochet en blanco, con una flor lila tejida en el frente', position: '50% 50%' },
+  updatedAt: '2026-12-27',
+  hero: { src: '/photos/blog/chaleco-granny-con-camisa.jpg', alt: 'Chaleco grannys tejido a crochet con cuadrados de flores, puesto sobre una camisa blanca', position: '50% 35%' },
   relatedCategorySlug: 'cardigans',
-  relatedProductSlugs: ['cardigan-3-4', 'bolso-lola', 'top-summer'],
-  relatedArticleSlugs: ['como-encargar-prenda-a-medida', 'cuanto-cuesta-una-prenda-tejida-a-mano'],
+  relatedProductSlugs: ['cardigan-3-4', 'bolso-lola', 'top-summer', 'bandana'],
+  relatedArticleSlugs: ['como-encargar-prenda-a-medida', 'cuanto-cuesta-una-prenda-tejida-a-mano', 'regalar-ropa-sin-saber-el-talle'],
   body: [
     {
       type: 'p',
-      text: 'Cuando alguien pregunta "¿para cuándo lo tenés?", en general está preguntando dos cosas distintas: cuántas horas de trabajo lleva la pieza, y en cuánto tiempo le va a llegar. No son lo mismo, y conviene separarlas.',
+      text: 'El chaleco de la foto lleva unas ocho horas de tejido. Una jornada entera, cuadradito por cuadradito. Pero si lo pedís hoy no te llega mañana: cuánto se tarda en tejerlo y cuánto en tenerlo en tu casa son dos cuentas distintas.',
     },
     {
       type: 'callout',
       title: 'La versión corta',
-      text: 'Las horas de tejido de una pieza van de unas 3 para un accesorio chico a entre 16 y más de 20 para un cardigan. El plazo de entrega es otra cosa: depende de cuántos pedidos hay antes del tuyo. El plazo actualizado de cada pieza está siempre en su ficha de producto. Si no podés esperar, mirá [lo que ya está tejido](/tienda?ya=1).',
+      text: 'Un accesorio chico lleva unas 3 horas. Un cardigan, 16 o más. La fecha de entrega depende además de los pedidos que haya antes, y está en la ficha de cada prenda. Si estás apurada, mirá [lo que ya está tejido](/tienda?ya=1).',
     },
 
-    { type: 'h2', text: 'Las horas de tejido, por tipo de pieza' },
+    { type: 'h2', text: 'Las horas de cada prenda' },
+    {
+      type: 'measuredHours',
+      title: 'Horas aproximadas de tejido',
+      text: 'Cambian un poco con el talle, el punto y el grosor del hilo.',
+    },
     {
       type: 'p',
-      text: 'Estos son los tiempos aproximados de trabajo real que lleva cada familia de prenda. Son horas de tejido efectivo: no incluyen el diseño, las pruebas de punto ni el armado final.',
+      text: 'Para lo que no está en la lista, calculá más o menos esto:',
     },
     {
       type: 'ul',
       items: [
-        '**Accesorios chicos** (bandana, mini bufanda): entre 3 y 5 horas.',
-        '**Bufandas y calentadores:** alrededor de 5 horas.',
-        '**Bolsos:** de 5 a 10 horas según el tamaño y el punto.',
-        '**Tops:** entre 11 y 16 horas, según el largo y el calado.',
-        '**Sets de varias piezas:** entre 16 y 20 horas.',
+        '**Bandana o mini bufanda:** de 3 a 5 horas.',
+        '**Bufanda o calentadores:** unas 5 horas.',
+        '**Bolso:** de 4 a 10 horas.',
+        '**Top:** de 5 a 16 horas. Cuanto más calado y largo, más.',
         '**Poncho:** cerca de 19 horas.',
-        '**Cardigans:** de 16 a más de 20 horas, según el modelo.',
+        '**Conjunto:** de 10 a 20 horas.',
+        '**Cardigan:** de 16 horas para arriba. Cuanto más largo y más cerrado el punto, más.',
       ],
-    },
-    {
-      type: 'note',
-      text: 'Son los tiempos estimados que usa el taller para planificar la producción, no una medición cronometrada pieza por pieza. Varían con el punto, el grosor de la lana y el talle: un mismo modelo en XL lleva más horas que en S.',
-    },
-    {
-      type: 'measuredHours',
-      title: 'Medido en el taller',
-      text: 'Estas sí están cronometradas: prenda por prenda, con reloj, mientras se tejía. La lista crece a medida que se miden más piezas.',
     },
 
     { type: 'h2', text: 'Por qué un cardigan lleva cuatro veces más que un bolso' },
     {
-      type: 'p',
-      text: 'No es solo tamaño. En un bolso, el tejido es parejo y repetitivo: una vez que arrancó, avanza. Una prenda que se usa sobre el cuerpo tiene que resolver además la forma (sisas, escote, hombros, mangas), y cada una de esas partes se teje contando puntos, se prueba, y a veces se desteje y se rehace.',
+      type: 'prendas',
+      items: [
+        { slug: 'bolso-margot-cherry', text: '**Unas 4 horas.** Hilo grueso y un tejido que avanza parejo.' },
+        { slug: 'spring-cardigan', text: '**Unas 16 horas.** Espalda, frentes, mangas y cada flor por separado.' },
+      ],
     },
     {
       type: 'p',
-      text: 'A eso se suma que en una prenda grande cualquier error se paga caro: un aumento de más en la línea 40 se nota recién en la 60, y para arreglarlo hay que volver. Por eso las piezas de más horas no son las más grandes, sino las que más forma tienen.',
+      text: 'No es solo el tamaño. Un bolso no tiene que calzarte. Un cardigan sí: hay que darle forma a los hombros y a las mangas, contando puntos. Y si aparece un error veinte vueltas atrás, hay que destejer hasta ahí.',
     },
 
-    { type: 'h2', text: 'Horas de trabajo no es lo mismo que plazo de entrega' },
-    {
-      type: 'p',
-      text: 'Veinte horas de tejido no son veinte horas de reloj. Nadie teje veinte horas seguidas: se teje en tandas, y además hay otras piezas en producción antes que la tuya. El plazo real de entrega es entonces la suma de tres cosas:',
-    },
+    { type: 'h2', text: '¿Y para cuándo me llega?' },
     {
       type: 'steps',
       items: [
-        {
-          title: 'La cola de pedidos',
-          text: 'Cuántas piezas hay pedidas antes de la tuya. Es lo que más varía a lo largo del año: en temporada de regalos se estira, en meses tranquilos casi no existe.',
-        },
-        {
-          title: 'Las horas de la pieza',
-          text: 'Las de la lista de más arriba. Un accesorio entra en un hueco de la semana; un cardigan necesita que se le reserve tiempo.',
-        },
-        {
-          title: 'El envío',
-          text: 'Una vez terminada y revisada, se despacha. Ese tramo se coordina por WhatsApp según a dónde va.',
-        },
+        { title: 'Los pedidos que hay antes', text: 'Es lo que más cambia. Cerca de las fiestas y del Día de la Madre se junta más.' },
+        { title: 'El tejido', text: 'Las horas de arriba, repartidas en varios días. Nadie teje dieciséis horas seguidas.' },
+        { title: 'El envío', text: 'Va aparte y depende de a dónde sea.' },
       ],
     },
     {
-      type: 'callout',
-      title: 'Dónde ver el plazo real',
-      text: 'Cada ficha de producto muestra el plazo vigente de esa pieza, y se actualiza según cómo viene la producción. Es el número que manda: esta nota explica de dónde sale, la ficha te dice cuánto es hoy.',
+      type: 'p',
+      text: 'No hace falta que saques la cuenta: la ficha de cada prenda te dice entre qué fechas estaría si la pedís hoy.',
     },
 
-    { type: 'h2', text: 'Qué hace que una pieza demore más de lo previsto' },
+    { type: 'h2', text: 'Si la necesitás para una fecha' },
+    {
+      type: 'p',
+      text: 'Decila en el primer mensaje. Con la fecha sabida se ve enseguida si entra. Si no entra, hay salidas: una prenda con menos horas, el mismo modelo más simple o algo que ya esté tejido.',
+    },
     {
       type: 'ul',
       items: [
-        '**Un color que hay que conseguir.** Si la lana del color que elegiste no está en el taller, primero hay que comprarla.',
-        '**Medidas fuera de tabla.** Un ajuste a medida puede sumar una prueba intermedia antes de seguir.',
-        '**Punto calado o multicolor.** Los puntos que cambian de color o llevan calados avanzan bastante más lento que un punto parejo.',
-        '**Temporada.** Noviembre y diciembre son los meses de más pedidos del año; mayo también, por el Día de la Madre.',
+        '**Un color que hay que ir a comprar** suma días.',
+        '**Muchos cambios de color** también: cada uno es un hilo que se corta y se esconde.',
+        '**Medidas fuera de la tabla** pueden necesitar una prueba en el medio.',
       ],
     },
-
-    { type: 'h2', text: 'Si tenés una fecha límite' },
     {
-      type: 'p',
-      text: 'Decila desde el primer mensaje, no al final. Con la fecha sobre la mesa se puede saber de entrada si entra o no, y si no entra, proponer algo que sí: otra pieza de menos horas, o el mismo modelo en una versión más simple.',
-    },
-    {
-      type: 'p',
-      text: 'Es la diferencia entre una expectativa acordada y una decepción evitable: casi todos los problemas de plazo salen de una fecha que nunca se dijo en voz alta.',
+      type: 'shopCta',
+      title: '¿Tenés una fecha en mente?',
+      text: 'Contame qué querés y para cuándo, y te digo si llego antes de que lo encargues.',
+      href: '/encargo',
+      label: 'Consultar un encargo',
     },
 
     { type: 'h2', text: 'Preguntas frecuentes' },
@@ -122,38 +108,25 @@ export const article: Article = {
       items: [
         {
           q: '¿Puedo apurar un pedido?',
-          a: 'A veces sí, dependiendo de cómo venga la cola y de qué pieza sea. Preguntá con la fecha concreta que necesitás y te decimos si entra.',
+          a: 'A veces sí, según qué prenda sea y cuántas haya antes. Preguntá con la fecha exacta.',
         },
         {
           q: '¿Me avisan mientras se teje?',
-          a: 'Sí. Los encargos tienen un código de seguimiento y se avisa en cada cambio de estado; además siempre podés escribir por WhatsApp y preguntar cómo viene.',
+          a: 'Sí. Los encargos tienen un código de seguimiento y se avisa en cada cambio de estado. También podés preguntar por WhatsApp.',
         },
         {
-          q: '¿Por qué dos prendas parecidas tienen plazos distintos?',
-          a: 'Porque el plazo depende de la cola del momento y del punto de cada modelo. Un top de punto parejo y otro con calado se ven parecidos y llevan horas muy distintas.',
+          q: '¿Desde cuándo cuenta el plazo?',
+          a: 'Desde que el pedido queda confirmado con modelo, talle y color.',
         },
         {
-          q: '¿El plazo cuenta desde que pago o desde que escribo?',
-          a: 'Desde que el pedido queda confirmado con todos los detalles definidos (modelo, talle, color). Mientras se están definiendo cosas, la pieza todavía no entró a la cola.',
-        },
-        {
-          q: '¿Tienen algo listo para llevar ya?',
-          a: 'A veces sí. Las piezas que ya están tejidas aparecen juntas en [Ya tejidas](/tienda?ya=1): son las que salen más rápido porque no hay que tejerlas.',
+          q: '¿Hay algo listo para llevar ya?',
+          a: 'Suele haber. Está junto en [Ya tejidas](/tienda?ya=1).',
         },
       ],
     },
-
     {
       type: 'p',
-      text: 'Si lo que querés es una pieza hecha con tus medidas y tus colores, el paso a paso está en [cómo encargar una prenda a medida](/blog/como-encargar-prenda-a-medida). Y si te interesa entender de dónde sale el precio de algo que lleva estas horas, está explicado en [cuánto cuesta una prenda tejida a mano](/blog/cuanto-cuesta-una-prenda-tejida-a-mano).',
-    },
-
-    {
-      type: 'shopCta',
-      title: '¿Tenés una fecha en mente?',
-      text: 'Contanos qué querés y para cuándo, y te decimos si llegamos antes de que encargues.',
-      href: '/encargo',
-      label: 'Consultar un encargo',
+      text: 'Si lo querés con tus medidas y tus colores, está explicado en [cómo encargar una prenda a medida](/blog/como-encargar-prenda-a-medida).',
     },
   ],
 }

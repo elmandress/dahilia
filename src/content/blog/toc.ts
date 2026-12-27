@@ -47,6 +47,10 @@ function blockText(blocks: Block[]): string {
         chunks.push(b.items.map((f) => `${f.q} ${f.a}`).join(' ')); break
       case 'image':
         chunks.push(b.caption ?? ''); break
+      case 'prendas':
+        chunks.push(b.items.map((x) => x.text ?? '').join(' ')); break
+      case 'precios':
+        chunks.push(b.title, b.text ?? '', b.rows.map((r) => r.label).join(' ')); break
       case 'table':
         chunks.push(b.head.join(' '), b.rows.flat().join(' ')); break
     }

@@ -1,8 +1,10 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
 import Image from '@/components/ui/Foto'
 import type { Block } from '@/content/blog/types'
+import { ImagenConRespaldo } from '@/components/ui/ImagenConRespaldo'
 import { dahila } from '@/components/ui/tokens'
-import { BLUR_DATA_URL } from '@/lib/types'
+import { BLUR_DATA_URL, formatPrice } from '@/lib/types'
 import { RichText } from './RichText'
 import { headingId } from '@/content/blog/toc'
 
@@ -15,21 +17,90 @@ import { headingId } from '@/content/blog/toc'
  * navegador como HTML, sin JS de hidratación propio. Es lo que hace que una
  * nota larga siga siendo liviana en un celular de gama media.
  */
-/** Prenda con horas de tejido medidas (para el bloque measuredHours). */
-export type MeasuredPiece = { name: string; slug: string; hours: number }
+/** Prenda con horas de tejido cargadas (para el bloque measuredHours). */
+export type MeasuredPiece = { name: string; slug: string; hours: number; precio: string }
+/** Lo que una nota muestra de una prenda, leído del catálogo (bloques prendas y precios). */
+export type PrendaDeNota = { name: string; foto: string; alt: string; precio: string; min: number; max: number; /** Se elige talle. */ talles: boolean }
+/** Lo que se ve al lado de un botón (page.tsx). */
+export type FotoDeBoton = { slug: string; foto: string; alt: string; precio: string | null }
 
-export function ArticleBody({ blocks, measured = [] }: { blocks: Block[]; measured?: MeasuredPiece[] }) {
+/** `fotos`: las lanas, antes de la tercera parte. Las prendas ya vienen como bloques
+ *  (lib/nota-prendas). */
+export function ArticleBody({ blocks, measured = [], prendas = {}, ctas = {}, fotos }: { blocks: Block[]; measured?: MeasuredPiece[]; prendas?: Record<string, PrendaDeNota>; ctas?: Record<string, FotoDeBoton | undefined>; fotos?: React.ReactNode }) {
+  const titulos = blocks.flatMap((b, i) => (b.type === 'h2' ? [i] : [])), corte = titulos[2] ?? -1
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {blocks.map((block, i) => (
-        <BlockView key={i} block={block} measured={measured} />
+        <Fragment key={i}>
+          {i === corte && fotos}
+          <BlockView block={block} measured={measured} prendas={prendas} ctas={ctas} />
+        </Fragment>
       ))}
     </div>
   )
 }
 
-function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[] }) {
+function BlockView({ block, measured, prendas, ctas }: { block: Block; measured: MeasuredPiece[]; prendas: Record<string, PrendaDeNota>; ctas: Record<string, FotoDeBoton | undefined> }) {
   switch (block.type) {
+    case 'prendas': {
+      const hay = block.items.filter((x) => prendas[x.slug])
+      if (hay.length === 0) return null
+      return (
+        <ul className={hay.length === 1 ? 'nota-prendas nota-prendas--una' : 'nota-prendas'}>
+          {hay.map(({ slug, text }) => {
+            const p = prendas[slug]
+            return (
+              <li key={slug}>
+                <Link href={`/tienda/${slug}`} className="nota-prenda-foto" tabIndex={-1} aria-hidden>
+                  <ImagenConRespaldo slug={slug} src={p.foto} alt={p.alt} fill quality={82} sizes="(max-width: 780px) 50vw, 350px" style={{ objectFit: 'cover' }} />
+                </Link>
+                <Link href={`/tienda/${slug}`} className="nota-prenda-nombre">{p.name}</Link>
+                <span className="nota-prenda-precio">{p.precio}</span>
+                {text && <p><RichText text={text} /></p>}
+                <Link href={`/tienda/${slug}`} className="nota-prenda-ver" aria-label={`${p.talles ? 'Elegir talle de' : 'Ver'} ${p.name}`}>{p.talles ? 'Elegir talle' : 'Ver'}</Link>
+              </li>
+            )
+          })}
+        </ul>
+      )
+    }
+
+    case 'precios': {
+      const filas = block.rows.flatMap((r) => {
+        const ps = r.slugs.flatMap((s) => (prendas[s] ? [prendas[s]] : []))
+        return ps.length ? [{ ...r, min: Math.min(...ps.map((p) => p.min)), max: Math.max(...ps.map((p) => p.max)) }] : []
+      })
+      if (filas.length === 0) return null
+      return (
+        <figure style={{ margin: '8px 0 32px' }}>
+          <figcaption style={{ marginBottom: 6 }}>
+            <span style={{ display: 'block', fontFamily: dahila.fontSans, fontWeight: 500, fontSize: 17, color: dahila.ink900, lineHeight: 1.4 }}>{block.title}</span>
+            {block.text && <span style={{ ...bodyText, margin: 0, fontSize: 16 }}><RichText text={block.text} /></span>}
+          </figcaption>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: dahila.fontSans, fontSize: 16, lineHeight: 1.4 }}>
+            <thead>
+              <tr>
+                <th scope="col" style={precioTh}>Qué</th>
+                <th scope="col" style={{ ...precioTh, textAlign: 'right' }}>Hoy sale</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filas.map((f) => (
+                <tr key={f.label}>
+                  <th scope="row" style={{ ...precioTd, textAlign: 'left', fontWeight: 400 }}>
+                    <Link href={f.href} style={{ color: dahila.ink900, textDecoration: 'underline', textDecorationColor: dahila.wine600, textUnderlineOffset: 4 }}>{f.label}</Link>
+                  </th>
+                  <td style={{ ...precioTd, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                    {f.min === f.max ? formatPrice(f.min) : `${formatPrice(f.min)} a ${f.max.toLocaleString('es-UY')}`}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </figure>
+      )
+    }
+
     case 'measuredHours':
       if (measured.length === 0) return null
       return (
@@ -39,14 +110,15 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
               {block.title}
             </span>
             {block.text && (
-              <span style={{ ...bodyText, margin: 0, fontSize: 14.5 }}><RichText text={block.text} /></span>
+              <span style={{ ...bodyText, margin: 0, fontSize: 16 }}><RichText text={block.text} /></span>
             )}
           </figcaption>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: dahila.fontSans, fontSize: 15 }}>
             <thead>
               <tr>
                 <th scope="col" style={measuredTh}>Prenda</th>
-                <th scope="col" style={{ ...measuredTh, textAlign: 'right' }}>Horas de tejido</th>
+                <th scope="col" style={{ ...measuredTh, textAlign: 'right' }}>Horas</th>
+                <th scope="col" style={{ ...measuredTh, textAlign: 'right' }}>Hoy sale</th>
               </tr>
             </thead>
             <tbody>
@@ -58,6 +130,7 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
                   <td style={{ ...measuredTd, textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                     {m.hours.toLocaleString('es-UY')} h
                   </td>
+                  <td style={{ ...measuredTd, textAlign: 'right', fontVariantNumeric: 'tabular-nums', paddingLeft: 12 }}>{m.precio}</td>
                 </tr>
               ))}
             </tbody>
@@ -69,16 +142,9 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
       return <p style={bodyText}><RichText text={block.text} /></p>
 
     case 'h2':
-      // El h2 abre sección: además del espacio, lleva una regla corta arriba.
-      // Antes la única señal de "acá empieza otra sección" era el margen, y en
-      // una nota con listas y callouts seguidos las secciones se pisaban
-      // visualmente (reporte de Mati, 04/09/2026).
-      return (
-        <h2 id={headingId(block.text)} style={h2Style}>
-          <span aria-hidden style={h2Rule} />
-          {block.text}
-        </h2>
-      )
+      // El h2 abre sección con el aire de arriba y la letra grande (27/12/2026: la
+      // rayita bordó de antes, repetida en cada título, distraía de la lectura).
+      return <h2 id={headingId(block.text)} style={h2Style}>{block.text}</h2>
 
     case 'h3':
       return <h3 style={h3Style}>{block.text}</h3>
@@ -112,14 +178,13 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
         <aside style={calloutStyle}>
           {block.title && (
             <div style={{
-              fontFamily: dahila.fontSans, fontSize: 11, fontWeight: 500,
-              letterSpacing: '0.16em', textTransform: 'uppercase',
-              color: dahila.wine600, marginBottom: 8,
+              fontFamily: dahila.fontDisplay, fontSize: 23, fontWeight: 300, lineHeight: 1.2,
+              color: dahila.ink900, marginBottom: 8,
             }}>
               {block.title}
             </div>
           )}
-          <p style={{ ...bodyText, margin: 0, fontSize: 15 }}>
+          <p style={{ ...bodyText, margin: 0, fontSize: 16 }}>
             <RichText text={block.text} />
           </p>
         </aside>
@@ -143,7 +208,7 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
                 }}>
                   {step.title}
                 </div>
-                <p style={{ ...bodyText, margin: 0, fontSize: 15 }}>
+                <p style={{ ...bodyText, margin: 0, fontSize: 16 }}>
                   <RichText text={step.text} />
                 </p>
               </div>
@@ -156,7 +221,7 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
       return (
         <figure style={{ margin: '8px 0 30px' }}>
           <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: dahila.fontSans, fontSize: 14, lineHeight: 1.45, hyphens: 'auto' }} lang="es">
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: dahila.fontSans, fontSize: 15, lineHeight: 1.45, hyphens: 'auto' }} lang="es">
               <thead>
                 <tr>
                   {block.head.map((h, i) => (
@@ -168,7 +233,7 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
                 {block.rows.map((row, r) => (
                   <tr key={r}>
                     {row.map((cell, c) => c === 0 ? (
-                      <th key={c} scope="row" style={{ ...measuredTd, padding: '10px 10px 10px 0', textAlign: 'left', fontWeight: 500, color: dahila.ink900, verticalAlign: 'top' }}>
+                      <th key={c} scope="row" style={{ ...measuredTd, padding: '10px 10px 10px 0', textAlign: 'left', fontWeight: 500, color: dahila.ink900, verticalAlign: 'top', hyphens: 'manual' }}>
                         <RichText text={cell} />
                       </th>
                     ) : (
@@ -190,25 +255,22 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
         <p style={noteStyle}><RichText text={block.text} /></p>
       )
 
-    case 'shopCta':
+    case 'shopCta': {
+      const c = ctas[block.href]
       return (
-        <div style={ctaStyle}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div style={{
-              fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 22,
-              color: dahila.ink900, lineHeight: 1.2,
-            }}>
-              {block.title}
-            </div>
-            <p style={{ ...bodyText, margin: 0, fontSize: 14.5 }}>
-              <RichText text={block.text} />
-            </p>
+        <div className="nota-cta">
+          {c && <Link href={block.href} className="nota-cta-foto" tabIndex={-1} aria-hidden><ImagenConRespaldo slug={c.slug} src={c.foto} alt="" fill quality={82} sizes="(max-width: 780px) 116px, 220px" style={{ objectFit: 'cover' }} /></Link>}
+          <div>
+            <p className="nota-cta-titulo">{block.title}</p>
+            <p><RichText text={block.text} /></p>
+            <p className="nota-compra"><Link href={block.href}>{block.label}</Link>{c?.precio && <span>{c.precio}</span>}</p>
           </div>
-          <Link href={block.href} style={ctaButton}>{block.label}</Link>
         </div>
       )
+    }
 
     case 'image': {
+      const p = block.href ? prendas[block.href.replace('/tienda/', '')] : undefined
       // Fotos reales de las prendas en el cuerpo de la nota (13/09/2026: las
       // 21 notas se repartían 5 fotos). Son verticales: a todo el ancho de la
       // columna ocupaban una pantalla entera. Van a lo sumo a 460 px de ancho
@@ -229,6 +291,7 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
       return (
         <figure style={{ ...figureStyle, maxWidth: Math.min(460, Math.round((560 * block.width) / block.height)) }}>
           {block.href ? <Link href={block.href} style={{ display: 'block' }}>{img}</Link> : img}
+          {p && <Link href={block.href ?? ''} className="nota-foto-precio">{block.caption?.includes(block.href ?? '-') ? <span className="nota-foto-ver">{p.talles ? 'Elegir talle' : 'Ver'}</span> : <strong>{p.name}</strong>}<span>{p.precio}</span></Link>}
           {block.caption && (
             <figcaption style={captionStyle}>
               <RichText text={block.caption} />
@@ -240,17 +303,14 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
 
     case 'faq':
       return (
-        <div style={{ margin: '4px 0 28px' }}>
+        // Plegadas como en el resto de la web (27/12/2026); la primera, abierta, para
+        // que se vea que se despliegan. El texto entero va igual en el HTML.
+        <div className="nota-preguntas">
           {block.items.map((item, i) => (
-            <div key={i} style={faqItem}>
-              {/* h3 y no un <details>: el contenido queda siempre visible para
-                  el lector y para el crawler, que es lo que hace elegible el
-                  rich result de FAQ. */}
-              <h3 style={faqQuestion}>{item.q}</h3>
-              <p style={{ ...bodyText, margin: 0, fontSize: 15.5 }}>
-                <RichText text={item.a} />
-              </p>
-            </div>
+            <details key={i} className="desplegable" open={i === 0}>
+              <summary><h3>{item.q}</h3></summary>
+              <p><RichText text={item.a} /></p>
+            </details>
           ))}
         </div>
       )
@@ -258,42 +318,25 @@ function BlockView({ block, measured }: { block: Block; measured: MeasuredPiece[
 }
 
 // ── Estilos ─────────────────────────────────────────────────────────────
-// Ritmo de lectura: cuerpo 16.5px / 1.8. Más grande que la UI del sitio
-// (15px) a propósito — una nota larga se lee, no se escanea.
+// Ritmo de lectura: cuerpo 17px / 1.7 en peso normal y casi negro. En peso 300 y
+// gris costaba leerlo en el celular al sol (27/12/2026).
 
 const bodyText: React.CSSProperties = {
-  fontFamily: dahila.fontSans, fontSize: 16.5, fontWeight: 300,
-  lineHeight: 1.8, color: dahila.ink700, margin: '0 0 20px',
+  fontFamily: dahila.fontSans, fontSize: 17, fontWeight: 400,
+  lineHeight: 1.7, color: dahila.ink900, margin: '0 0 20px',
   textWrap: 'pretty',
 }
 
 const h2Style: React.CSSProperties = {
   fontFamily: dahila.fontDisplay, fontWeight: 300,
-  fontSize: 'clamp(24px, 3.4vw, 30px)', lineHeight: 1.2,
+  fontSize: 'clamp(28px, 3.4vw, 34px)', lineHeight: 1.15,
   letterSpacing: '-0.01em', color: dahila.ink900,
-  // 52px arriba (antes 40): con la regla de acento, el aire de arriba tiene
-  // que ser claramente mayor al de abajo para que la sección "abra".
-  margin: '52px 0 16px', scrollMarginTop: 90,
-  display: 'flex', flexDirection: 'column', gap: 14,
-}
-
-/** Regla corta de acento arriba de cada h2 — marca el inicio de sección. */
-const h2Rule: React.CSSProperties = {
-  display: 'block', width: 34, height: 2, borderRadius: 2,
-  background: dahila.wine600,
+  margin: '44px 0 14px', scrollMarginTop: 90, textWrap: 'balance',
 }
 
 const h3Style: React.CSSProperties = {
   fontFamily: dahila.fontDisplay, fontWeight: 400, fontSize: 19,
   lineHeight: 1.3, color: dahila.ink900, margin: '30px 0 8px',
-}
-
-/** Pregunta de FAQ: es un h3 semántico, pero no tiene que leerse como una
- *  subsección del artículo — por eso va en sans, más chica y sin el aire de
- *  arriba que separa subsecciones de verdad. */
-const faqQuestion: React.CSSProperties = {
-  fontFamily: dahila.fontSans, fontWeight: 500, fontSize: 15.5,
-  lineHeight: 1.45, color: dahila.ink900, margin: '0 0 8px',
 }
 
 const listStyle: React.CSSProperties = {
@@ -303,8 +346,8 @@ const listStyle: React.CSSProperties = {
 
 const listItem: React.CSSProperties = {
   display: 'flex', gap: 12, alignItems: 'baseline',
-  fontFamily: dahila.fontSans, fontSize: 16.5, fontWeight: 300,
-  lineHeight: 1.75, color: dahila.ink700,
+  fontFamily: dahila.fontSans, fontSize: 17, fontWeight: 400,
+  lineHeight: 1.65, color: dahila.ink900,
 }
 
 const bullet: React.CSSProperties = {
@@ -339,12 +382,9 @@ const stepItem: React.CSSProperties = {
 }
 
 const stepNumber: React.CSSProperties = {
-  flexShrink: 0,
-  width: 28, height: 28, borderRadius: 999,
-  background: dahila.cream100, color: dahila.wine600,
-  fontFamily: dahila.fontSans, fontSize: 12, fontWeight: 500,
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-  marginTop: 2,
+  flexShrink: 0, width: 44,
+  fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 40, lineHeight: 0.95,
+  color: dahila.wine600,
 }
 
 // Antes usaba `borderTop` de ancho completo: una línea horizontal en medio
@@ -358,30 +398,25 @@ const measuredTd: React.CSSProperties = {
   padding: '10px 0', color: dahila.ink700, borderBottom: `1px solid ${dahila.border}`,
 }
 
+const precioTh: React.CSSProperties = { ...measuredTh, fontSize: 15, letterSpacing: 0, textTransform: 'none', color: dahila.ink700 }
+const precioTd: React.CSSProperties = { padding: '13px 0', color: dahila.ink900, borderBottom: `1px solid ${dahila.border}` }
+
 const noteStyle: React.CSSProperties = {
-  fontFamily: dahila.fontSans, fontSize: 13.5, fontWeight: 300,
-  lineHeight: 1.7, color: dahila.ink500,
+  fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 400,
+  lineHeight: 1.6, color: dahila.ink700,
   margin: '4px 0 28px', padding: '2px 0 2px 16px',
   borderLeft: `2px solid ${dahila.border}`,
 }
 
-// Las preguntas van como tarjetas y no como filas separadas por hairlines:
-// esas líneas de ancho completo competían con la separación real de secciones.
-const faqItem: React.CSSProperties = {
-  background: dahila.cream50,
-  border: `1px solid ${dahila.border}`,
-  borderRadius: 14,
-  padding: '18px 20px',
-  marginBottom: 10,
-}
-
+// Una línea entre preguntas y nada más: como tarjetas eran tres cajas seguidas
+// después de la caja de la tienda (27/12/2026).
 const figureStyle: React.CSSProperties = {
   margin: '8px auto 32px', width: '100%', maxWidth: 460,
 }
 
 const captionStyle: React.CSSProperties = {
-  fontFamily: dahila.fontSans, fontSize: 13.5, fontWeight: 300,
-  lineHeight: 1.6, color: dahila.ink500, margin: '10px 2px 0',
+  fontFamily: dahila.fontSans, fontSize: 15, fontWeight: 400,
+  lineHeight: 1.5, color: dahila.ink700, margin: '10px 2px 0',
   textAlign: 'center',
 }
 
@@ -393,12 +428,4 @@ const ctaStyle: React.CSSProperties = {
   margin: '12px 0 30px',
   display: 'flex', flexDirection: 'column', gap: 16,
   alignItems: 'flex-start',
-}
-
-const ctaButton: React.CSSProperties = {
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-  minHeight: 44, padding: '12px 22px', borderRadius: 999,
-  background: dahila.ink900, color: '#fff', textDecoration: 'none',
-  fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 400,
-  letterSpacing: '0.06em',
 }

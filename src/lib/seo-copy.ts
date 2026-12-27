@@ -129,6 +129,25 @@ export const TITULOS_FICHA: Record<string, string> = {
   'beach-set': 'Conjunto de playa tejido a crochet en algodón',
   'manguitas-tramonto': 'Manguitas tejidas a crochet en algodón',
   calentadores: 'Calentadores de piernas tejidos a crochet',
+  // 27/12/2026, búsquedas de Uruguay de tres meses (hasta el 25/12). Son fichas
+  // que ya aparecen cerca de la primera página y no reciben clics porque el
+  // título no trae la palabra buscada. Medir desde el 22/01/2027:
+  //   - chaleco: "chaleco crochet mujer" 15 veces, puesto 10; 70 en total, 0 clics;
+  //   - spring-cardigan: "saco tejido", 30 veces, puesto 4,5, 0 clics;
+  //   - poncho: "poncho tejido" 5,5, "ponchos para mujer tejidos" 7;
+  //   - cinturones: "cinturon tejido" 1,7; mini tote: "mini tote bag" 2,5.
+  // Los sets quedan como están: decir "conjunto de crochet" en cada uno le
+  // competiría a /tienda/sets, que ya está cuarta (pasó con los buzos).
+  chaleco: 'Chaleco de crochet para mujer, tejido a mano',
+  'chaleco-grannys': 'Chaleco granny de crochet en algodón',
+  'bolso-a-cuadros': 'Bolso tejido a crochet a cuadros',
+  'spring-cardigan': 'Saco tejido a crochet con flores (Spring cardigan)',
+  poncho: 'Poncho tejido a mano para mujer en Uruguay',
+  'mini-tote-bag': 'Mini tote bag tejida a crochet en algodón',
+  'cinturon-nudo-dia': 'Cinturón tejido a crochet, color crudo',
+  'cinturon-nudo-noche': 'Cinturón tejido a crochet en dos colores',
+  'pulseras-terra': 'Pulseras tejidas a crochet, lisas o con caracolas',
+  'donut-bag': 'Bolso redondo de crochet en trapillo (Donut bag)',
 }
 
 /**

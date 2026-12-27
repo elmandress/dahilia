@@ -108,6 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/info`,      changeFrequency: 'monthly', priority: 0.5  },
     { url: `${SITE_URL}/contacto`,  changeFrequency: 'monthly', priority: 0.6  },
     { url: `${SITE_URL}/tejedoras`, changeFrequency: 'monthly', priority: 0.5  },
+    { url: `${SITE_URL}/arrepentimiento`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE_URL}/terminos`,  changeFrequency: 'yearly',  priority: 0.3  },
   ]
   // /lanas solo existe con lanas cargadas (si no, da 404): se lista recién ahí.

@@ -2,10 +2,10 @@ import { jsonLdScript } from '@/lib/json-ld'
 import type { Metadata } from 'next'
 import { unstable_rethrow } from 'next/navigation'
 import { getCatalog } from '@/lib/catalog'
-import { getPrimaryPhoto, getListingPrice, isReadyToShip } from '@/lib/types'
-import { botImageUrl } from '@/lib/media'
+import { getListingPrice } from '@/lib/types'
 import { SITE_URL } from '@/lib/env'
 import { TiendaClient } from '../TiendaClient'
+import { vidrieraDeTienda } from '@/lib/vidriera'
 import { MaintenanceScreen } from '@/components/MaintenanceScreen'
 import { OG_BASE } from '@/lib/og'
 
@@ -93,38 +93,15 @@ export default async function TiendaPage({
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: products.length,
-      itemListElement: products.slice(0, 24).map((p, i) => {
-        const photo = getPrimaryPhoto(p)
-        return {
-          '@type': 'ListItem',
-          position: i + 1,
-          item: {
-            '@type': 'Product',
-            name: p.name,
-            url: `${SITE_URL}/tienda/${p.slug}`,
-            // Vía botImageUrl (lib/media.ts): esta ItemList tenía la URL
-            // cruda de Supabase Storage — Googlebot la recorre en cada
-            // rastreo de /tienda (hub, changeFrequency diario), hasta 24
-            // fotos originales directo del storage. Misma canilla de egress
-            // que el fix de julio tapó en la ficha de producto pero no acá.
-            image: botImageUrl(SITE_URL, photo),
-            // Mismo precio que la tarjeta y misma disponibilidad que la ficha
-            // (auditoría 12/09/2026): antes declaraba InStock para TODO lo
-            // activo, y la ficha del mismo producto decía BackOrder.
-            offers: {
-              '@type': 'Offer',
-              price: getListingPrice(p, discounts).toFixed(2),
-              priceCurrency: 'UYU',
-              availability:
-                p.status !== 'active'
-                  ? 'https://schema.org/OutOfStock'
-                  : isReadyToShip(p)
-                    ? 'https://schema.org/InStock'
-                    : 'https://schema.org/BackOrder',
-            },
-          },
-        }
-      }),
+      // Solo la lista de fichas, sin Product ni Offer, igual que en las
+      // secciones (SEO-10): eran 24 productos a medias en Search Console, sin
+      // envío ni marca, repetidos de sus fichas (27/12/2026).
+      itemListElement: products.slice(0, 24).map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        url: `${SITE_URL}/tienda/${p.slug}`,
+        name: p.name,
+      })),
     },
   }
 
@@ -138,6 +115,7 @@ export default async function TiendaPage({
       conFotoPrimero={source === 'snapshot'}
       key={`${categoryFilter}|${searchQuery}|${colorParam}|${sizeParam}|${maxParam}|${sortParam}|${onlyOffers}|${hideOutOfStock}|${onlyReadyToShip}`}
       initialProducts={products}
+      {...vidrieraDeTienda(catalogo.settings, products)}
       conRegalo={catalogo.settings.regalo_enabled !== 'false'}
       categories={categories}
       colors={colors}

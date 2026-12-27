@@ -43,7 +43,8 @@ const sum = (items) => items.reduce((s, i) => s + getFinalPrice(i.product, i.siz
 // Salida de la función VIEJA (CarritoClient.tsx:80-148 en main @ de892e0),
 // sacada con este mismo carrito ANTES de moverla. El texto no puede cambiar,
 // salvo a propósito: con envío gratis la pregunta final ya no pide el costo
-// de envío (NEG-7, revisión final 05/11/2026).
+// de envío (NEG-7, revisión final 05/11/2026), y al final van los
+// 10 días para arrepentirse (27/12/2026).
 const VIEJO = {
   completo: [
     'Hola Anush! Quiero coordinar este pedido:', '',
@@ -55,6 +56,7 @@ const VIEJO = {
     'Mi zona / barrio: ',
     '¿Me confirmás el plazo, cómo coordinamos el envío y cómo te pago? ¡Gracias!', '',
     'Código de pedido: PED-ABC234 (para seguirlo en dahila.uy/pedido)',
+    'Hay 10 días para arrepentirse de la compra, salvo lo hecho a medida: dahila.uy/arrepentimiento',
   ].join('\n'),
   enStockSinNada: [
     'Hola Anush! Quiero coordinar este pedido:', '',
@@ -64,6 +66,7 @@ const VIEJO = {
     'Mi zona / barrio: ',
     '¿Me pasás el costo de envío a mi zona y cómo te pago? ¡Gracias!', '',
     'Código de pedido: PED-XYZ789 (para seguirlo en dahila.uy/pedido)',
+    'Hay 10 días para arrepentirse de la compra, salvo lo hecho a medida: dahila.uy/arrepentimiento',
   ].join('\n'),
   cuponEnvio: [
     'Hola Anush! Quiero coordinar este pedido:', '',
@@ -71,7 +74,8 @@ const VIEJO = {
     '2. Manguitas Tramonto', '   • Cantidad: 1', '   • Ya tejida', '   • Subtotal: UYU 990', '   https://dahila.uy/tienda/manguitas-tramonto', '',
     'Cupón ENVIOGRATIS: envío gratis', 'Total: UYU 2.597', '',
     'Mi zona / barrio: ',
-    '¿Me decís cómo coordinamos el envío y cómo te pago? ¡Gracias!',
+    '¿Me decís cómo coordinamos el envío y cómo te pago? ¡Gracias!', '',
+    'Hay 10 días para arrepentirse de la compra, salvo lo hecho a medida: dahila.uy/arrepentimiento',
   ].join('\n'),
 }
 

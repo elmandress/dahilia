@@ -1,59 +1,58 @@
 import type { Article } from '../types'
 
-// Search Console (13/09/2026): "chaleco", "chaleco tejido mujer", "chalecos de
-// lana" y variantes le dan impresiones a la ficha del chaleco, pero en
-// posición 44 a 66, donde nadie la ve. Una nota que conteste cómo usarlo es lo
-// que puede competir por esas búsquedas; la ficha sola, no.
+// Search Console (13/09/2026): "chaleco tejido mujer" y variantes caían en la
+// ficha, en posición 44 a 66. Uruguay, 28/11 al 25/12/2026: "chaleco crochet
+// mujer" (12 veces, puesto 8,3) y "chaleco crochet" (7), sin un clic.
+// 27/12/2026: rehecha comparando los dos chalecos de la tienda. Se corrigió que
+// los sweaters fueran "en lana": solo el Cherry lleva lana (mitad y mitad).
+// PARA ANUSH: ¿cuántas horas lleva el chaleco de botones? ¿Con qué lo usa ella?
 export const article: Article = {
   slug: 'chaleco-tejido-como-combinarlo',
   title: 'Chaleco tejido a crochet: cómo usarlo y con qué combinarlo',
   // Se busca "como usar un chaleco tejido" (01/12/2026).
   metaTitle: 'Cómo usar un chaleco tejido y con qué combinarlo',
   description:
-    'Cómo usar un chaleco tejido a crochet en el entretiempo: arriba de camisas, remeras o vestidos, qué talle elegir y cuándo conviene uno de algodón o de lana.',
+    'Dos chalecos de crochet lado a lado, con qué ponerte cada uno abajo, cuál conviene según tu ropa y qué talle pedir para que entre la camisa.',
   excerpt:
-    'Más abrigo que un top y más liviano que un cardigan. El chaleco tejido resuelve esos días de entretiempo en los que no sabés qué ponerte.',
+    'Uno tapa y abriga. El otro es para que se vea. Los dos chalecos de la tienda, con qué va cada uno y cómo elegir.',
   cluster: 'comprar',
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-09-13',
-  updatedAt: '2026-12-25',
+  updatedAt: '2026-12-27',
   hero: { src: '/photos/blog/chaleco-crochet-botones.jpg', alt: 'Chaleco tejido a crochet con botones y borde marrón, puesto sobre una polera blanca', position: '50% 40%' },
   relatedCategorySlug: 'tops',
-  relatedProductSlugs: ['chaleco', 'chaleco-grannys', 'cardigan-3-4', 'poncho'],
+  relatedProductSlugs: ['cardigan-3-4', 'poncho', 'cowl-neck-top', 'sweater-cherry'],
   relatedArticleSlugs: ['entretiempo-uruguay-prendas-tejidas', 'cardigan-de-crochet-como-elegirlo', 'holgura-prenda-tejida'],
   body: [
     {
       type: 'p',
-      text: 'El chaleco tejido es la prenda del punto medio: más abrigo que un top, más liviano que un cardigan, y le suma textura a cualquier conjunto simple.',
+      text: 'Salís con sol y volvés con viento. Con remera sola te quedás corta y el buzo termina atado a la cintura toda la tarde. Para esos días está el chaleco: te abriga el torso, te deja los brazos libres y la camisa de siempre parece otra.',
     },
-    { type: 'callout', title: 'La versión corta', text: 'Un chaleco tejido va arriba de una polera o remera de manga larga, de una camisa o de un vestido liviano, y abajo con jean, pantalón de vestir o falda. Como el tejido ya tiene textura, lo demás conviene liso. Elegilo con un poco más de holgura que un top, para que entre la manga sin tirar en las sisas. Hay dos en la tienda: el [chaleco con botones](/tienda/chaleco) y el [de cuadraditos](/tienda/chaleco-grannys).' },
-    {
-      type: 'p',
-      text: 'En Uruguay, donde el entretiempo dura casi medio año (está contado en la nota sobre [el entretiempo en Uruguay](/blog/entretiempo-uruguay-prendas-tejidas)), es una prenda que se usa muchos meses.',
-    },
+    { type: 'callout', title: 'La versión corta', text: 'Abajo, algo liso: polera, camisa o vestido liviano. El [chaleco de botones](/tienda/chaleco) cubre todo el torso y va con casi cualquier cosa. El [de cuadraditos](/tienda/chaleco-grannys) es corto y llama más la atención. Pedilo con lugar para la manga de abajo.' },
 
-    { type: 'h2', text: 'Tres formas de usarlo' },
+    { type: 'h2', text: 'Dos chalecos, dos planes' },
     {
-      type: 'steps',
+      type: 'prendas',
       items: [
-        {
-          title: 'Sobre una polera o una remera de manga larga',
-          text: 'La combinación clásica del entretiempo: la manga larga abriga los brazos y el chaleco, el torso. Así aparece en las fotos del [chaleco](/tienda/chaleco) del taller.',
-        },
-        {
-          title: 'Sobre una camisa',
-          text: 'Con el cuello y los puños de la camisa a la vista, queda más armado. Sirve para la oficina.',
-        },
-        {
-          title: 'Sobre un vestido',
-          text: 'Un vestido liviano con un chaleco arriba se estira a la primavera y al otoño.',
-        },
+        { slug: 'chaleco', text: '**Para todos los días.** Punto parejo, botones y un borde que contrasta. Llega a la cintura del jean.' },
+        { slug: 'chaleco-grannys', text: '**Para que se note.** Cuadraditos con una flor en cada uno. Son unas ocho horas de tejido.' },
       ],
     },
     {
       type: 'p',
-      text: 'Abajo funciona con jean, con pantalón de vestir o con falda. Como el tejido ya tiene textura, lo demás conviene liso.',
+      text: 'Los dos son de algodón y los dos se tejen cuando los pedís. Si dudás, pensá en lo que ya tenés: con mucha ropa estampada, el de botones. Con mucho liso, el de cuadraditos.',
+    },
+
+    { type: 'h2', text: 'Con qué ponértelo' },
+    {
+      type: 'steps',
+      items: [
+        { title: 'Con polera de manga larga', text: 'La combinación más abrigada. Así está en la foto de arriba, con una polera blanca acanalada.' },
+        { title: 'Con camisa blanca', text: 'El cuello por afuera y los puños a la vista. El de cuadraditos está fotografiado así, con la camisa bien suelta.' },
+        { title: 'Con un vestido liviano', text: 'El vestido de verano sigue sirviendo en marzo. Mejor si es de un solo color.' },
+        { title: 'Con una musculosa', text: 'Para una noche de enero que refrescó. En algodón no da calor.' },
+      ],
     },
     {
       type: 'image',
@@ -61,42 +60,31 @@ export const article: Article = {
       alt: 'Chaleco tejido a crochet en algodón beige con borde marrón, colgado en una percha',
       width: 1080,
       height: 1440,
-      caption: 'El [chaleco](/tienda/chaleco), en algodón, con botones y el borde en contraste.',
+      caption: 'El borde marrón del [chaleco de botones](/tienda/chaleco) va por todo el contorno. Se puede pedir en otros colores.',
       href: '/tienda/chaleco',
     },
 
-    { type: 'h2', text: '¿De algodón o de lana?' },
+    { type: 'h2', text: 'Qué talle pedir' },
     {
       type: 'p',
-      text: 'Depende de para qué lo quieras. Un chaleco de algodón es para el entretiempo: abriga lo justo, no da calor en un lugar con calefacción y se lava fácil. Uno de lana es para el frío de verdad, y ahí compite con un sweater.',
+      text: 'Probá esto antes de medirte: ponete lo que vas a usar abajo y tomá el busto por arriba de esa ropa. Una camisa o una polera ocupan lugar, y si el chaleco queda justo, tira en las sisas.',
     },
     {
       type: 'p',
-      text: 'El [chaleco](/tienda/chaleco) de Dahila se teje en algodón. Si buscás abrigo para pleno invierno, mirá los [sweaters](/tienda/sweaters), que se tejen en lana y mezclas con lana.',
-    },
-
-    { type: 'h2', text: 'Qué talle elegir' },
-    {
-      type: 'p',
-      text: 'Un chaleco se usa arriba de otra prenda, así que necesita un poco más de holgura que un top: tiene que entrar la manga larga o la camisa sin que tire en las sisas. Cuánto más depende del calce que busques, y está explicado en la nota sobre [la holgura](/blog/holgura-prenda-tejida).',
-    },
-    {
-      type: 'p',
-      text: 'Como se teje cuando lo encargás, se hace en tu talle exacto y en el tono que prefieras.',
+      text: 'Con ese número mirá la tabla de la ficha. Si caés entre dos talles, escribí antes de pedirlo. Cuánto lugar dejar está explicado en [la holgura](/blog/holgura-prenda-tejida).',
     },
 
-    { type: 'h2', text: 'Cómo cuidarlo' },
+    { type: 'h2', text: '¿Y para el invierno?' },
     {
       type: 'p',
-      text: 'Como cualquier prenda tejida: lavado a mano, secado en plano y guardado doblado, porque la percha lo estira con el tiempo. El paso a paso está en la guía de [cuidado](/blog/como-cuidar-prendas-de-crochet).',
+      text: 'Un chaleco de algodón no reemplaza al buzo en julio. Abajo de una campera sí suma. Si buscás abrigo en serio, el [Sweater cherry](/tienda/sweater-cherry) es mitad lana, y en [cómo elegir un buzo tejido](/blog/buzos-tejidos-a-mano-como-elegir) están comparados los tres.',
     },
-
     {
       type: 'shopCta',
-      title: 'El chaleco del taller',
-      text: 'Tejido a mano, con el precio, los talles y la fibra a la vista.',
-      href: '/tienda/chaleco',
-      label: 'Ver el chaleco',
+      title: '¿Lo querés en otro color?',
+      text: 'Elegís la lana, los colores y el talle, y se teje así.',
+      href: '/encargo#armar',
+      label: 'Armar el mío',
     },
 
     { type: 'h2', text: 'Preguntas frecuentes' },
@@ -105,19 +93,15 @@ export const article: Article = {
       items: [
         {
           q: '¿Con qué se combina un chaleco tejido?',
-          a: 'Con una polera o una remera de manga larga, con una camisa o con un vestido liviano. Abajo, jean, pantalón de vestir o falda.',
+          a: 'Con una polera, una camisa o un vestido liviano, mejor si son lisos. Abajo, jean, pantalón de vestir o falda.',
         },
         {
           q: '¿Un chaleco tejido abriga?',
-          a: 'Abriga el torso: más que un top y menos que un cardigan. Para el frío de verdad conviene un sweater o un cardigan de lana.',
+          a: 'Abriga el torso: más que un top y menos que un cardigan. En algodón es para el entretiempo y las noches de verano.',
         },
         {
-          q: '¿Se puede usar en verano?',
-          a: 'Uno de algodón, sí: sobre un vestido o una musculosa, para las noches frescas.',
-        },
-        {
-          q: '¿Se puede pedir en otro color?',
-          a: 'Sí. Se teje cuando lo encargás, en tu talle y en el tono que prefieras.',
+          q: '¿Cómo se lava?',
+          a: 'A mano, con agua fría, y se seca acostado. Se guarda doblado, porque la percha lo estira. Está todo en la [guía de cuidado](/blog/como-cuidar-prendas-de-crochet).',
         },
       ],
     },

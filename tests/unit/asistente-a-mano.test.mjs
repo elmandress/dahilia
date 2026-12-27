@@ -34,3 +34,11 @@ test('el stock y las agotadas salen de Productos', () => {
   assert.equal(resumir({ products }, 'agotadas').titulo, 'Agotadas: 1')
 })
 test('el asistente de la tienda tiene un nombre, y uno solo', () => assert.equal(NOMBRE, 'Lanita'))
+test('si preguntan el nombre junto con otra cosa, también se contesta la otra', async () => {
+  const N = await import('../../src/lib/asistente/nucleo.mjs')
+  const E = { prods: [], envios: { Salto: 210 }, medidaNueva: true }, dice = (t) => [{ de: 'ella', t }]
+  for (const t of ['¿Cómo te llamás?', 'hola, cómo te llamás?', 'quién sos?', '¿Cuál es tu nombre?']) assert.match(N.sinClaude(E, dice(t)).respuesta, /^Soy Lanita/, t)
+  const t = 'hola, cómo te llamás? este se puede hacer en negro?'
+  assert.equal(N.sinClaude(E, dice(t)), null)
+  assert.match(N.avisoTema(E, dice(t)), /Soy Lanita, el asistente con IA de la tienda\.».*Contestá solo lo demás/s)
+})

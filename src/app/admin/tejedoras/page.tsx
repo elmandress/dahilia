@@ -260,7 +260,7 @@ export default function AdminTejedorasPage() {
                   {a.experience && <div><span style={{ color: '#8C8285' }}>Experiencia:</span> {a.experience} años</div>}
                   {a.skills && <div><span style={{ color: '#8C8285' }}>Sabe tejer:</span> {a.skills}</div>}
                   {a.availability && <div><span style={{ color: '#8C8285' }}>Disponibilidad:</span> {a.availability}/sem</div>}
-                  <div><span style={{ color: '#8C8285' }}>Materiales propios:</span> {a.has_materials ? 'Sí' : 'No'}</div>
+                  {a.has_materials != null && <div><span style={{ color: '#8C8285' }}>Materiales propios:</span> {a.has_materials ? 'Sí' : 'No'}</div>}
                   {a.email && <div><span style={{ color: '#8C8285' }}>Mail:</span> {a.email}</div>}
                   {a.whatsapp && <div><span style={{ color: '#8C8285' }}>WhatsApp:</span> {a.whatsapp}</div>}
                 </div>

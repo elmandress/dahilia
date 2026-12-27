@@ -4,17 +4,15 @@
 import type { Page } from '@playwright/test'
 import { test, expect, type ServerActionMode } from './support/guard'
 
-// El encargo es un armador (13/12/2026): prenda → lana → colores → talle →
-// "¿Cómo seguimos?". Los datos de contacto aparecen solo con "Dejar mis datos",
-// y ese es el único camino que llama al servidor (WhatsApp abre el chat).
+// El encargo es un armador: qué → lana → colores → talle → WhatsApp o, abajo, dos
+// casilleros (nombre y contacto), que es el único camino que llama al servidor.
 async function armarHastaLosDatos(page: Page) {
   await page.goto('/encargo')
   const main = page.getByRole('main')
-  await main.locator('#armar-prenda').selectOption('otra')
+  await main.getByRole('radio', { name: 'Una idea mía' }).click()
   await main.getByRole('textbox', { name: 'Tu idea' }).fill('Un cardigan verde corto')
-  await main.getByRole('radio', { name: 'A medida' }).click()
-  await main.getByRole('radio', { name: /dejar mis datos/i }).click()
-  return main.getByRole('button', { name: /enviar mi encargo|enviando/i })
+  await main.getByRole('radio', { name: 'Con mis medidas' }).click()
+  return main.getByRole('button', { name: /^(enviar$|enviando)/i })
 }
 
 test.describe('encargo', () => {
@@ -29,7 +27,7 @@ test.describe('encargo', () => {
     await page.getByRole('textbox', { name: 'Tu nombre' }).fill('Ana 🧶')
     await enviar.click()
     await expect(alerta).toContainText(/whatsapp|mail/i)
-    await page.getByRole('textbox', { name: /tu mail/i }).fill('ana@@correo')
+    await page.getByRole('textbox', { name: /o tu mail/i }).fill('ana@@correo')
     await enviar.click()
     await expect(alerta).toContainText(/mail/i)
     expect(guard.serverActions()).toBe(0)
@@ -37,7 +35,7 @@ test.describe('encargo', () => {
 
   test('sin prenda ni talle, el botón de WhatsApp avisa qué falta y no abre nada', async ({ page, guard }) => {
     await page.goto('/encargo')
-    await page.getByRole('main').getByRole('link', { name: /mandar mi encargo por whatsapp/i }).click({ force: true })
+    await page.getByRole('main').getByRole('link', { name: /mandarlo por whatsapp/i }).click({ force: true })
     await expect(page.getByRole('main').getByRole('alert')).toContainText(/prenda/i)
     expect(guard.whatsappUrl()).toBeFalsy()
   })
@@ -45,13 +43,10 @@ test.describe('encargo', () => {
   test('los campos ayudan en el celular: teclado, autocompletado y topes', async ({ page }) => {
     await armarHastaLosDatos(page)
     const nombre = page.getByRole('textbox', { name: 'Tu nombre' })
-    const wa = page.getByRole('textbox', { name: 'Tu WhatsApp' })
-    const mail = page.getByRole('textbox', { name: /tu mail/i })
+    const wa = page.getByRole('textbox', { name: 'Tu WhatsApp o tu mail' })
     await expect(nombre).toHaveAttribute('autocomplete', 'name')
     await expect(nombre).toHaveAttribute('maxlength', '80')
-    await expect(wa).toHaveAttribute('type', 'tel')
     await expect(wa).toHaveAttribute('autocomplete', 'tel')
-    await expect(mail).toHaveAttribute('autocomplete', 'email')
   })
 
   const fallas: [ServerActionMode, string][] = [
@@ -64,7 +59,7 @@ test.describe('encargo', () => {
       guard.setServerActionMode(modo)
       const enviar = await armarHastaLosDatos(page)
       await page.getByRole('textbox', { name: 'Tu nombre' }).fill('Prueba QA')
-      await page.getByRole('textbox', { name: 'Tu WhatsApp' }).fill('099123456')
+      await page.getByRole('textbox', { name: 'Tu WhatsApp o tu mail' }).fill('099123456')
       await page.getByRole('textbox', { name: 'Detalles' }).fill('Talle M, para marzo')
       await enviar.click()
       await expect(page.getByRole('main').getByRole('alert')).toContainText(/no se pudo/i)
@@ -79,7 +74,7 @@ test.describe('encargo', () => {
     guard.setServerActionMode('slow-abort')
     const enviar = await armarHastaLosDatos(page)
     await page.getByRole('textbox', { name: 'Tu nombre' }).fill('Prueba QA')
-    await page.getByRole('textbox', { name: 'Tu WhatsApp' }).fill('099123456')
+    await page.getByRole('textbox', { name: 'Tu WhatsApp o tu mail' }).fill('099123456')
     await enviar.click()
     await enviar.click({ force: true }).catch(() => {})
     await enviar.click({ force: true }).catch(() => {})

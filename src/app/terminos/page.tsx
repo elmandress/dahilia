@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/public'
 import { Eyebrow } from '@/components/ui/Primitives'
 import { dahila } from '@/components/ui/tokens'
@@ -25,6 +26,9 @@ export const metadata: Metadata = {
 // Mercado Pago) y se sumó a la sección de datos lo que el sitio realmente
 // recolecta y mide (medidas de encargos, lista de novedades, analítica).
 // Ojo al editar: sacar un texto de acá no cambia lo que la ley exige.
+// 27/12/2026: vuelve el derecho a arrepentirse (bloque 7), junto con el "Botón de
+// arrepentimiento" del pie. Tiene que decir lo mismo que /arrepentimiento, el
+// carrito y Lanita (tema "cambios" de lib/asistente/nucleo.mjs).
 
 export default async function TerminosPage() {
   const supabase = await createClient()
@@ -55,7 +59,7 @@ export default async function TerminosPage() {
         {/* Fecha fija y real: antes decía "enero {año actual}", que se
             actualizaba solo cada año aunque el texto no hubiera cambiado. */}
         <p style={{ fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink500, margin: 0 }}>
-          Última actualización: noviembre de 2026
+          Última actualización: diciembre de 2026
         </p>
       </div>
 
@@ -135,7 +139,25 @@ export default async function TerminosPage() {
           </p>
         </Block>
 
-        <Block title="7. Protección de datos personales">
+        <Block id="arrepentimiento" title="7. Si te arrepentís de la compra">
+          <p>
+            Tenés <strong>10 días corridos</strong> para arrepentirte, sin explicar por qué. Se cuentan desde que
+            compraste o desde que recibiste la prenda, como prefieras. Avisanos desde el{' '}
+            <Link href="/arrepentimiento" style={{ color: dahila.wine600 }}>Botón de arrepentimiento</Link>, que está
+            al pie de todas las páginas.
+          </p>
+          <p style={{ marginTop: 12 }}>
+            La prenda tiene que volver sin uso y como la recibiste. El envío de vuelta va por tu cuenta. Cuando se
+            cancela la compra te devolvemos lo que pagaste. Si pagaste con tarjeta, la cancelación la gestionamos
+            nosotras.
+          </p>
+          <p style={{ marginTop: 12 }}>
+            No corre para las prendas tejidas a tu medida o personalizadas para vos. Las que ya estaban tejidas
+            sí entran.
+          </p>
+        </Block>
+
+        <Block title="8. Protección de datos personales">
           <p>
             En cumplimiento de la <strong>Ley N.º 18.331</strong> y el Decreto N.º 414/009, Dahila Crochet informa
             que los datos personales que nos das (nombre y apellido, teléfono, correo electrónico, dirección de
@@ -174,7 +196,7 @@ export default async function TerminosPage() {
           </p>
         </Block>
 
-        <Block title="8. Propiedad intelectual">
+        <Block title="9. Propiedad intelectual">
           <p>
             Todos los textos, fotografías, diseños, logotipos e imágenes publicados en este sitio web son propiedad
             de Dahila Crochet o han sido utilizados con autorización expresa de sus titulares. Queda prohibida su
@@ -182,7 +204,7 @@ export default async function TerminosPage() {
           </p>
         </Block>
 
-        <Block title="9. Limitación de responsabilidad">
+        <Block title="10. Limitación de responsabilidad">
           <p>
             Dahila Crochet no será responsable por daños indirectos, pérdida de ganancias o perjuicios derivados del
             uso del sitio web. La responsabilidad máxima frente al consumidor en cualquier caso estará limitada al
@@ -195,7 +217,7 @@ export default async function TerminosPage() {
           </p>
         </Block>
 
-        <Block title="10. Jurisdicción y ley aplicable">
+        <Block title="11. Jurisdicción y ley aplicable">
           <p>
             Estos términos y condiciones se rigen por las leyes de la República Oriental del Uruguay. Para cualquier
             controversia que pudiera surgir, las partes se someten a la jurisdicción de los Tribunales ordinarios de
@@ -209,7 +231,7 @@ export default async function TerminosPage() {
           </p>
         </Block>
 
-        <Block title="11. Modificaciones">
+        <Block title="12. Modificaciones">
           <p>
             Dahila Crochet se reserva el derecho de modificar estos términos y condiciones en cualquier momento. Las
             modificaciones entran en vigencia desde su publicación en este sitio. El uso continuado del sitio implica
@@ -237,9 +259,9 @@ export default async function TerminosPage() {
   )
 }
 
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
+function Block({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section style={{ padding: '28px 0', borderTop: `1px solid ${dahila.border}` }}>
+    <section id={id} style={{ scrollMarginTop: 90, padding: '28px 0', borderTop: `1px solid ${dahila.border}` }}>
       <h2 style={{
         fontFamily: dahila.fontDisplay, fontWeight: 300, fontSize: 22,
         color: dahila.ink900, margin: '0 0 14px', letterSpacing: '-0.01em',

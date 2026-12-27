@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { track, gaCommerce } from '@/lib/analytics'
 import { waLink } from '@/lib/whatsapp'
 import { isUnicoLabel } from '@/lib/types'
-import { dahila } from './ui/tokens'
+import { dahila, Icon } from './ui/Primitives'
 
 /**
  * La prenda de la ficha abierta, para el Contact de Meta y GA4 (TRK-04,
@@ -75,6 +75,10 @@ export function WhatsAppFloat({ enabled, waUrl }: { enabled: boolean; waUrl: str
     pathname.startsWith('/carrito') ||
     pathname.startsWith('/encargo') ||
     pathname.startsWith('/regalo') ||
+    // Tapaba "¿Con qué tejés?"; la página termina con su propio link.
+    pathname === '/tejedoras' ||
+    // Ya abre WhatsApp con el aviso escrito.
+    pathname === '/arrepentimiento' ||
     pathname === '/ig'
   ) return null
 
@@ -158,10 +162,7 @@ export function WhatsAppFloat({ enabled, waUrl }: { enabled: boolean; waUrl: str
         willChange: 'transform',
       }}
     >
-      {/* WhatsApp SVG — inline, no external request */}
-      <svg width="26" height="26" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-        <path d="M16 3C9.373 3 4 8.373 4 15c0 2.385.668 4.61 1.818 6.51L4 29l7.697-1.79A11.94 11.94 0 0016 28c6.627 0 12-5.373 12-12S22.627 3 16 3zm5.93 16.71c-.25.7-1.47 1.37-2.01 1.42-.54.05-1.05.24-3.54-.73-2.98-1.15-4.88-4.18-5.03-4.37-.15-.19-1.2-1.6-1.2-3.05 0-1.45.76-2.17 1.03-2.46.27-.29.59-.36.79-.36l.57.01c.18 0 .43-.07.67.51.25.6.85 2.06.92 2.21.07.15.12.33.02.53-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.14.14-.29.29-.12.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.74-.86.94-1.15.2-.29.39-.24.66-.14.27.1 1.7.8 1.99.94.29.14.49.21.56.33.07.12.07.7-.18 1.4z"/>
-      </svg>
+      <Icon name="whatsapp-logo" weight="fill" size={28} />
     </a>
     </aside>
   )

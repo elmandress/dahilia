@@ -7,14 +7,15 @@ import Link from 'next/link'
 import { ImagenConRespaldo } from '@/components/ui/ImagenConRespaldo'
 import type { Product, Category, Color, Discount } from '@/lib/types'
 import { ProductCard } from '@/components/ProductCard'
-import { LugarAsistente } from '@/components/LugarAsistente'
 import { CATEGORIA_SEO } from '@/lib/seo-copy'
 import { FOTOS_RESPALDO } from '@/lib/fotos-respaldo'
-import { getListingPrice, resolveDiscountPercent, BLUR_DATA_URL, isReadyToShip, normalizeText, productPhotoAlt } from '@/lib/types'
+import { getListingPrice, resolveDiscountPercent, BLUR_DATA_URL, isReadyToShip, normalizeText, productPhotoAlt, getPrimaryPhoto } from '@/lib/types'
 import { productSearchScore } from '@/lib/vocabulario'
 import { useCart } from '@/components/CartProvider'
-import { dahila, Eyebrow, Chip, Icon, Breadcrumb, Button } from '@/components/ui/Primitives'
+import { dahila, Eyebrow, Icon, Breadcrumb, Button } from '@/components/ui/Primitives'
 import { track } from '@/lib/analytics'
+import { mezclarRubros, tallesDe, tallesUsados, topesDePrecio, vaEnTalle } from '@/lib/talles'
+import { PanelFiltros, hasta, type Parte } from './PanelFiltros'
 import { readRecentlyViewed, type RecentItem } from '@/lib/recentlyViewed'
 
 /** Reads recently-viewed from localStorage and shows a strip above the grid.
@@ -79,8 +80,8 @@ const QuickViewModal = dynamic(
 type SortKey = 'destacados' | 'recientes' | 'precio-asc' | 'precio-desc' | 'nombre'
 
 const SORT_LABELS: Record<SortKey, string> = {
-  destacados: 'Destacados',
-  recientes: 'Más recientes',
+  destacados: 'Destacadas',
+  recientes: 'Lo último',
   'precio-asc': 'Precio: de menor a mayor',
   'precio-desc': 'Precio: de mayor a menor',
   nombre: 'Nombre (A–Z)',
@@ -106,8 +107,7 @@ function matchesFilters(p: Product, opts: {
   const matchesColor =
     opts.colorIds.length === 0 || (p.colors ?? []).some((c) => opts.colorIds.includes(c.id))
   const matchesSize =
-    opts.sizes.length === 0 ||
-    (p.sizes ?? []).some((s) => opts.sizes.includes(s.size) && s.available !== false)
+    opts.sizes.length === 0 || vaEnTalle(p, opts.sizes)
   // Precio "desde" (el mismo que muestra la tarjeta). "Con descuento" = hay un
   // descuento que aplica: comparar contra el precio base marcaba como rebajada
   // cualquier pieza con un talle más barato que la base.
@@ -135,8 +135,13 @@ export function TiendaClient({
   initialOnlyReadyToShip,
   guides = [],
   conFotoPrimero = false,
+  destacadas,
+  fotosRubros,
 }: {
   initialProducts: Product[]
+  /** Lo que Anush eligió en Vidriera: qué prendas abren y qué foto lleva cada sección. */
+  destacadas?: string[]
+  fotosRubros?: Record<string, { slug: string; foto: string }>
   /** La tarjeta de regalo está prendida (Configuración). */
   conRegalo?: boolean
   /** Base caída: las prendas con copia local de foto van primero, para que la
@@ -229,11 +234,12 @@ export function TiendaClient({
   )
   const [onlyDiscount, setOnlyDiscount] = useState(!!initialOnlyOffers)
   const [sizes, setSizes] = useState<string[]>(
-    initialSize ? initialSize.split(',').filter(Boolean) : []
+    initialSize ? [...new Set(initialSize.split(',').flatMap(tallesDe))] : []
   )
   const [hideOutOfStock, setHideOutOfStock] = useState(!!initialHideOutOfStock)
   const [onlyReadyToShipFilter, setOnlyReadyToShipFilter] = useState(!!initialOnlyReadyToShip)
   const [showFilters, setShowFilters] = useState(false)
+  const [parte, setParte] = useState<Parte>('talle')
   const [quickView, setQuickView] = useState<Product | null>(null)
   const { queueNote } = useCart()
 
@@ -328,18 +334,8 @@ export function TiendaClient({
     return colors.filter((c) => used.has(c.id))
   }, [initialProducts, colors])
 
-  // Talles usados, en el orden configurado en el admin (sort_order de cada
-  // product_sizes), no alfabético — así "XS, S, M, L, XL" sale en orden real.
-  const usedSizes = useMemo(() => {
-    const bestOrder = new Map<string, number>()
-    initialProducts.forEach((p) =>
-      (p.sizes ?? []).forEach((s) => {
-        const prev = bestOrder.get(s.size)
-        if (prev === undefined || s.sort_order < prev) bestOrder.set(s.size, s.sort_order)
-      })
-    )
-    return [...bestOrder.entries()].sort((a, b) => a[1] - b[1]).map(([size]) => size)
-  }, [initialProducts])
+  const usedSizes = useMemo(() => tallesUsados(initialProducts), [initialProducts])
+  const topes = useMemo(() => topesDePrecio(initialProducts.map((p) => getListingPrice(p, discounts))), [initialProducts, discounts])
 
   const filtered = useMemo(() => {
     const result = initialProducts.filter((p) => matchesFilters(p, {
@@ -383,18 +379,30 @@ export function TiendaClient({
     return withFinal.map((x) => x.p)
   }, [initialProducts, filter, search, appliedColorIds, appliedSizes, appliedEffectiveMax, appliedOnlyDiscount, appliedHideOutOfStock, appliedOnlyReadyToShip, sort, discounts, conFotoPrimero])
 
-  // Dos grupos en vez de una sola lista de 44 (24/12/2026): primero lo que ya
-  // está tejido, después lo que se teje. Adentro de cada uno manda el orden de
-  // Anush. Con una búsqueda, un filtro u otro orden, la lista va corrida.
-  const grupos = useMemo((): { titulo?: string; sub?: string; prendas: Product[] }[] => {
-    const ya = filtered.filter(isReadyToShip), resto = filtered.filter((p) => !isReadyToShip(p))
-    const corrida = sort !== 'destacados' || search.trim() !== '' || appliedOnlyReadyToShip || appliedOnlyDiscount || appliedColorIds.length > 0 || appliedSizes.length > 0
-    if (corrida || ya.length < 2 || resto.length < 2) return [{ prendas: filtered }]
+  // Tres grupos en vez de una sola lista de 44 (24 y 27/12/2026). Primero las
+  // cuatro destacadas de Vidriera o, si no eligió, las primeras de Productos. Después
+  // cuatro ya tejidas, una de cada rubro, con la puerta a verlas todas (iban las
+  // diez seguidas y arriba quedaban casi solo accesorios). Y después lo que se teje.
+  // Con una búsqueda, un filtro u otro orden, la lista va corrida.
+  // Dentro de un rubro, siempre igual (27/12/2026): una sola grilla, primero las ya
+  // tejidas y después las que se tejen, cada parte en el orden de Anush. Antes unos
+  // salían partidos en dos y otros corridos, según cuántas ya tejidas tuvieran.
+  const grupos = useMemo((): { titulo?: string; sub?: string; prendas: Product[]; todas?: number }[] => {
+    const corrida = sort !== 'destacados' || search.trim() !== '' || appliedOnlyReadyToShip || appliedOnlyDiscount || appliedColorIds.length > 0 || appliedSizes.length > 0 || appliedMaxPrice !== null
+    if (corrida) return [{ prendas: filtered }]
+    if (filter !== 'todo') return [{ prendas: [...filtered.filter(isReadyToShip), ...filtered.filter((p) => !isReadyToShip(p))] }]
+    const activas = filtered.filter((p) => p.status === 'active'), suyas = (destacadas ?? []).flatMap((s) => activas.find((p) => p.slug === s) ?? [])
+    const vidriera = filtered.length > 12 ? [...new Set([...suyas, ...activas])].slice(0, 4) : []
+    const quedan = filtered.filter((p) => !vidriera.includes(p))
+    const ya = quedan.filter(isReadyToShip), resto = quedan.filter((p) => !isReadyToShip(p))
+    if (ya.length < 2 || resto.length < 2) return [{ prendas: filtered }]
+    const pocas = vidriera.length > 0 && ya.length > 4
     return [
-      { titulo: 'Ya tejidas', sub: 'Salen sin la espera de los encargos.', prendas: ya },
+      ...(vidriera.length ? [{ titulo: 'Destacadas', sub: 'Cuatro para arrancar.', prendas: vidriera }] : []),
+      { titulo: 'Ya tejidas', sub: 'Salen sin la espera de los encargos.', prendas: pocas ? mezclarRubros(ya).slice(0, 4) : ya, todas: pocas ? filtered.filter(isReadyToShip).length : undefined },
       { titulo: 'Se tejen para vos', sub: 'Elegís tu talle y Anush la empieza.', prendas: resto },
     ]
-  }, [filtered, sort, search, appliedOnlyReadyToShip, appliedOnlyDiscount, appliedColorIds, appliedSizes])
+  }, [filtered, destacadas, filter, sort, search, appliedOnlyReadyToShip, appliedOnlyDiscount, appliedColorIds, appliedSizes, appliedMaxPrice])
 
   // Vista previa del borrador en mobile: cuántas prendas van a quedar si se
   // toca "Ver resultados" — así el botón no es una caja negra.
@@ -449,7 +457,7 @@ export function TiendaClient({
     if (!isMobile) setAppliedSizes(next)
   }
 
-  const setPrice = (v: number) => {
+  const setPrice = (v: number | null) => {
     setMaxPrice(v)
     if (!isMobile) setAppliedMaxPrice(v)
   }
@@ -476,9 +484,8 @@ export function TiendaClient({
   // Abrir el panel en mobile trae el borrador de vuelta a lo aplicado (si se
   // cerró sin tocar "Ver resultados" la vez anterior, no arrastra cambios a
   // medio hacer). En desktop no hace falta: borrador y aplicado ya son lo mismo.
-  const toggleFiltersPanel = () => {
-    const opening = !showFilters
-    if (opening && isMobile) {
+  const abrirFiltros = (cual: Parte) => {
+    if (isMobile) {
       setColorIds(appliedColorIds)
       setMaxPrice(appliedMaxPrice)
       setOnlyDiscount(appliedOnlyDiscount)
@@ -486,8 +493,58 @@ export function TiendaClient({
       setHideOutOfStock(appliedHideOutOfStock)
       setOnlyReadyToShipFilter(appliedOnlyReadyToShip)
     }
-    setShowFilters(opening)
+    setParte(cual)
+    setShowFilters(true)
   }
+
+  // Cuántas prendas deja cada opción, con lo demás como está elegido.
+  const cuenta = (cambio: Partial<Parameters<typeof matchesFilters>[1]>) => initialProducts.filter((p) => matchesFilters(p, {
+    filter, search, colorIds, sizes, maxEff: effectiveMax, onlyDiscount, hideOutOfStock, onlyReadyToShip: onlyReadyToShipFilter, discounts, ...cambio,
+  })).length
+  const panel = showFilters && {
+    orden: SORT_KEYS.map((k) => ({ valor: k, texto: SORT_LABELS[k], on: sort === k })),
+    talles: usedSizes.map((t) => ({ valor: t, texto: t, cuantas: cuenta({ sizes: [t] }), on: sizes.includes(t) })),
+    precios: [
+      { valor: '', texto: 'Todos', on: maxPrice === null || maxPrice >= priceBounds.max },
+      ...[...new Set([...topes, ...(maxPrice !== null && maxPrice < priceBounds.max ? [maxPrice] : [])])].sort((a, b) => a - b)
+        .map((t) => ({ valor: String(t), texto: hasta(t), cuantas: cuenta({ maxEff: t }), on: maxPrice === t })),
+    ],
+    colores: usedColors.map((c) => ({ valor: c.id, texto: c.name, hex: c.hex, cuantas: cuenta({ colorIds: [c.id] }), on: colorIds.includes(c.id) })),
+    // Solo lo que hoy cambia algo: "Solo ofertas" sin ninguna oferta dejaba la tienda vacía.
+    mas: [
+      { valor: 'ya', texto: 'Ya tejidas', cuantas: cuenta({ onlyReadyToShip: true }), on: onlyReadyToShipFilter },
+      { valor: 'oferta', texto: 'En oferta', cuantas: cuenta({ onlyDiscount: true }), on: onlyDiscount },
+      ...(initialProducts.some((p) => p.status === 'soldout') ? [{ valor: 'disp', texto: 'Sin las agotadas', on: hideOutOfStock }] : []),
+    ].filter((o) => o.on || o.cuantas !== 0),
+  }
+
+  // Lo que está puesto, para sacarlo de a uno sin abrir el panel.
+  const puestos: { texto: string; sacar: () => void }[] = [
+    ...(search.trim() ? [{ texto: `«${search.trim()}»`, sacar: () => setSearch('') }] : []),
+    ...appliedSizes.map((t) => ({ texto: `Talle ${t.toLowerCase() === 'único' ? 'único' : t}`, sacar: () => { const x = appliedSizes.filter((y) => y !== t); setSizes(x); setAppliedSizes(x) } })),
+    ...(appliedMaxPrice !== null && appliedMaxPrice < priceBounds.max ? [{ texto: hasta(appliedMaxPrice), sacar: () => { setMaxPrice(null); setAppliedMaxPrice(null) } }] : []),
+    ...appliedColorIds.map((id) => ({ texto: colors.find((c) => c.id === id)?.name ?? 'Color', sacar: () => { const x = appliedColorIds.filter((y) => y !== id); setColorIds(x); setAppliedColorIds(x) } })),
+    ...(appliedOnlyReadyToShip ? [{ texto: 'Ya tejidas', sacar: () => alternarYa(false) }] : []),
+    ...(appliedOnlyDiscount ? [{ texto: 'En oferta', sacar: () => { setOnlyDiscount(false); setAppliedOnlyDiscount(false) } }] : []),
+    ...(appliedHideOutOfStock ? [{ texto: 'Sin las agotadas', sacar: () => { setHideOutOfStock(false); setAppliedHideOutOfStock(false) } }] : []),
+  ]
+
+  // En un rubro sin nada puesto se dice con qué orden va, el mismo en todos.
+  const yaAca = filtered.filter(isReadyToShip).length
+  const ordenRubro = filter === 'todo' || puestos.length > 0 || sort !== 'destacados' ? ''
+    : yaAca === 0 ? 'Se tejen para vos, en tu talle' : yaAca === filtered.length ? 'Ya tejidas, salen sin espera' : 'Primero las ya tejidas, después las que se tejen para vos'
+
+  // Una foto por rubro, la primera de Anush en cada uno y sin repetir prenda.
+  const rubros = useMemo(() => {
+    // Por la primera palabra: dos cinturones, uno al lado del otro, parecían el mismo rubro.
+    const usadas = new Set<string>(), clave = (p: Product) => p.name.split(' ')[0].toLowerCase()
+    const foto = (l: Product[]) => { const p = l.find((x) => x.status === 'active' && !usadas.has(clave(x)) && getPrimaryPhoto(x)); if (p) usadas.add(clave(p)); return p }
+    const orden = [...initialProducts].sort((a, b) => a.sort_order - b.sort_order)
+    // La que eligió Anush en Vidriera; si no, la primera de la sección.
+    const con = (k: string, l: Product[]) => { const p = foto(l); return fotosRubros?.[k] ?? (p && { slug: p.slug, foto: getPrimaryPhoto(p) }) }
+    const deRubro = categories.map((c) => ({ c, f: con(c.slug, orden.filter((x) => x.category?.slug === c.slug)) }))
+    return { deRubro, ya: con('ya', orden.filter(isReadyToShip)), todo: con('', orden) }
+  }, [initialProducts, categories, fotosRubros])
 
   const activeCategory = filter !== 'todo' ? categories.find((c) => c.slug === filter) : undefined
   // H1 con el modificador que de verdad se puede ganar. El H1 genérico
@@ -572,16 +629,11 @@ export function TiendaClient({
                 comportamiento por defecto), los chips se achican para entrar
                 y nunca hay nada que desbordar: el riel jamás detectaría que
                 hace falta scroll. Con max-content mide su contenido real. */}
-            <div ref={catsInnerRef} style={{ display: 'flex', gap: 10, width: 'max-content' }}>
-              <Chip on={filter === 'todo' && !appliedOnlyReadyToShip} onClick={() => { setFilter('todo'); alternarYa(false) }}>Todo</Chip>
-              {/* Lo que no hay que esperar, a un toque: antes estaba en el menú o
-                  adentro de "Filtrar". Se combina con la categoría. */}
-              {cuantasYa > 0 && <Chip on={appliedOnlyReadyToShip} onClick={() => alternarYa(!appliedOnlyReadyToShip)}>{`Ya tejidas (${cuantasYa})`}</Chip>}
-              {categories.map((c) => (
-                <Chip key={c.id} on={filter === c.slug} onClick={() => setFilter(c.slug)}>
-                  {c.name}
-                </Chip>
-              ))}
+            <div ref={catsInnerRef} className="rubros" style={{ display: 'flex', width: 'max-content' }}>
+              <Rubro nombre="Todo" foto={rubros.todo} on={filter === 'todo' && !appliedOnlyReadyToShip} onClick={() => { setFilter('todo'); alternarYa(false) }} />
+              {/* Lo que no hay que esperar, a un toque. Se combina con la categoría. */}
+              {cuantasYa > 0 && <Rubro nombre="Ya tejidas" foto={rubros.ya} on={appliedOnlyReadyToShip} onClick={() => alternarYa(!appliedOnlyReadyToShip)} />}
+              {rubros.deRubro.map(({ c, f }) => <Rubro key={c.id} nombre={c.name} foto={f} on={filter === c.slug} onClick={() => setFilter(c.slug)} />)}
             </div>
           </div>
           <div aria-hidden className={`tienda-toolbar-cats-fade tienda-toolbar-cats-fade--left ${catsOverflow && !catsAtStart ? 'is-visible' : ''}`} />
@@ -614,223 +666,32 @@ export function TiendaClient({
             </span>
           </div>
 
-          {/* Sort */}
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-            <span className="tienda-sort-label" style={{ fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink500 }}>
-              Ordenar por
-            </span>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              aria-label="Ordenar productos"
-              style={{
-                fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink900,
-                border: `1px solid ${dahila.borderStrong}`, borderRadius: 8,
-                padding: '8px 10px', background: '#fff', cursor: 'pointer',
-              }}
-            >
-              {SORT_KEYS.map((k) => (
-                <option key={k} value={k}>{SORT_LABELS[k]}</option>
-              ))}
-            </select>
-          </label>
-
-          {/* Filters toggle */}
-          <button
-            onClick={toggleFiltersPanel}
-            aria-expanded={showFilters}
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 8,
-              fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink900,
-              border: `1px solid ${activeFilterCount > 0 ? dahila.ink900 : dahila.borderStrong}`,
-              borderRadius: 8, padding: '8px 12px', background: '#fff', cursor: 'pointer',
-            }}
-          >
-            <Icon name="sliders-horizontal" size={15} />
-            Filtrar
-            {activeFilterCount > 0 && (
-              <span style={{
-                background: dahila.ink900, color: '#fff', borderRadius: 999,
-                fontSize: 11, minWidth: 16, height: 16, display: 'inline-flex',
-                alignItems: 'center', justifyContent: 'center', padding: '0 4px',
-              }}>{activeFilterCount}</span>
-            )}
-          </button>
+          {/* Cada filtro con su nombre: "Filtrar" solo no decía qué se podía elegir. */}
+          <div className="filtro-botones">
+            {usedSizes.length > 0 && <button type="button" aria-haspopup="dialog" data-on={appliedSizes.length > 0} onClick={() => abrirFiltros('talle')}>Talle</button>}
+            {topes.length > 0 && <button type="button" aria-haspopup="dialog" data-on={appliedMaxPrice !== null && appliedMaxPrice < priceBounds.max} onClick={() => abrirFiltros('precio')}>Precio</button>}
+            <button type="button" aria-haspopup="dialog" data-on={sort !== 'destacados'} onClick={() => abrirFiltros('orden')}>Ordenar</button>
+            <button type="button" aria-haspopup="dialog" onClick={() => abrirFiltros('talle')}><Icon name="sliders-horizontal" size={16} />Filtrar</button>
+          </div>
         </div>
       </div>
 
-      {/* Expandable filter panel */}
-      {showFilters && (
-        <div style={{
-          background: dahila.cream50,
-          border: `1px solid ${dahila.border}`,
-          borderRadius: 12,
-          padding: '20px 22px',
-          marginBottom: 24,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: 24,
-        }}>
-          {/* Price */}
-          {priceBounds.max > 0 && (
-            <div>
-              <div style={{ fontFamily: dahila.fontSans, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: dahila.ink500, marginBottom: 12 }}>
-                Precio hasta
-              </div>
-              <input
-                type="range"
-                min={priceBounds.min}
-                max={priceBounds.max}
-                step={Math.max(1, Math.round((priceBounds.max - priceBounds.min) / 50))}
-                value={effectiveMax}
-                onChange={(e) => setPrice(Number(e.target.value))}
-                style={{ width: '100%', accentColor: dahila.ink900 }}
-                aria-label="Precio máximo"
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontFamily: dahila.fontSans, fontSize: 12, color: dahila.ink700 }}>
-                <span>UYU {priceBounds.min.toLocaleString('es-UY')}</span>
-                <span style={{ fontWeight: 500, color: dahila.ink900 }}>UYU {effectiveMax.toLocaleString('es-UY')}</span>
-              </div>
-            </div>
-          )}
-
-          {/* Colors */}
-          {usedColors.length > 0 && (
-            <div>
-              <div style={{ fontFamily: dahila.fontSans, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: dahila.ink500, marginBottom: 12 }}>
-                Color
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {usedColors.map((c) => {
-                  const on = colorIds.includes(c.id)
-                  return (
-                    <button
-                      key={c.id}
-                      onClick={() => toggleColor(c.id)}
-                      aria-pressed={on}
-                      title={c.name}
-                      aria-label={c.name}
-                      style={{
-                        width: 32, height: 32, borderRadius: 999,
-                        background: c.hex, cursor: 'pointer',
-                        border: on ? `2px solid ${dahila.ink900}` : `1px solid ${dahila.borderStrong}`,
-                        boxShadow: on ? `0 0 0 2px #fff inset` : 'none',
-                      }}
-                    />
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Sizes */}
-          {usedSizes.length > 0 && (
-            <div>
-              <div style={{ fontFamily: dahila.fontSans, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: dahila.ink500, marginBottom: 12 }}>
-                Talle
-              </div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                {usedSizes.map((s) => {
-                  const on = sizes.includes(s)
-                  return (
-                    <button
-                      key={s}
-                      onClick={() => toggleSize(s)}
-                      aria-pressed={on}
-                      style={{
-                        minWidth: 40, height: 36, padding: '0 10px', borderRadius: 8,
-                        fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 500,
-                        background: on ? dahila.ink900 : '#fff',
-                        color: on ? '#fff' : dahila.ink900,
-                        border: `1px solid ${on ? dahila.ink900 : dahila.borderStrong}`,
-                        cursor: 'pointer',
-                      }}
-                    >{s}</button>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Discount + stock toggles */}
-          <div>
-            <div style={{ fontFamily: dahila.fontSans, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em', color: dahila.ink500, marginBottom: 12 }}>
-              Disponibilidad
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink900 }}>
-                <input
-                  type="checkbox"
-                  checked={onlyDiscount}
-                  onChange={(e) => setDiscountOnly(e.target.checked)}
-                  style={{ accentColor: '#B6314A', width: 18, height: 18 }}
-                />
-                Mostrar solo ofertas
-              </label>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink900 }}>
-                <input
-                  type="checkbox"
-                  checked={hideOutOfStock}
-                  onChange={(e) => setStockOnly(e.target.checked)}
-                  style={{ accentColor: dahila.ink900, width: 18, height: 18 }}
-                />
-                Ocultar agotados
-              </label>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontFamily: dahila.fontSans, fontSize: 14, color: dahila.ink900 }}>
-                <input
-                  type="checkbox"
-                  checked={onlyReadyToShipFilter}
-                  onChange={(e) => setReadyToShipOnly(e.target.checked)}
-                  style={{ accentColor: dahila.ink900, width: 18, height: 18 }}
-                />
-                Solo ya tejidas
-              </label>
-            </div>
-          </div>
-
-          {/* En mobile, aplicar es un paso explícito (Baymard: recalcular en
-              vivo a cada toque desorienta en pantallas chicas). En desktop
-              este botón no se renderiza — ya está todo aplicado en vivo. */}
-          {isMobile && (
-            <div style={{ gridColumn: '1 / -1' }}>
-              <button
-                onClick={applyFilters}
-                style={{
-                  width: '100%', background: dahila.ink900, color: '#fff', border: 'none',
-                  borderRadius: 10, padding: '13px 18px', cursor: 'pointer',
-                  fontFamily: dahila.fontSans, fontSize: 13, fontWeight: 500,
-                  letterSpacing: '0.06em', textTransform: 'uppercase',
-                }}
-              >
-                Ver {draftCount} {draftCount === 1 ? 'resultado' : 'resultados'}
-              </button>
-            </div>
-          )}
-        </div>
+      {panel && (
+        <PanelFiltros {...panel} parte={parte} total={draftCount} hayAlgo={hasActiveCriteria || sizes.length > 0 || maxPrice !== null || sort !== 'destacados'}
+          onOrden={(v) => setSort(v as SortKey)} onTalle={toggleSize} onPrecio={(v) => setPrice(v ? Number(v) : null)} onColor={toggleColor}
+          onMas={(v) => { if (v === 'ya') setReadyToShipOnly(!onlyReadyToShipFilter); else if (v === 'oferta') setDiscountOnly(!onlyDiscount); else setStockOnly(!hideOutOfStock) }}
+          onLimpiar={clearAll} onVer={applyFilters} onCerrar={() => setShowFilters(false)} />
       )}
 
-      {/* Results meta — en mobile solo aparece con filtros/búsqueda activos
-          (.has-criteria): con el catálogo completo a la vista, el conteo no
-          paga la fila que ocupa antes de la primera prenda. */}
-      <div className={`tienda-meta${hasActiveCriteria ? ' has-criteria' : ''}`} style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        marginBottom: 24, paddingBottom: 16, borderBottom: `1px solid ${dahila.border}`,
-        fontFamily: dahila.fontSans, fontSize: 13, color: dahila.ink700,
-      }}>
-        <span>{filtered.length} {filtered.length === 1 ? 'prenda' : 'prendas'}</span>
-        {hasActiveCriteria && (
-          <button
-            onClick={clearAll}
-            style={{
-              background: 'transparent', border: 'none', cursor: 'pointer',
-              textDecoration: 'underline', color: dahila.wine600, fontSize: 13,
-              fontFamily: dahila.fontSans, padding: 0,
-            }}
-          >
-            Limpiar filtros
-          </button>
-        )}
-      </div>
+      {/* Lo puesto, y cuántas quedan. Con el catálogo entero a la vista no ocupa lugar en el celular. */}
+      {hasActiveCriteria && (
+        <div className="filtro-puestos">
+          <span aria-live="polite">{filtered.length} {filtered.length === 1 ? 'prenda' : 'prendas'}</span>
+          {puestos.map((x) => <button key={x.texto} type="button" onClick={x.sacar} aria-label={`Sacar ${x.texto}`}>{x.texto}<Icon name="x" size={13} /></button>)}
+          {ordenRubro && <span className="filtro-orden">{ordenRubro}</span>}
+          {puestos.length > 1 && <button type="button" className="filtro-todo" onClick={clearAll}>Limpiar todo</button>}
+        </div>
+      )}
 
       {/* Quien busca "regalo" no siempre sabe el talle (25/12/2026). */}
       {conRegalo && /\bregal/i.test(search) && (
@@ -882,7 +743,6 @@ export function TiendaClient({
       ) : (
         grupos.map((g, n) => (
           <Fragment key={g.titulo ?? 'todas'}>
-          {n === grupos.length - 1 && n > 0 && <LugarAsistente donde="entre" />}
           <section aria-label={g.titulo} style={{ marginTop: n > 0 ? 64 : 0 }}>
             {g.titulo && (
               <div className="fila-titulo">
@@ -906,6 +766,7 @@ export function TiendaClient({
                 </Fragment>
               ))}
             </div>
+            {g.todas && <button type="button" className="tienda-verlas" onClick={() => { alternarYa(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Ver las {g.todas} ya tejidas</button>}
           </section>
           </Fragment>
         ))
@@ -984,6 +845,16 @@ export function TiendaClient({
         />
       )}
     </div>
+  )
+}
+
+/** Un rubro con la foto de una prenda suya (27/12/2026): se elige mirando. */
+function Rubro({ nombre, foto, on, onClick }: { nombre: string; foto?: { slug: string; foto: string }; on: boolean; onClick: () => void }) {
+  return (
+    <button type="button" className="rubro" aria-pressed={on} onClick={onClick}>
+      <span>{foto && <ImagenConRespaldo slug={foto.slug} src={foto.foto} alt="" fill quality={82} sizes="96px" style={{ objectFit: 'cover' }} />}</span>
+      {nombre}
+    </button>
   )
 }
 

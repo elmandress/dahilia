@@ -1,87 +1,104 @@
 import type { Article } from '../types'
 
+// 27/12/2026: rehecha. Google Uruguay sugiere "¿Cuánto cuesta un vestido en
+// crochet?" y no hay una respuesta uruguaya con precios. Ningún precio está
+// escrito acá: los dos cuadros los leen de la tienda (bloques precios y
+// measuredHours), así que cambian solos cuando Anush los cambia.
+// PARA ANUSH: un "desde" para un vestido a medida, y cuánto se le va en hilado.
 export const article: Article = {
   slug: 'cuanto-cuesta-una-prenda-tejida-a-mano',
-  title: 'Por qué una prenda tejida a mano cuesta lo que cuesta',
-  metaTitle: 'Cuánto cuesta una prenda tejida a mano (y por qué)',
+  title: 'Cuánto cuesta una prenda tejida a mano, y por qué',
+  metaTitle: 'Cuánto cuesta una prenda tejida a mano en Uruguay',
   description:
-    'Horas de trabajo, materiales y por qué no se puede comparar con una prenda de fábrica: cómo se forma el precio de una prenda de crochet hecha a mano.',
+    'Precios de hoy en Uruguay para tops, cardigans, conjuntos y bolsos de crochet, y las horas de tejido que lleva cada prenda, más o menos.',
   excerpt:
-    'No es marketing ni exclusividad: es aritmética. Cuántas horas hay dentro de un cardigan y por qué eso explica el precio mejor que cualquier discurso.',
+    'Los precios de hoy, prenda por prenda, al lado de las horas que lleva tejer cada una.',
   cluster: 'comprar',
   role: 'support',
   funnel: 'MOFU',
   publishedAt: '2026-08-31',
-  updatedAt: '2026-12-01',
+  updatedAt: '2026-12-27',
   hero: {
-    src: '/photos/blog/cardigan-granny-detalle.jpg',
-    alt: 'Cuadrados granny de un cardigan tejido a crochet a mano, de cerca',
-    position: '50% 45%',
+    src: '/photos/blog/spring-cardigan-flores.jpg',
+    alt: 'Spring cardigan tejido a crochet en crudo, con flores de colores aplicadas en las mangas',
+    position: '50% 40%',
   },
   relatedCategorySlug: 'cardigans',
-  relatedProductSlugs: ['cardigan-3-4', 'top-halter', 'mini-bufandas'],
-  relatedArticleSlugs: ['comprar-crochet-en-uruguay', 'como-cuidar-prendas-de-crochet'],
+  relatedProductSlugs: ['bandana', 'mini-bufandas', 'top-duna', 'cardigan-3-4'],
+  relatedArticleSlugs: ['comprar-crochet-en-uruguay', 'cuanto-demora-una-prenda-tejida-a-mano', 'cuanto-dura-una-prenda-tejida-a-mano'],
   body: [
     {
       type: 'p',
-      text: 'Es la pregunta que más aparece, aunque casi nunca se dice en voz alta: por qué un cardigan tejido a mano cuesta varias veces lo que cuesta uno parecido en una cadena de ropa. La respuesta no tiene nada de misteriosa y no hace falta ponerse a la defensiva para darla.',
+      text: 'El cardigan de la foto lleva unas dieciséis horas de tejido. Son dos jornadas enteras de una sola persona, punto por punto. Cuando alguien pregunta por qué sale lo que sale, la respuesta empieza ahí.',
     },
-    { type: 'callout', title: 'La versión corta', text: 'Cuesta varias veces más que una prenda de cadena porque el precio es, sobre todo, tiempo: un cardigan de adulto puede llevar veinte horas o más de una sola persona, un top cerca de la mitad y una bufanda unas pocas. Se suman la fibra natural y las terminaciones. Los precios de Dahila, por pieza, están a la vista en la tienda.' },
+    {
+      type: 'precios',
+      title: 'Cuánto sale cada cosa en Dahila',
+      text: 'Del más barato al más caro de cada tipo. Son los precios que están hoy en la tienda.',
+      rows: [
+        { label: 'Chokers y pulseras', href: '/tienda/accesorios', slugs: ['chockers', 'pulseras-terra'] },
+        { label: 'Bandanas y bufandas', href: '/tienda/accesorios', slugs: ['bandana', 'mini-bufandas', 'bufanda-sophie'] },
+        { label: 'Bolsos', href: '/tienda/accesorios', slugs: ['tote-bag-de-playa', 'mini-tote-bag', 'bolso-a-cuadros', 'bolso-lola', 'donut-bag', 'bolso-de-estudiante', 'bolso-margot-butter', 'bolso-margot-cherry'] },
+        { label: 'Tops', href: '/tienda/tops', slugs: ['top-duna', 'cowl-neck-top', 'top-summer', 'top-roma', 'top-amelie', 'top-julieta', 'top-margarita', 'top-flower'] },
+        { label: 'Chalecos y ponchos', href: '/tienda/tops', slugs: ['chaleco', 'chaleco-grannys', 'poncho', 'poncho-ete'] },
+        { label: 'Conjuntos', href: '/tienda/sets', slugs: ['set-lueur', 'set-lurex', 'beach-set', 'conjunto-tessa', 'conjunto-vega'] },
+        { label: 'Sweaters', href: '/tienda/sweaters', slugs: ['sweater-net', 'sweater-senda', 'sweater-cherry'] },
+        { label: 'Cardigans', href: '/tienda/cardigans', slugs: ['cardigan-3-4', 'cardigan-cruzado', 'spring-cardigan', 'cardigan-amour', 'granny-s-cardigan'] },
+      ],
+    },
 
-    { type: 'h2', text: 'El precio es, sobre todo, tiempo' },
+    { type: 'h2', text: 'Lo que más pesa son las horas' },
     {
       type: 'p',
-      text: 'Una prenda de crochet se hace con un ganchillo y una hebra, punto por punto. No hay forma de acelerarlo: no existe una máquina que teja crochet. Un cardigan de adulto puede llevar veinte horas o más de trabajo continuo de una sola persona. Un top liviano, cerca de la mitad. Una bufanda, unas pocas.',
+      text: 'El crochet se hace con una aguja y un hilo, punto por punto. [Las fábricas de ropa no lo pueden hacer a máquina](/blog/el-crochet-se-hace-a-maquina). Por eso una prenda no se apura: si lleva ocho horas, lleva ocho horas.',
     },
-    {
-      type: 'p',
-      text: 'Poné cualquier valor por hora que te parezca justo para un oficio manual y hacé la cuenta. Vas a llegar, casi siempre, a un número parecido al que ves en la etiqueta. Ese es todo el secreto.',
-    },
-    {
-      type: 'quote',
-      text: 'Una prenda industrial no es más barata porque use peor material. Es más barata porque nadie la tejió.',
-    },
-
     {
       type: 'measuredHours',
-      title: 'Horas medidas en el taller de Dahila',
-      text: 'Cronometradas prenda por prenda mientras se tejían. La lista crece a medida que se miden más piezas.',
+      title: 'Las horas, al lado del precio',
+      text: 'Son horas aproximadas: cambian un poco con el talle y el punto.',
+    },
+    {
+      type: 'p',
+      text: 'Las horas no explican todo. También cuenta el material: un bolso de trapillo se teje rápido porque el hilo es grueso, pero lleva bastante más hilo que una bandana.',
     },
 
-    { type: 'h2', text: 'Qué hay adentro del precio' },
+    { type: 'h2', text: 'Dos prendas parecidas, dos precios' },
     {
-      type: 'ul',
+      type: 'prendas',
       items: [
-        '**Horas de tejido.** Es la parte más grande, lejos.',
-        '**Materiales.** Lana o algodón natural de buena calidad cuesta bastante más que un hilado sintético.',
-        '**Prueba y ajuste.** Una pieza a medida implica revisar medidas, a veces destejer y rehacer una parte.',
-        '**Terminaciones.** Costuras, remates y bloqueo final, que es lo que hace que una prenda se vea prolija y no casera en el mal sentido.',
+        { slug: 'chaleco', text: 'Un solo punto que se repite, con el borde en otro color.' },
+        { slug: 'chaleco-grannys', text: 'Cuadraditos con una flor en cada uno, que después hay que unir.' },
       ],
     },
     {
       type: 'p',
-      text: 'Lo que **no** hay adentro: intermediarios, local a la calle, producción en serie. Por eso una prenda hecha a mano por un taller chico suele costar menos que una prenda de diseño de marca, aunque lleve muchísimo más trabajo humano.',
+      text: 'Los dos son chalecos y los dos son de algodón. Lo que cambia es cómo se tejen: uno avanza derecho y el otro corta y vuelve a empezar en cada cuadradito. Lo mismo pasa con un punto más cerrado o un hilo más fino: de lejos no se nota, y en horas sí.',
     },
 
-    { type: 'h2', text: 'Comparar peras con peras' },
+    { type: 'h2', text: 'Cuánto sale un vestido de crochet' },
     {
       type: 'p',
-      text: 'La comparación honesta no es contra una remera de shopping: es contra otra prenda que también esté hecha por alguien, con material comparable y en cantidades chicas. Ahí el precio del tejido a mano deja de parecer alto.',
-    },
-    {
-      type: 'p',
-      text: 'Y hay una segunda parte que casi nunca entra en la cuenta: cuánto dura. Una prenda tejida a mano con fibra natural, [bien cuidada](/blog/como-cuidar-prendas-de-crochet), aguanta años de uso real. Dividí el precio por temporadas y la aritmética cambia bastante.',
+      text: 'En la tienda no hay un vestido con precio fijo: se pide a medida. Lo que mueve el número es el largo, qué tan calado lo querés y el hilado. Mandás una foto de lo que te gusta y tus medidas, y te paso el precio antes de empezar. Qué decidir primero está en [vestido de crochet a medida](/blog/vestido-de-crochet-a-medida).',
     },
 
-    { type: 'h2', text: 'Por qué a veces conviene empezar por una pieza chica' },
+    { type: 'h2', text: 'Si querés empezar por algo chico' },
     {
       type: 'p',
-      text: 'Si nunca compraste tejido a mano y no querés arrancar por lo más caro, tiene todo el sentido empezar por un accesorio: una bufanda, unos calentadores, una bandana. Cuestan mucho menos porque llevan menos horas, y te dejan ver de cerca el punto, la terminación y cómo se comporta la fibra con el uso.',
+      text: 'Una bandana o una mini bufanda te dejan ver de cerca el punto y la terminación sin gastar lo de un cardigan. No tienen talle, así que también sirven para regalar.',
+    },
+    {
+      type: 'image',
+      src: '/photos/blog/mini-bufandas-colores.jpg',
+      alt: 'Mini bufandas tejidas a crochet, de colores distintos, colgadas en una percha',
+      width: 900,
+      height: 1600,
+      caption: 'Las [mini bufandas](/tienda/mini-bufandas), en algodón.',
+      href: '/tienda/mini-bufandas',
     },
     {
       type: 'shopCta',
-      title: 'Empezar por algo chico',
-      text: 'Bufandas, bandanas y bolsos tejidos a mano: la forma más simple de ver el trabajo de cerca antes de ir por una prenda grande.',
+      title: 'Accesorios tejidos a mano',
+      text: 'Con el precio a la vista, desde un choker hasta un bolso.',
       href: '/tienda/accesorios',
       label: 'Ver accesorios',
     },
@@ -91,30 +108,22 @@ export const article: Article = {
       type: 'faq',
       items: [
         {
-          q: '¿Por qué dos prendas parecidas tienen precios tan distintos?',
-          a: 'Casi siempre por horas y por material. Un punto más cerrado o un hilado más fino multiplican el tiempo de tejido aunque la prenda se vea igual de lejos. Y la fibra natural cuesta varias veces lo que cuesta un hilado sintético.',
-        },
-        {
           q: '¿Se puede pedir una versión más económica?',
-          a: 'A veces sí, y lo honesto es plantearlo: cambiar el largo, simplificar un detalle o elegir otro material puede bajar las horas. Lo que no se puede es sacar horas sin que se note en la prenda.',
-        },
-        {
-          q: '¿El precio incluye el envío?',
-          a: 'El envío va aparte y su costo está en la ficha de cada prenda. Los detalles están en [Información](/info).',
+          a: 'A veces sí. Un largo menor, un detalle menos o un punto más simple bajan las horas. Contame hasta cuánto querés gastar y vemos qué se puede hacer.',
         },
         {
           q: '¿Sale más caro si lo pido a medida?',
-          a: 'No necesariamente. A medida significa que se teje con tus medidas y tus colores, que es como se trabaja igual en un taller chico. Lo podés ver en [cómo encargar una prenda a medida](/blog/como-encargar-prenda-a-medida).',
+          a: 'No siempre. Casi todo se teje cuando lo encargás, así que usar tus medidas o tus colores es parte del trabajo normal. Está explicado en [cómo encargar una prenda a medida](/blog/como-encargar-prenda-a-medida).',
+        },
+        {
+          q: '¿El precio incluye el envío?',
+          a: 'No, va aparte. El costo está en la ficha de cada prenda, y a partir de cierto monto el envío es gratis.',
+        },
+        {
+          q: '¿Cuánto dura una prenda tejida a mano?',
+          a: 'Años, si la lavás a mano y la guardás doblada. Los números están en [cuánto dura una prenda tejida a mano](/blog/cuanto-dura-una-prenda-tejida-a-mano).',
         },
       ],
-    },
-    {
-      type: 'note',
-      text: 'Las horas de trabajo mencionadas son órdenes de magnitud del tejido a mano en general, no una tarifa de Dahila. Los precios reales, por pieza, están siempre a la vista en la tienda.',
-    },
-    {
-      type: 'note',
-      text: 'La otra mitad de la cuenta es cuánto te va a durar: está en [cuánto dura una prenda tejida a mano](/blog/cuanto-dura-una-prenda-tejida-a-mano).',
     },
   ],
 }

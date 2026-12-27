@@ -40,7 +40,7 @@ type TalleFila = Pick<ProductSize, 'size' | 'available'> & { sort_order?: number
  * elegido (VIS-01, 04/11/2026). Con dos o más disponibles y nadie que eligiera,
  * `elegido` es null y `necesitaElegir` es true: ningún talle aparece marcado y
  * el botón pide elegir. Antes la ficha pintaba de negro el primero (un XS/S que
- * nadie eligió) y "Agregar" lo sumaba; sin devoluciones, eso es un pedido
+ * nadie eligió) y "Agregar" lo sumaba; eso es un pedido
  * equivocado o una charla para corregirlo. Con una sola variante disponible no
  * hay nada que elegir: esa cuenta como elegida.
  */

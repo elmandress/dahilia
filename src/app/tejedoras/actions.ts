@@ -47,7 +47,6 @@ export async function submitTejedora(form: FormData): Promise<TejedoraSubmission
   const experience = clean(form.get('experience'), 8)
   const skills = clean(form.get('skills'), MAX.skills)
   const availability = clean(form.get('availability'), 12)
-  const hasMaterials = form.get('has_materials') === 'true'
   const portfolio = clean(form.get('portfolio'), MAX.portfolio)
   const message = clean(form.get('message'), MAX.message)
 
@@ -62,10 +61,8 @@ export async function submitTejedora(form: FormData): Promise<TejedoraSubmission
   }
   if (experience && !EXPERIENCIAS.has(experience)) return { ok: false, error: 'Experiencia inválida.' }
   if (availability && !DISPONIBILIDADES.has(availability)) return { ok: false, error: 'Disponibilidad inválida.' }
-  if (!skills) return { ok: false, error: 'Contanos qué sabés tejer.' }
-  if (!portfolio && !message) {
-    return { ok: false, error: 'Dejanos links o una descripción de tus trabajos — es lo primero que miramos.' }
-  }
+  // Las fotos ya no frenan el envío (27/12/2026): se piden por WhatsApp apenas se anota.
+  if (!skills) return { ok: false, error: 'Marcá con qué tejés.' }
 
   const h = await headers()
   const ip = getClientIp(h)
@@ -89,7 +86,8 @@ export async function submitTejedora(form: FormData): Promise<TejedoraSubmission
       experience: experience || null,
       skills,
       availability: availability || null,
-      has_materials: hasMaterials,
+      // Ya no se pregunta: null, así el panel no dice «No» por ella.
+      has_materials: null,
       portfolio: portfolio || null,
       message: message || null,
       status: 'new',
@@ -108,7 +106,6 @@ export async function submitTejedora(form: FormData): Promise<TejedoraSubmission
         experience: experience || null,
         skills,
         availability: availability || null,
-        hasMaterials,
         portfolio: portfolio || null,
         message: message || null,
       })

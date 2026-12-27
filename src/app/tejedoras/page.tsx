@@ -7,15 +7,15 @@ import { OG_BASE } from '@/lib/og'
 export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: 'Tejé con Dahila — red de tejedoras a crochet y dos agujas',
+  title: 'Tejedoras en Uruguay: tejé con Dahila desde tu casa',
   description:
-    'Sumate a la red de tejedoras de Dahila Crochet: crochet, dos agujas o telar. Trabajá desde casa, a tu ritmo, con pago por pieza aprobada y materiales incluidos. Postulate hoy.',
+    'Buscamos tejedoras a crochet, dos agujas o telar en Uruguay. Tejés en tu casa y a tu ritmo, con la lana incluida y pago por pieza aprobada. Anotate en un minuto.',
   alternates: { canonical: '/tejedoras' },
   openGraph: {
     ...OG_BASE,
-    title: 'Tejé con Dahila — trabajá desde casa',
+    title: 'Tejé con Dahila desde tu casa',
     description:
-      'Trabajá desde casa, a tu ritmo, con pago por pieza aprobada y materiales incluidos.',
+      'Buscamos tejedoras en Uruguay: a tu ritmo, con la lana incluida y pago por pieza aprobada.',
     url: '/tejedoras',
   },
 }
