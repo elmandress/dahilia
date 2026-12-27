@@ -245,13 +245,12 @@ export default function CarritosAdminPage() {
         }}>{error}</div>
       )}
 
-      <div role="group" aria-label="Período" style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+      <div role="group" aria-label="Período" className="admin-chips">
         {PERIODS.map((p) => (
           <button
             key={p.id}
             type="button"
             aria-pressed={period === p.id}
-            className={`admin-btn admin-btn-sm ${period === p.id ? 'admin-btn-primary' : 'admin-btn-secondary'}`}
             onClick={() => setPeriod(p.id)}
           >
             {p.label}

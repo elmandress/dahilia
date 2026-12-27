@@ -203,8 +203,8 @@ export default function LanasAdminPage() {
               <input id="lana-url" type="url" inputMode="url" placeholder="https://…" value={url} onChange={(e) => setUrl(e.target.value)} />
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
-              <button className="admin-btn admin-btn-primary" disabled={!url.trim() || leyendo} onClick={leer}>{leyendo ? 'Leyendo…' : 'Leer la página'}</button>
-              <button className="admin-btn admin-btn-secondary" onClick={() => { setAvisosLectura([]); setForm({ ...VACIA }) }}>Cargar a mano</button>
+              <button className="admin-btn admin-btn-primary admin-junto-campo" disabled={!url.trim() || leyendo} onClick={leer}>{leyendo ? 'Leyendo…' : 'Leer la página'}</button>
+              <button className="admin-btn admin-btn-secondary admin-junto-campo" onClick={() => { setAvisosLectura([]); setForm({ ...VACIA }) }}>Cargar a mano</button>
             </div>
             <p style={{ flexBasis: '100%', margin: '4px 0 0', fontSize: 14, color: '#4a4244' }}>Se leen solos el nombre, el precio, la foto y los colores. Vos revisás y guardás.</p>
           </div>
@@ -302,11 +302,11 @@ export default function LanasAdminPage() {
         {lanas.length > 0 && (
           <input
             type="search"
-            placeholder="Buscar por nombre, marca, tienda o tipo"
+            placeholder="Nombre, marca, tienda o tipo"
             aria-label="Buscar en tus lanas"
             value={buscarLana}
             onChange={(e) => setBuscarLana(e.target.value)}
-            style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 16 }}
+            className="admin-buscar-solo"
           />
         )}
         {lanas.length === 0 ? <p className="admin-empty">Todavía no hay lanas cargadas.</p> : lanasVisibles.length === 0 ? (
@@ -364,7 +364,7 @@ export default function LanasAdminPage() {
           aria-label="Buscar prenda"
           value={buscarPrenda}
           onChange={(e) => setBuscarPrenda(e.target.value)}
-          style={{ width: '100%', minHeight: 44, marginBottom: 12, padding: '8px 12px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 16 }}
+          className="admin-buscar-solo"
         />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {/* Se ocultan en vez de sacarse: así buscar otra prenda no borra lo que no guardaste. */}
@@ -376,9 +376,6 @@ export default function LanasAdminPage() {
   )
 }
 
-const campo: React.CSSProperties = {
-  minHeight: 44, padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 16, background: '#fff', width: '100%',
-}
 const etiqueta: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5, color: '#4a4244' }
 
 // Una tarjeta por prenda (antes, una fila de tabla de 5 columnas que en el
@@ -436,11 +433,11 @@ function FilaPrenda({ prenda, lanas, onError, oculta }: { prenda: PrendaLana; la
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))', gap: 10, alignItems: 'end' }}>
         <label style={etiqueta}>
           Ovillos que lleva
-          <input type="number" inputMode="decimal" min={0} step="0.5" value={units} onChange={(e) => { setUnits(e.target.value); cambio() }} style={campo} />
+          <input type="number" inputMode="decimal" min={0} step="0.5" value={units} onChange={(e) => { setUnits(e.target.value); cambio() }} className="admin-campo" />
         </label>
         <label style={etiqueta}>
           Lana base (con la que la tejés hoy)
-          <select value={base} onChange={(e) => { setBase(e.target.value); cambio() }} style={campo}>
+          <select value={base} onChange={(e) => { setBase(e.target.value); cambio() }} className="admin-campo">
             <option value="">Elegí una lana</option>
             {FIBERS.map((f) => {
               const de = lanas.filter((l) => l.fiber === f)
@@ -453,10 +450,10 @@ function FilaPrenda({ prenda, lanas, onError, oculta }: { prenda: PrendaLana; la
           </select>
         </label>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button type="button" className="admin-btn admin-btn-secondary" aria-expanded={abierta} onClick={() => setAbierta((a) => !a)} style={{ flex: '1 1 auto', justifyContent: 'center' }}>
+          <button type="button" className="admin-btn admin-btn-secondary admin-junto-campo" aria-expanded={abierta} onClick={() => setAbierta((a) => !a)} style={{ flex: '1 1 auto', justifyContent: 'center' }}>
             {elegidas.size === 0 ? 'Lanas que ofrecés: todas' : `Lanas que ofrecés: ${elegidas.size}`} {abierta ? '▴' : '▾'}
           </button>
-          <button type="button" className="admin-btn admin-btn-primary" disabled={estado === 'guardando' || estado === 'limpio'} onClick={guardar} style={{ flex: '1 1 auto', justifyContent: 'center' }}>
+          <button type="button" className="admin-btn admin-btn-primary admin-junto-campo" disabled={estado === 'guardando' || estado === 'limpio'} onClick={guardar} style={{ flex: '1 1 auto', justifyContent: 'center' }}>
             {estado === 'ok' ? 'Guardado ✓' : estado === 'guardando' ? 'Guardando…' : estado === 'cambios' ? 'Guardar' : 'Sin cambios'}
           </button>
         </div>
@@ -464,8 +461,8 @@ function FilaPrenda({ prenda, lanas, onError, oculta }: { prenda: PrendaLana; la
       {abierta && (
         <div style={{ marginTop: 12, padding: 10, borderRadius: 10, background: '#FBF7F2' }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-            <input type="search" placeholder="Buscar lana o tienda" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label={`Buscar lana para ${prenda.name}`} style={{ ...campo, flex: '2 1 200px', width: 'auto' }} />
-            <select value={fibra} onChange={(e) => setFibra(e.target.value as Fiber | '')} aria-label="Tipo de lana" style={{ ...campo, flex: '1 1 140px', width: 'auto' }}>
+            <input type="search" placeholder="Buscar lana o tienda" value={buscar} onChange={(e) => setBuscar(e.target.value)} aria-label={`Buscar lana para ${prenda.name}`} style={{ flex: '2 1 200px', width: 'auto' }} />
+            <select value={fibra} onChange={(e) => setFibra(e.target.value as Fiber | '')} aria-label="Tipo de lana" style={{ flex: '1 1 140px' }}>
               <option value="">Todos los tipos</option>
               {FIBERS.map((f) => <option key={f} value={f}>{FIBER_INFO[f].label}</option>)}
             </select>
@@ -497,7 +494,7 @@ function FilaPrenda({ prenda, lanas, onError, oculta }: { prenda: PrendaLana; la
                   </label>
                   {on && (
                     <input
-                      type="number" inputMode="numeric" min={0} step="10" style={{ ...campo, width: 96, flexShrink: 0 }}
+                      type="number" inputMode="numeric" min={0} step="10" className="admin-campo" style={{ width: 104, flexShrink: 0 }}
                       aria-label={`Cuánto suma ${l.name}, en pesos`}
                       placeholder={calc == null ? 'a confirmar' : calc === 0 ? 'no suma' : `≈ ${calc}`}
                       value={elegidas.get(l.id) ?? ''}

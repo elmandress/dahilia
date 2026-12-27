@@ -231,7 +231,7 @@ export function AsistenteChat({ enabled, waUrl }: { enabled: boolean; waUrl: str
       if (!f) return
       try { const x = { ...(await achicarFoto(f)), archivo: f }; setFoto(x) } catch { setAviso('Esa foto no la pude abrir. Probá con otra.') }
     }} />
-    {!abierto && <Lanita ruta={ruta} hayCharla={hayCharla} abrir={() => { setAviso(''); setAbierto(true) }} />}
+    {!abierto && <Lanita ruta={ruta} enPrenda={!!ficha} hayCharla={hayCharla} abrir={() => { setAviso(''); setAbierto(true) }} />}
     {abierto && <div className="asistente-fondo" onClick={cerrar} />}
     {abierto && <section aria-label={`${NOMBRE}, asistente con IA de Dahila`} className="asistente-chat" data-corta={!hayCharla || undefined} data-clarity-mask="true">
       <header className="ac-cabeza">

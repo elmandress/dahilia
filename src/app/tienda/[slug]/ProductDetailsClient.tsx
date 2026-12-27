@@ -37,8 +37,6 @@ import { EnvioDepto } from '@/components/EnvioDepto'
 import { rangoEnvio } from '@/lib/envio'
 import { TablaMedidas } from '@/components/TablaMedidas'
 import { PreguntaIA } from '@/components/PreguntaIA'
-import { NOMBRE } from '@/lib/asistente/nombre.mjs'
-import { preguntasDePrenda } from '@/lib/preguntas-prenda'
 import { RespuestasCompra, type Respuesta } from '@/components/RespuestasCompra'
 import { descripcionVisible } from '@/lib/descripcion'
 import { EnvioGratisFicha } from '@/components/EnvioGratis'
@@ -676,7 +674,7 @@ export function ProductDetailsClient({
           {canBuy && <EnvioGratisFicha productoId={product.id} precio={finalPrice} />}
           {testimonial && <Cita t={testimonial} total={totalTestimonios} propia={testimonial.product_id === product.id} />}
 
-          <PreguntaIA key={product.slug} titulo={`Preguntá por ${product.name}`} sirve={`${NOMBRE}, la IA de Dahila, te contesta en el momento.`} ejemplos={preguntasDePrenda({ nombre: product.name, categoria: product.category?.slug, talles: sizes.map((x) => x.size) })} escribe="Escribí tu pregunta" desde="ficha" />
+          <PreguntaIA duda="¿Dudas con esta prenda?" desde="ficha" />
 
           <RespuestasCompra items={respuestas} producto={product.slug} />
 

@@ -178,7 +178,6 @@ export default function TestimoniosPage() {
                 <select
                   value={editing.product_id || ''}
                   onChange={(e) => setEditing({ ...editing, product_id: e.target.value || null })}
-                  style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid rgba(31,26,27,0.18)', fontSize: 13, background: '#fff' }}
                 >
                   <option value="">— Ninguna en particular —</option>
                   {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

@@ -424,7 +424,7 @@ export function ArmaTuEncargo({ whatsappUrl, prendas, yarns, destacada = null, a
           ))}
         </div>
 
-        {!camino && <PreguntaIA titulo="¿Lo armamos charlando?" sirve={`Contale tu idea a ${NOMBRE}, la IA de Dahila, y te completa el encargo.`} ejemplos={['Tengo una idea', 'No sé qué lana elegir']} desde="encargo" />}
+        {!camino && <PreguntaIA duda="¿Lo armamos charlando?" invita={`Contale a ${NOMBRE}`} desde="encargo" />}
 
         {camino === 'tienda' && (
           <div style={{ marginTop: 18 }}>
